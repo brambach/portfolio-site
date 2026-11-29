@@ -10,7 +10,8 @@ import { clamp, onScroll, reduced, testing } from './feel';
 import Picture from './Pic';
 import Flap from './Flap';
 import { LOGOS } from './logos';
-import { Bullet, Scrub, useArrive } from './sections';
+import { Bullet, Contact, Scrub, useArrive } from './sections';
+import { useScrollTone } from './tone';
 import { nn, WORK } from './work';
 import './fonts';
 import './avenue.css';
@@ -44,18 +45,23 @@ function Letters({ text }: { text: string }) {
   })}</>;
 }
 
-/** The cover: opens out of the page, then eases from a slight zoom to rest as the page scrolls off it. */
+/** The cover: opens out of the page whole, then leans in a touch as the page scrolls off it. The lean is held at the
+ *  picture's top edge, so the top never comes away from the frame, and it starts at rest, so the first screen shows
+ *  the whole picture with nothing cropped off its sides. */
 function Cover({ c }: { c: ChapterData }) {
   const box = useRef<HTMLDivElement>(null), img = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const el = box.current, im = img.current;
     if (!el || !im || reduced() || testing()) return;
-    return onScroll((_, vh) => {
+    let last = '';
+    return onScroll(y => {
       const r = el.getBoundingClientRect();
-      // Only while the cover is on screen; past it, nothing to change.
-      if (r.bottom < -40 || r.top > vh + 40) return;
-      const p = clamp(1 - r.bottom / (vh + r.height));
-      return () => { im.style.transform = `translate3d(0, ${(p * 10).toFixed(2)}%, 0) scale(${(1.1 - p * 0.08).toFixed(4)})`; };
+      // From where the page opens to where the cover has gone off the top.
+      const p = clamp(y / Math.max(1, r.bottom + y));
+      const t = `scale(${(1 + p * 0.07).toFixed(4)})`;
+      if (t === last) return;
+      last = t;
+      return () => { im.style.transform = t; };
     });
   }, []);
   return <div className="pg-cover av-wrap" ref={box}>
@@ -118,12 +124,14 @@ export default function Project({ id }: { id: string }) {
     if (!r) return;
     return onScroll(y => () => { r.classList.toggle('scrolled', y > 8); });
   }, []);
+  // Paper all the way down, then ink for the hello at the end, turned by the scroll like the home's.
+  useScrollTone(root);
 
   const second = c.body === 'dervo' ? c.pics[0] : c.pics[1];
   return <div className={`av av-pg${again ? ' again' : ''}${c.body ? ` pg-${c.body}` : ''}`} ref={root} data-tone="light">
     <TopBar />
-    <main id="main">
-    <header className="pg-hero av-wrap">
+    <main id="main" data-tone="light">
+    <header className="pg-hero av-wrap" id="top">
       <p className="pg-meta av-mono"><Bullet n={c.n} /><span>{c.kind}</span><span>{c.status}</span><span>{c.year}</span></p>
       <h1 className="pg-name" aria-label={c.name}><span aria-hidden="true"><Letters text={c.name} /></span></h1>
       <div className="pg-sub">
@@ -175,7 +183,7 @@ export default function Project({ id }: { id: string }) {
 
       {c.call && <section className="pg-call av-wrap" aria-label={c.call.title}>
         <p className="av-label">{c.call.title}</p>
-        <Scrub text={c.call.body} className="pg-quote" as="blockquote" />
+        <Scrub text={c.call.body} className={c.call.body.length > 170 ? 'pg-quote long' : 'pg-quote'} as="blockquote" />
       </section>}
 
       {second && <div className="av-wrap"><Figure pic={second} /></div>}
@@ -192,12 +200,12 @@ export default function Project({ id }: { id: string }) {
     </div>
     </main>
 
-    <footer className="pg-foot av-wrap">
+    <nav className="pg-foot av-wrap" aria-label={AVENUE.next} data-tone="light">
       <Next id={c.id} />
       <div className="pg-fine">
         <a href="/#work" className="av-back"><Arrow dir="w" /><span>{AVENUE.back}</span></a>
-        <p>{AVENUE.sign}</p>
       </div>
-    </footer>
+    </nav>
+    <Contact />
   </div>;
 }

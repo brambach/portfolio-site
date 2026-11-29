@@ -26,13 +26,15 @@ function Line({ text }: { text: string }) {
 }
 
 /** A word letter by letter. Each letter knows its place from the middle of the whole name (`at` is where the word
- *  starts in it, `mid` the name's middle) and from the middle of its own line, for the way it comes into focus. */
-function Word({ text, at, mid }: { text: string; at: number; mid: number }) {
+ *  starts in it, `mid` the name's middle) and from the middle of its own line, for the way it comes into focus. The
+ *  last word carries the mark on its baseline that the docking measures from, on its own line, so on a phone the
+ *  mark doesn't start a third line of its own. */
+function Word({ text, at, mid, last }: { text: string; at: number; mid: number; last?: boolean }) {
   const own = (text.length - 1) / 2;
   return <span className="ln"><span className="wd">{[...text].map((ch, i) => {
     const o = at + i - mid, ol = i - own;
     return <span key={i} className="ch" style={{ ['--o' as string]: o, ['--a' as string]: Math.abs(o), ['--ol' as string]: ol, ['--al' as string]: Math.abs(ol) }}>{ch}</span>;
-  })}</span></span>;
+  })}</span>{last && <i className="bl" />}</span>;
 }
 
 /** The two words of the name and the middle of the whole, counting the space between them. */
@@ -134,7 +136,7 @@ export default function Home() {
       let dock: number, tf = '', origin = '', fade = '';
       if (!wide || still) {
         // The bar's name comes up with the scroll while the big one's last line slides under the bar.
-        dock = still ? (y > B - Bm + 4 ? 1 : 0) : clamp((y - (B - Bm) + 100) / 80);
+        dock = still ? (y > B - Bm + 4 ? 1 : 0) : clamp((y - (B - Bm) + 30) / 80);
       } else {
         // The two names meet exactly, so they swap in the same frame: no fade, nothing to see.
         const s = 1 + (s1 - 1) * p, on = p >= 1;
@@ -192,7 +194,7 @@ export default function Home() {
       <div className="av-wrap av-hero-in">
         <p className="av-hero-meta av-mono"><span>{AVENUE.role}</span><span className="open">{AVENUE.open}</span></p>
         <h1 className="av-name" id="av-name" ref={name} aria-label={NAME}>
-          <span aria-hidden="true"><Word text={FIRST} at={0} mid={MID} /><span className="sp"> </span><Word text={LAST} at={FIRST.length + 1} mid={MID} /><i className="bl" /></span>
+          <span aria-hidden="true"><Word text={FIRST} at={0} mid={MID} /><span className="sp"> </span><Word text={LAST} at={FIRST.length + 1} mid={MID} last /></span>
         </h1>
         <div className="av-hero-foot">
           <p className="av-line"><Line text={HERO.line} /></p>

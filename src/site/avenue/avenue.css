@@ -23,6 +23,8 @@
   --pad: clamp(20px, 3.4vw, 56px);
   --gut: clamp(14px, 1.6vw, 28px);
   --bar: 64px;
+  /* The one space between sections: each side of an edge gets it once. */
+  --sp: clamp(80px, 12vh, 156px);
   --ease: cubic-bezier(.16, 1, .3, 1);
   --ease-io: cubic-bezier(.65, 0, .35, 1);
   --soft: cubic-bezier(.45, 0, .2, 1);
@@ -55,7 +57,7 @@
 .av ::selection { background: var(--fgc); color: var(--bgc); }
 .av :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 /* For the keyboard: the first stop on every page jumps past the bar to the page itself. Out of sight until it's focused. */
-.av-skip { position: absolute; left: max(var(--pad), env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 2; padding: 10px 16px; border-radius: 999px; background: var(--fgc); color: var(--bgc); font-size: 14px; font-weight: 500; transform: translate3d(0, -160%, 0); }
+.av-bar > .av-skip, .av-skip { position: absolute; left: max(var(--pad), env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 2; padding: 10px 16px; border-radius: 999px; background: var(--fgc); color: var(--bgc); font-size: 14px; font-weight: 500; transform: translate3d(0, -160%, 0); }
 .av-skip:focus-visible { transform: none; outline-offset: 2px; }
 .av-vh, .av .cb-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .av-wrap { width: 100%; max-width: 1680px; margin-inline: auto; padding-inline: max(var(--pad), env(safe-area-inset-left, 0px)) max(var(--pad), env(safe-area-inset-right, 0px)); }
@@ -64,7 +66,7 @@
 .av .ar { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* A section's head: a rule, its name on the left and a count on the right. */
-.av-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); margin-bottom: clamp(40px, 7vh, 96px); }
+.av-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); margin-bottom: clamp(36px, 6vh, 80px); }
 
 /* --- the bar ---------------------------------------------------------------------------------------------------- */
 .av-bar { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: calc(var(--bar) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) 0 max(var(--pad), env(safe-area-inset-left, 0px)); display: flex; align-items: center; justify-content: space-between; color: var(--fgc); }
@@ -165,9 +167,9 @@
 .av-logo:active { transform: scale(.92); }
 
 /* --- the work, big ---------------------------------------------------------------------------------------------- */
-.av-work { padding-block: clamp(110px, 18vh, 220px) 0; }
+.av-work { padding-block: calc(var(--sp) * 1.25) 0; }
 .av-f { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); padding-bottom: clamp(120px, 26vh, 300px); }
-.av-f:last-child { padding-bottom: clamp(80px, 14vh, 160px); }
+.av-f:last-child { padding-bottom: var(--sp); }
 .av-f-text { grid-column: 1 / span 4; position: sticky; top: calc(var(--bar) + 12vh); align-self: start; padding-right: clamp(0px, 2vw, 32px); }
 /* The project in front has its name at full ink; the others step back to half, which still reads. The small words
    never dim: they're already quiet, and dimmer would be hard to read. */
@@ -187,10 +189,10 @@
 .av-f-pic a { display: block; }
 .av-f-frame { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; background: var(--tile); clip-path: inset(10% 9% 10% 9% round 18px); transition: clip-path 1.7s var(--ease); }
 .av-f.in .av-f-frame { clip-path: inset(0 0 0 0 round 12px); }
-.av-f-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: translate3d(0, calc((var(--p, .5) - .5) * -7%), 0) scale(1.12); filter: grayscale(calc(1 - var(--f, 1))) brightness(calc(.8 + .2 * var(--f, 1))); will-change: transform, filter; }
+.av-f-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: translate3d(0, calc((var(--p, .5) - .5) * -6%), 0) scale(1.08); filter: grayscale(calc(1 - var(--f, 1))) brightness(calc(.8 + .2 * var(--f, 1))); will-change: transform, filter; }
 
 /* --- the numbers, on a station board --------------------------------------------------------------------------- */
-.av-board { padding-block: clamp(40px, 8vh, 100px) clamp(110px, 18vh, 220px); }
+.av-board { padding-block: calc(var(--sp) * .5) var(--sp); }
 .av-board-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .av-board-grid li { border-bottom: 1px solid var(--line); }
 .av-board-grid li:nth-child(-n + 3) { border-top: 1px solid var(--line); }
@@ -220,7 +222,7 @@
 .fl-sep { padding: 0 .02em; }
 
 /* --- more work, as a list --------------------------------------------------------------------------------------- */
-.av-more { padding-block: clamp(110px, 18vh, 220px) clamp(60px, 10vh, 120px); }
+.av-more { padding-block: var(--sp) calc(var(--sp) * .5); }
 .av-more-box { position: relative; }
 .av-rows { border-top: 1px solid var(--line); }
 .av-rows li { border-bottom: 1px solid var(--line); transition: opacity .6s var(--soft); }
@@ -230,6 +232,7 @@
 .av-rows .nm { font-weight: 600; font-size: clamp(26px, 2.5vw, 44px); line-height: 1; letter-spacing: -.045em; transition: transform .8s var(--ease); }
 .av-rows .ln { color: var(--mute); font-size: 15px; line-height: 1.45; max-width: 34em; }
 .av-rows .kd, .av-rows .st { color: var(--mute); }
+.av-rows .kd-st { display: none; }
 .av-rows .go { justify-self: end; font-size: 20px; transition: transform .8s var(--ease); }
 @media (hover: hover) {
   .av-rows:hover li:not(:hover) { opacity: .32; }
@@ -246,7 +249,7 @@
 @media (hover: hover) { .av-more.in .av-rows:hover li:not(:hover) { opacity: .32; transition-delay: 0s; } }
 
 /* --- about ------------------------------------------------------------------------------------------------------ */
-.av-about { padding-block: clamp(110px, 18vh, 220px); }
+.av-about { padding-block: var(--sp); }
 .av-about-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); }
 .av-about-grid > .av-sec { grid-column: 1 / -1; }
 .av-about-lead { grid-column: 1 / span 11; font-weight: 500; font-size: clamp(30px, 3.7vw, 68px); line-height: 1.07; letter-spacing: -.042em; text-wrap: pretty; }
@@ -264,7 +267,7 @@
 .av-off svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* --- hello ------------------------------------------------------------------------------------------------------ */
-.av-contact { position: relative; padding-top: clamp(110px, 18vh, 220px); overflow: hidden; }
+.av-contact { position: relative; padding-top: var(--sp); overflow: hidden; }
 .av-mailrow { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; }
 .av-mail { font-weight: 600; font-size: clamp(30px, 6vw, 112px); line-height: 1; letter-spacing: -.055em; }
 .av-mail span { background: linear-gradient(currentColor, currentColor) 100% 100% / 0 3px no-repeat; padding-bottom: .05em; transition: background-size .8s var(--ease); }
@@ -294,7 +297,8 @@
   .av-rows .st { display: none; }
 }
 @media (max-width: 760px) {
-  .av { --bar: 56px; }
+  .av { --bar: 56px; --sp: 72px; }
+  .av-sec { margin-bottom: 32px; }
   .av-mark-name { font-size: 17px; }
   .av-nav { gap: 16px; font-size: 14px; }
   .av-hero { min-height: 100svh; padding-bottom: 28px; }
@@ -306,9 +310,9 @@
   .av-line { font-size: clamp(26px, 7.4vw, 34px); }
   .av-lead { font-size: 15px; }
 
-  .av-work { padding-top: 96px; }
+  .av-work { padding-top: 88px; }
   .av-f { grid-template-columns: 1fr; padding-bottom: 88px; }
-  .av-f:last-child { padding-bottom: 72px; }
+  .av-f:last-child { padding-bottom: var(--sp); }
   .av-f-text { grid-column: 1; grid-row: 2; position: static; opacity: 1; margin-top: 22px; padding-right: 0; }
   .av-f-name { opacity: 1; }
   .av-f-pic { grid-column: 1; grid-row: 1; }
@@ -332,7 +336,8 @@
   .av-rows .th { grid-area: th; display: block; align-self: start; aspect-ratio: 16 / 11; border-radius: 6px; overflow: hidden; background: var(--tile); }
   .av-rows .th img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
   .av-rows .nm { grid-area: nm; font-size: 24px; }
-  .av-rows .ln { grid-area: ln; font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .av-rows .ln { grid-area: ln; font-size: 14px; line-height: 1.42; }
+  .av-rows .kd-st { display: inline; }
   .av-rows .kd { grid-area: kd; font-size: 10.5px; }
   .av-rows .go { grid-area: go; font-size: 17px; }
 

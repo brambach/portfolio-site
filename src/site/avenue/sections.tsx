@@ -186,7 +186,7 @@ export function More() {
               <span className="th" aria-hidden="true"><Pic src={w.img} alt="" sizes="96px" loading="lazy" decoding="async" /></span>
               <span className="nm">{w.name}</span>
               <span className="ln">{w.line}</span>
-              <span className="kd av-mono">{w.kind}</span>
+              <span className="kd av-mono">{w.kind}{!w.href && <span className="kd-st"> · {w.status}</span>}</span>
               <span className="st av-mono">{w.status}</span>
               <span className="go" aria-hidden="true">{w.href ? <Arrow dir="e" /> : null}</span>
             </>;
