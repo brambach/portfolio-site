@@ -109,6 +109,20 @@
 @keyframes av-rise { from { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(8px); } }
 @keyframes av-fade { from { opacity: 0; } }
 
+/* the cover lines: the four big projects, up front, the way a cover lists what's inside */
+.av-cover { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); margin-bottom: auto; padding-top: clamp(8px, 3vh, 40px); padding-bottom: 40px; }
+.av-cover ol { grid-column: 9 / -1; border-top: 1px solid var(--line); }
+.av-cover li { border-bottom: 1px solid var(--line); }
+.av-cover a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 14px; align-items: baseline; column-gap: 12px; padding: 11px 0 10px; }
+.av-cover .n, .av-cover .kd { color: var(--mute); }
+.av-cover .nm { font-size: 15px; font-weight: 500; letter-spacing: -.015em; transition: transform .6s var(--ease); }
+.av-cover .ar { align-self: center; font-size: 13px; opacity: 0; transform: translateX(-6px); transition: opacity .4s var(--ease), transform .6s var(--ease); }
+.av-cover a:hover .nm { transform: translateX(4px); }
+.av-cover a:hover .ar { opacity: 1; transform: none; }
+.av-home:not(.again) .av-cover li { animation: av-rise 1s var(--ease) both; animation-delay: calc(.9s + var(--i) * 70ms); }
+.av-home:not(.again) .av-cover ol { animation: av-fade 1s var(--ease) both .85s; }
+.av-cover { opacity: calc(1 - var(--hero, 0) * 2.2); }
+
 /* the logos */
 .av-logos { display: flex; gap: 2px; margin-left: -10px; }
 .av-logo { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; transition: background-color .35s var(--ease), color .35s var(--ease), transform .5s var(--ease); }
@@ -253,6 +267,7 @@
   .av-nav { gap: 16px; font-size: 14px; }
   .av-hero { min-height: 100svh; padding-bottom: 28px; }
   .av-hero-meta .open { display: none; }
+  .av-cover { display: none; }
   .av-name { margin-top: 18px; line-height: .82; }
   .av-hero-foot { grid-template-columns: 1fr; row-gap: 22px; margin-top: 26px; }
   .av-line, .av-hero-side { grid-column: 1; }
@@ -300,7 +315,7 @@
 /* --- holding still ---------------------------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .av { transition: none; }
-  .av *, .av *::before, .av *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .av *, .av *::before, .av *::after { animation: none !important; transition: none !important; }
   .av-name .ch, .av-word span { transform: none !important; }
   .av-f-frame { clip-path: none; }
   .av-f-frame img { transform: none; filter: none; }

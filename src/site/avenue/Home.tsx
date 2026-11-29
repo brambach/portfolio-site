@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { markSeen, seenBefore } from '../navigate';
-import { Logos, paintTone, TopBar, useAvenuePage } from './Chrome';
-import { AVENUE, HERO, NAME, NOW } from './copy';
+import { Arrow, Logos, paintTone, TopBar, useAvenuePage } from './Chrome';
+import { AVENUE, FEATURED, HERO, NAME, NOW } from './copy';
 import { clamp, nudge, onScroll, reduced, testing } from './feel';
-import { mountGrid } from './grid';
+import { mountGrid, type Grid } from './grid';
 import { About, Board, Contact, Featured, More } from './sections';
+import { nn, workById } from './work';
 import './fonts';
 import './avenue.css';
 
@@ -30,6 +31,7 @@ function Word({ text, from }: { text: string; from: number }) {
 
 export default function Home() {
   const root = useRef<HTMLDivElement>(null), hero = useRef<HTMLElement>(null), name = useRef<HTMLHeadingElement>(null), grid = useRef<HTMLDivElement>(null);
+  const drawing = useRef<Grid | null>(null);
   const [again] = useState(() => seenBefore('home'));
   useEffect(() => markSeen('home'), []);
   useAvenuePage();
@@ -46,13 +48,18 @@ export default function Home() {
       const room = h.clientWidth, inner = h.firstElementChild as HTMLElement;
       const w = two ? Math.max(...lines.map(l => l.getBoundingClientRect().width)) : inner.getBoundingClientRect().width;
       h.style.setProperty('--fs', `${Math.floor((100 * room / Math.max(1, w)) * 100) / 100}px`);
+      drawing.current?.relayout();
       nudge();
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(h);
-    void document.fonts?.ready.then(fit);
-    return () => ro.disconnect();
+    // Fit again once the real face is in: a fallback face is wider, and would leave the name short of the edge.
+    const fonts = document.fonts;
+    void fonts?.load?.('600 100px "Schibsted Grotesk Variable"').then(fit, () => {});
+    void fonts?.ready.then(fit);
+    fonts?.addEventListener?.('loadingdone', fit);
+    return () => { ro.disconnect(); fonts?.removeEventListener?.('loadingdone', fit); };
   }, []);
 
   // The street grid behind it.
@@ -67,7 +74,8 @@ export default function Home() {
       const r = two ? first.getBoundingClientRect() : sp.getBoundingClientRect(), f = first.getBoundingClientRect();
       return { x: (two ? r.right + 14 : r.left + r.width / 2) - box.left, y: f.top + f.height * 0.5 - box.top };
     });
-    return () => drawn.destroy();
+    drawing.current = drawn;
+    return () => { drawn.destroy(); drawing.current = null; };
   }, []);
 
   // The name docking into the bar. It shrinks on its own baseline, which keeps scrolling at the page's pace, so the
@@ -113,7 +121,8 @@ export default function Home() {
     return () => { stop(); ro.disconnect(); };
   }, []);
 
-  // Paper or ink, whichever section holds the middle of the screen.
+  // Paper or ink, whichever section holds a line a third of the way down the screen. The work turns the page to ink
+  // just as the name lands in the bar.
   useEffect(() => {
     const r = root.current;
     if (!r || typeof IntersectionObserver !== 'function') return;
@@ -122,7 +131,7 @@ export default function Home() {
         const tone = (e.target as HTMLElement).dataset.tone === 'dark' ? 'dark' : 'light';
         if (r.dataset.tone !== tone) { r.dataset.tone = tone; paintTone(tone); }
       }
-    }, { rootMargin: '-50% 0px -50% 0px' });
+    }, { rootMargin: '-36% 0px -64% 0px' });
     r.querySelectorAll('[data-tone]').forEach(s => io.observe(s));
     return () => { io.disconnect(); paintTone('light'); };
   }, []);
@@ -137,6 +146,16 @@ export default function Home() {
     <TopBar home />
     <section className="av-hero" ref={hero} id="top" data-tone="light" aria-labelledby="av-name">
       <div className="av-grid" role="img" aria-label={AVENUE.art}><div className="av-grid-move" ref={grid} /></div>
+      <nav className="av-wrap av-cover" aria-label={AVENUE.work}>
+        <ol>
+          {FEATURED.map((id, i) => {
+            const w = workById(id)!;
+            return <li key={id} style={{ ['--i' as string]: i }}>
+              <a href={w.href}><span className="n av-mono">{nn(i)}</span><span className="nm">{w.name}</span><span className="kd av-mono">{w.kind}</span><Arrow dir="e" /></a>
+            </li>;
+          })}
+        </ol>
+      </nav>
       <div className="av-wrap av-hero-in">
         <p className="av-hero-meta av-mono"><span>{AVENUE.role}</span><span className="open">{AVENUE.open}</span></p>
         <h1 className="av-name" id="av-name" ref={name} aria-label={NAME}>

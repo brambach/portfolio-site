@@ -9,7 +9,7 @@
 
 import { clamp, out, reduced } from './feel';
 
-export type Grid = { destroy: () => void };
+export type Grid = { destroy: () => void; relayout: () => void };
 
 const TAN = Math.tan((29 * Math.PI) / 180);
 
@@ -148,6 +148,7 @@ export function mountGrid(host: HTMLElement, anchor?: Anchor): Grid {
   document.addEventListener('visibilitychange', vis);
 
   return {
+    relayout() { if (!alive) return; size(); if (!raf) draw(99); },
     destroy() {
       alive = false;
       cancelAnimationFrame(raf); cancelAnimationFrame(lraf);
