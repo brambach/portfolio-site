@@ -7,8 +7,9 @@
 .pg-meta .av-bullet { margin-right: -4px; }
 .pg-meta span:nth-child(2) { color: var(--fgc); }
 .pg-name { display: block; margin: clamp(18px, 3vw, 40px) 0 0 -.05em; font-weight: 600; font-size: clamp(54px, 13.6vw, 236px); line-height: .86; letter-spacing: -.058em; }
-.pg-name .w { display: inline-block; white-space: nowrap; overflow: hidden; vertical-align: top; padding: .06em .06em .14em 0; margin: -.06em -.06em -.14em 0; }
-.pg-name .ch { display: inline-block; transform: translate3d(0, 110%, 0); animation: av-up 1.2s var(--ease) forwards; animation-delay: calc(.1s + var(--i) * 36ms); }
+.pg-name .w { display: inline-block; white-space: nowrap; vertical-align: top; }
+/* The title comes into focus the same way the home's name does (avenue.css). */
+.pg-name .ch { --oo: var(--o, 0); --aa: var(--a, 0); display: inline-block; animation: av-track 2.2s cubic-bezier(.2, .8, .2, 1) both, av-focus 1.6s var(--soft) both; animation-delay: calc(.08s + var(--aa) * 30ms); }
 .av-pg.again .pg-name .ch { animation: none; transform: none; }
 .pg-sub { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; margin-top: clamp(24px, 3.4vw, 48px); }
 .pg-line { grid-column: 1 / span 8; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(28px, 3.2vw, 56px); line-height: 1.06; letter-spacing: -.02em; text-wrap: balance; --d: .4s; animation: av-move 1.5s var(--ease) both var(--d), av-show 1.2s var(--soft) both var(--d); }

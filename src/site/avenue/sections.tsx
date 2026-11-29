@@ -261,7 +261,10 @@ function Wordmark() {
     return () => { io.disconnect(); removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
   }, []);
   return <div className="av-word" ref={ref} aria-hidden="true">
-    {[...NAME].map((ch, i) => <span key={i} style={{ ['--i' as string]: i }}>{ch === ' ' ? ' ' : ch}</span>)}
+    {[...NAME].map((ch, i) => {
+      const o = i - (NAME.length - 1) / 2;
+      return <span key={i} style={{ ['--o' as string]: o, ['--a' as string]: Math.abs(o) }}>{ch === ' ' ? ' ' : ch}</span>;
+    })}
   </div>;
 }
 

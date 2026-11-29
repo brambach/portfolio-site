@@ -93,12 +93,19 @@
 
 .av-name { --fs: 13.6vw; margin: clamp(22px, 4.6vh, 56px) 0 0 -.045em; font-weight: 600; font-size: var(--fs); line-height: .8; letter-spacing: -.058em; white-space: nowrap; font-feature-settings: "ss01" 0; transform-origin: 0 100%; will-change: transform; }
 .av-name > span { display: inline-block; white-space: nowrap; }
-.av-name .ln { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .05em .14em 0; margin: -.08em -.05em -.14em 0; }
+.av-name .ln { display: inline-block; vertical-align: top; }
 .av-name .wd { display: inline-block; }
-.av-name .ch { display: inline-block; transform: translate3d(0, 112%, 0); animation: av-up 1.3s var(--ease) forwards; animation-delay: calc(.12s + var(--i) * 42ms); }
+/* The name comes into focus the way a lens pulls it in: every letter at once, out of a soft blur, drawing in toward the
+   middle from a touch wider apart. The middle letters settle first and the ends last, all on curves that start from
+   rest, so nothing pops; it condenses. --o is a letter's place from the middle of the name (of its line on a phone),
+   --a how far that is. The whole entrance waits for the name's face (Home.tsx), so it never starts in a stand-in. */
+.av-name .ch { --oo: var(--o, 0); --aa: var(--a, 0); display: inline-block; animation: av-track 2.4s cubic-bezier(.2, .8, .2, 1) both, av-focus 1.5s var(--soft) both; animation-delay: calc(.06s + var(--aa) * 30ms); }
+.av-name.two .ch { --oo: var(--ol, 0); --aa: var(--al, 0); }
+@keyframes av-track { from { transform: translate3d(calc(var(--oo) * .036em), .04em, 0); } }
+@keyframes av-focus { from { opacity: 0; filter: blur(.075em); } }
+.av-home.wait :is(.av-name .ch, .av-hero-meta, .av-line, .av-hero-side, .av-cover li, .av-cover ol, .av-bar) { animation-play-state: paused; }
 .av-name.two .ln { display: block; }
 .av-name.two .sp { display: none; }
-@keyframes av-up { to { transform: none; } }
 
 .av-hero-foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; margin-top: clamp(28px, 6vh, 76px); opacity: calc(1 - var(--hero, 0) * 1.4); }
 .av-line { grid-column: 1 / span 6; font-weight: 500; font-size: clamp(28px, 3vw, 54px); line-height: 1.04; letter-spacing: -.038em; text-wrap: balance; }
@@ -249,8 +256,8 @@
 .av-fine a:hover { text-decoration-color: currentColor; }
 .av-fine .av-totop { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; text-decoration: none; color: var(--fgc); }
 .av-word { display: flex; justify-content: center; margin-top: clamp(36px, 7vh, 90px); padding-inline: max(8px, calc(var(--pad) * .4)); font-weight: 500; font-size: 14.6vw; line-height: 1; letter-spacing: -.058em; white-space: nowrap; overflow: hidden; margin-bottom: -.06em; }
-.av-word span { display: inline-block; transform: translate3d(0, 100%, 0); transition: transform 1.5s var(--ease); transition-delay: calc(var(--i) * 40ms); }
-.av-contact.in .av-word span { transform: none; }
+.av-word span { display: inline-block; opacity: 0; filter: blur(.06em); transform: translate3d(calc(var(--o, 0) * .045em), 0, 0); transition: opacity 1.5s var(--soft), filter 1.8s var(--soft), transform 2.4s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.1s + var(--a, 0) * 30ms); }
+.av-contact.in .av-word span { opacity: 1; filter: none; transform: none; }
 .av-contact .av-sec, .av-mailrow, .av-foot-row { opacity: 0; transform: translate3d(0, 26px, 0); transition: opacity 1.1s var(--soft), transform 1.4s var(--ease); }
 .av-contact.in .av-sec, .av-contact.in .av-mailrow, .av-contact.in .av-foot-row { opacity: 1; transform: none; }
 .av-contact.in .av-mailrow { transition-delay: .08s; }
@@ -330,7 +337,7 @@
 /* --- holding still ---------------------------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .av *, .av *::before, .av *::after { animation: none !important; transition: none !important; }
-  .av-name .ch, .av-word span { transform: none !important; }
+  .av-name .ch, .av-word span { transform: none !important; opacity: 1 !important; filter: none !important; }
   .av-f-frame { clip-path: none; }
   .av-f-frame img { transform: none; filter: none; }
   .av-more .av-rows li, .av-off li, .av-contact .av-sec, .av-mailrow, .av-foot-row { opacity: 1; transform: none; }

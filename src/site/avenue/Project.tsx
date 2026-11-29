@@ -25,13 +25,22 @@ const TeammateBody = lazy(() => import('../block/TeammatePage'));
 const PsycheBody = lazy(() => import('../block/PsychePage'));
 const DervoDemo = lazy(() => import('./DervoBody'));
 
-/** The name letter by letter, each word held together so a narrow screen breaks between words, never inside one. */
+/** The name letter by letter, each word held together so a narrow screen breaks between words, never inside one. Each
+ *  letter knows its place from the middle of the name, for the way it comes into focus (project.css). */
 function Letters({ text }: { text: string }) {
-  let i = 0;
-  return <>{text.split(' ').map((word, w) => <span key={w}>
-    {w > 0 && ' '}
-    <span className="w">{[...word].map(ch => <span key={i} className="ch" style={{ ['--i' as string]: i++ }}>{ch}</span>)}</span>
-  </span>)}</>;
+  const mid = (text.length - 1) / 2;
+  let at = 0;
+  return <>{text.split(' ').map((word, w) => {
+    const from = at;
+    at += word.length + 1;
+    return <span key={w}>
+      {w > 0 && ' '}
+      <span className="w">{[...word].map((ch, i) => {
+        const o = from + i - mid;
+        return <span key={i} className="ch" style={{ ['--o' as string]: o, ['--a' as string]: Math.abs(o) }}>{ch}</span>;
+      })}</span>
+    </span>;
+  })}</>;
 }
 
 /** The cover: opens out of the page, then eases from a slight zoom to rest as the page scrolls off it. */

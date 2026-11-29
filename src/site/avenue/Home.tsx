@@ -25,16 +25,35 @@ function Line({ text }: { text: string }) {
   return <>{text.slice(0, at)}<em>the motion</em>{text.slice(at + 'the motion'.length)}</>;
 }
 
-/** A word letter by letter, each letter in a mask it rises out of. */
-function Word({ text, from }: { text: string; from: number }) {
-  return <span className="ln"><span className="wd">{[...text].map((ch, i) => <span key={i} className="ch" style={{ ['--i' as string]: from + i }}>{ch}</span>)}</span></span>;
+/** A word letter by letter. Each letter knows its place from the middle of the whole name (`at` is where the word
+ *  starts in it, `mid` the name's middle) and from the middle of its own line, for the way it comes into focus. */
+function Word({ text, at, mid }: { text: string; at: number; mid: number }) {
+  const own = (text.length - 1) / 2;
+  return <span className="ln"><span className="wd">{[...text].map((ch, i) => {
+    const o = at + i - mid, ol = i - own;
+    return <span key={i} className="ch" style={{ ['--o' as string]: o, ['--a' as string]: Math.abs(o), ['--ol' as string]: ol, ['--al' as string]: Math.abs(ol) }}>{ch}</span>;
+  })}</span></span>;
 }
+
+/** The two words of the name and the middle of the whole, counting the space between them. */
+const FIRST = AVENUE.first, LAST = AVENUE.last, MID = (FIRST.length + 1 + LAST.length - 1) / 2;
 
 export default function Home() {
   const root = useRef<HTMLDivElement>(null), hero = useRef<HTMLElement>(null), name = useRef<HTMLHeadingElement>(null), grid = useRef<HTMLDivElement>(null);
   const drawing = useRef<Grid | null>(null);
   const [again] = useState(() => seenBefore('home'));
+  // The entrance holds until the name's face is in (or a moment has passed), so it plays once, in the real letters.
+  const [wait, setWait] = useState(() => !again && !testing());
   useEffect(() => markSeen('home'), []);
+  useEffect(() => {
+    if (!wait) return;
+    let done = false;
+    const go = () => { if (!done) { done = true; requestAnimationFrame(() => setWait(false)); } };
+    const t = setTimeout(go, 650);
+    void document.fonts?.load?.('600 100px "Schibsted Grotesk Variable"').then(go, go);
+    if (!document.fonts?.load) go();
+    return () => { done = true; clearTimeout(t); };
+  }, [wait]);
   useAvenuePage();
 
   // The name's size: as wide as the column, on one line on a computer and two on a phone.
@@ -139,7 +158,7 @@ export default function Home() {
     if (hash && ['work', 'about', 'contact'].includes(hash)) document.getElementById(hash)?.scrollIntoView();
   }, []);
 
-  return <div className={`av av-home${again ? ' again' : ''}`} ref={root} data-tone="light">
+  return <div className={`av av-home${again ? ' again' : ''}${wait ? ' wait' : ''}`} ref={root} data-tone="light">
     <TopBar home />
     <section className="av-hero" ref={hero} id="top" data-tone="light" aria-labelledby="av-name">
       <div className="av-grid" role="img" aria-label={AVENUE.art}><div className="av-grid-move" ref={grid} /></div>
@@ -156,7 +175,7 @@ export default function Home() {
       <div className="av-wrap av-hero-in">
         <p className="av-hero-meta av-mono"><span>{AVENUE.role}</span><span className="open">{AVENUE.open}</span></p>
         <h1 className="av-name" id="av-name" ref={name} aria-label={NAME}>
-          <span aria-hidden="true"><Word text={AVENUE.first} from={0} /><span className="sp"> </span><Word text={AVENUE.last} from={AVENUE.first.length} /><i className="bl" /></span>
+          <span aria-hidden="true"><Word text={FIRST} at={0} mid={MID} /><span className="sp"> </span><Word text={LAST} at={FIRST.length + 1} mid={MID} /><i className="bl" /></span>
         </h1>
         <div className="av-hero-foot">
           <p className="av-line"><Line text={HERO.line} /></p>
