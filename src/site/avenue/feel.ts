@@ -13,6 +13,8 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Fast out, long settle: the curve almost everything moves on. */
 export const out = (t: number) => 1 - Math.pow(1 - t, 3);
 export const inout = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** Zero speed at both ends and no kink anywhere: for anything that follows the scroll from one state to another. */
+export const soft = (t: number) => { const x = clamp(t); return x * x * x * (x * (x * 6 - 15) + 10); };
 
 let lenis: Lenis | null = null;
 let loading = false;
@@ -22,8 +24,10 @@ export function smooth() {
   if (lenis || loading || testing() || reduced() || !finePointer()) return;
   loading = true;
   void import('lenis').then(({ default: L }) => {
-    lenis = new L({ lerp: 0.1, smoothWheel: true, syncTouch: false, autoRaf: true, anchors: { offset: 0 } });
-    lenis.on('scroll', () => tick());
+    lenis = new L({ lerp: 0.085, smoothWheel: true, syncTouch: false, autoRaf: true, anchors: { offset: 0 } });
+    // Lenis moves the page inside its own frame, so everything that follows the scroll moves in that same frame. Left to
+    // the next frame, each part would trail the page by one frame and shiver against it.
+    lenis.on('scroll', () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } run(); });
   }).catch(() => { loading = false; });
 }
 

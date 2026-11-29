@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { A } from '../cobalt/parts';
 import { Arrow, Logos } from './Chrome';
 import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF } from './copy';
-import { clamp, finePointer, onScroll, reduced, testing } from './feel';
+import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
 import Flap from './Flap';
 import { nn, WORK, workById, type Work } from './work';
 
@@ -22,25 +22,26 @@ export function useArrive<T extends HTMLElement>(threshold = 0.25) {
   return [ref, inView] as const;
 }
 
-/** Words that ink in one by one as the page scrolls through them. */
+/** Words that ink in one by one as the page scrolls through them. Each word comes up gradually across the two before it
+ *  finish, so the ink runs along the line like a wave instead of ticking word by word, and stops when the scroll does. */
 export function Scrub({ text, className, as: Tag = 'p' }: { text: string; className?: string; as?: 'p' | 'blockquote' }) {
   const ref = useRef<HTMLElement>(null);
   const words = text.split(' ');
   useEffect(() => {
     const el = ref.current;
     if (!el || reduced() || testing()) return;
-    const spans = [...el.querySelectorAll<HTMLElement>('.w')];
+    const n = el.querySelectorAll('.w').length;
     el.classList.add('scrub');
-    let lit = -1;
+    let last = -1;
     return onScroll((_, vh) => {
       const r = el.getBoundingClientRect();
-      const p = clamp((vh * 0.88 - r.top) / (r.height + vh * 0.4));
-      const n = Math.round(p * spans.length);
-      if (n !== lit) { spans.forEach((s, i) => s.classList.toggle('lit', i < n)); lit = n; }
+      const p = clamp((vh * 0.9 - r.top) / (r.height + vh * 0.45));
+      const k = Math.round(p * (n + 2.5) * 100) / 100;
+      if (k !== last) { el.style.setProperty('--k', String(k)); last = k; }
     });
   }, [text]);
   return <Tag ref={ref as never} className={className}>
-    {words.map((w, i) => <span key={i} className="w">{w}{i < words.length - 1 ? ' ' : ''}</span>)}
+    {words.map((w, i) => <span key={i} className="w" style={{ ['--i' as string]: i }}>{w}{i < words.length - 1 ? ' ' : ''}</span>)}
   </Tag>;
 }
 
@@ -50,27 +51,30 @@ export const Bullet = ({ n }: { n: number }) => <span className="av-bullet" aria
 /* --- the work, big --------------------------------------------------------------------------------------------- */
 
 /** One project, big: its words hold still on the left while its picture passes on the right. The picture opens from a
- *  slit as it arrives, drifts inside its frame as it passes, and comes into full color while it's the one in front. */
+ *  slit as it arrives and drifts inside its frame as it passes. Words and picture come up to full ink and full color as
+ *  the picture nears the middle of the screen and go back down as it leaves, by the scroll, so one project is always
+ *  the one in front and the hand between them is never a switch. */
 function Feature({ w, i }: { w: Work; i: number }) {
   const li = useRef<HTMLLIElement>(null), pic = useRef<HTMLDivElement>(null);
   const [inView, setIn] = useState(false);
-  const [front, setFront] = useState(false);
 
   useEffect(() => {
     const el = li.current, p = pic.current;
     if (!el || !p) return;
-    if (testing() || typeof IntersectionObserver !== 'function') { setIn(true); setFront(true); return; }
+    if (testing() || typeof IntersectionObserver !== 'function') { setIn(true); return; }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold: 0.08 });
     io.observe(p);
     const still = reduced();
-    let was = false;
+    let lp = -1, lf = -1;
     const stop = onScroll((_, vh) => {
       const r = p.getBoundingClientRect();
       const at = clamp((vh - r.top) / (vh + r.height));
-      if (!still) el.style.setProperty('--p', at.toFixed(4));
-      const c = r.top + r.height / 2;
-      const now = c > vh * 0.12 && c < vh * 0.88;
-      if (now !== was) { was = now; setFront(now); }
+      if (!still && Math.abs(at - lp) > 0.0005) { lp = at; el.style.setProperty('--p', at.toFixed(4)); }
+      // How far the picture's middle is from the screen's, 0 there and 1 at the top or bottom edge.
+      const off = Math.abs((r.top + r.height / 2) / vh - 0.5) * 2;
+      // Two pictures in a row cross over: the one leaving is at half as the next one comes in at half.
+      const f = 1 - soft((off - 0.6) / 0.52);
+      if (Math.abs(f - lf) > 0.002) { lf = f; el.style.setProperty('--f', f.toFixed(3)); }
     });
     return () => { io.disconnect(); stop(); };
   }, []);
@@ -78,7 +82,7 @@ function Feature({ w, i }: { w: Work; i: number }) {
   const body = <>
     <span className="av-f-frame"><img src={w.img} alt={w.alt} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" data-handover={w.href ? w.id : undefined} /></span>
   </>;
-  return <li ref={li} className={`av-f${inView ? ' in' : ''}${front ? ' front' : ''}`}>
+  return <li ref={li} className={`av-f${inView ? ' in' : ''}`}>
     <div className="av-f-text">
       <p className="av-f-head"><Bullet n={i + 1} /><span className="av-mono">{w.kind}</span></p>
       <h3 className="av-f-name">{w.href ? <a href={w.href}>{w.name}</a> : w.name}</h3>

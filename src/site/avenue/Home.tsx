@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { markSeen, seenBefore } from '../navigate';
-import { Arrow, Logos, paintTone, TopBar, useAvenuePage } from './Chrome';
+import { Arrow, Logos, TopBar, useAvenuePage } from './Chrome';
 import { AVENUE, FEATURED, HERO, NAME, NOW } from './copy';
 import { clamp, nudge, onScroll, reduced, testing } from './feel';
 import { mountGrid, type Grid } from './grid';
 import { About, Board, Contact, Featured, More } from './sections';
+import { useScrollTone } from './tone';
 import { nn, workById } from './work';
 import './fonts';
 import './avenue.css';
@@ -14,8 +15,8 @@ import './avenue.css';
 
    The name opens the page in letters as wide as the page. As the page scrolls, it shrinks on its own baseline until it
    lands in the bar along the top, and stays there. The page turns from paper to ink when the work comes up and back
-   again for the list and the about (each section says which with data-tone), and every section moves once as it
-   arrives (sections.tsx). */
+   again for the list and the about (each section says which with data-tone, and tone.ts turns the page with the
+   scroll), and every section moves once as it arrives (sections.tsx). */
 
 /** The line, with the motion set in the serif italic. */
 function Line({ text }: { text: string }) {
@@ -84,7 +85,7 @@ export default function Home() {
   useEffect(() => {
     const h = name.current, r = root.current, hr = hero.current;
     const mark = r?.querySelector<HTMLElement>('.av-mark-name'), base = mark?.querySelector<HTMLElement>('.bl'), mine = h?.querySelector<HTMLElement>('.bl');
-    if (!h || !r || !hr || !mark || !base || !mine || testing()) { r?.classList.add('docked'); return; }
+    if (!h || !r || !hr || !mark || !base || !mine || testing()) { r?.classList.add('docked'); r?.style.setProperty('--dock', '1'); return; }
     const still = reduced();
     let geo = { T: 0, B: 0, L: 0, s1: 1, Bm: 0, Lm: 0, wide: true, H: 0 };
     const measure = () => {
@@ -105,36 +106,32 @@ export default function Home() {
       // Past the hero the scroll loop has nothing to move here.
       const D = Math.max(1, B - Bm), p = clamp(y / D);
       if (!wide || still) {
-        r.classList.toggle('docked', y > B - Bm + 4);
+        // The bar's name comes up with the scroll while the big one's last line slides under the bar.
+        const dock = still ? (y > B - Bm + 4 ? 1 : 0) : clamp((y - (B - Bm) + 100) / 80);
+        r.style.setProperty('--dock', dock.toFixed(3));
+        r.classList.toggle('docked', dock > 0.5);
         h.style.transform = '';
       } else {
-        const s = 1 + (s1 - 1) * p;
+        // The two names meet exactly, so they swap in the same frame: no fade, nothing to see.
+        const s = 1 + (s1 - 1) * p, on = p >= 1;
         h.style.transformOrigin = `0 ${(B - T).toFixed(2)}px`;
-        h.style.transform = p >= 1 ? '' : `translate3d(${((Lm - L) * p).toFixed(2)}px, 0, 0) scale(${s.toFixed(5)})`;
-        r.classList.toggle('docked', p >= 0.985);
-        h.style.opacity = p >= 1 ? '0' : '';
+        h.style.transform = on ? '' : `translate3d(${((Lm - L) * p).toFixed(2)}px, 0, 0) scale(${s.toFixed(5)})`;
+        r.style.setProperty('--dock', on ? '1' : '0');
+        r.classList.toggle('docked', on);
+        h.style.opacity = on ? '0' : '';
       }
       r.classList.toggle('scrolled', y > 8);
+      // On a phone the bar's glass comes in over the first few lines of scroll, as the name starts under it.
+      r.style.setProperty('--sc', clamp(y / 64).toFixed(3));
       // The words under the name settle back as the hero leaves.
       r.style.setProperty('--hero', clamp(y / Math.max(1, H)).toFixed(4));
     });
     return () => { stop(); ro.disconnect(); };
   }, []);
 
-  // Paper or ink, whichever section holds a line a third of the way down the screen. The work turns the page to ink
-  // just as the name lands in the bar.
-  useEffect(() => {
-    const r = root.current;
-    if (!r || typeof IntersectionObserver !== 'function') return;
-    const io = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) {
-        const tone = (e.target as HTMLElement).dataset.tone === 'dark' ? 'dark' : 'light';
-        if (r.dataset.tone !== tone) { r.dataset.tone = tone; paintTone(tone); }
-      }
-    }, { rootMargin: '-36% 0px -64% 0px' });
-    r.querySelectorAll('[data-tone]').forEach(s => io.observe(s));
-    return () => { io.disconnect(); paintTone('light'); };
-  }, []);
+  // Paper or ink: the page turns as the sections pass, at the pace of the scroll (tone.ts). The work turns it to ink
+  // while the name lands in the bar.
+  useScrollTone(root);
 
   // Arriving at /#work, /#about or /#contact lands there.
   useEffect(() => {
