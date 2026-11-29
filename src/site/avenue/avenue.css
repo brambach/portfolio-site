@@ -291,7 +291,7 @@
   .av-board-grid li:nth-child(2n) { border-left: 1px solid var(--line); }
   .av-board .cell { padding: 20px 14px 22px; gap: 14px; }
   .av-board-grid li:nth-child(2n + 1) .cell { padding-left: 0; }
-  .av-board .big { font-size: clamp(30px, 9.4vw, 44px); }
+  .av-board .big { font-size: clamp(28px, 8.5vw, 44px); }
   .av-board .k { font-size: 13px; }
 
   .av-rows .row { grid-template-columns: 84px minmax(0, 1fr) 20px; grid-template-areas: "th nm go" "th ln go" "th kd go"; row-gap: 6px; align-items: center; padding: 16px 0; }
