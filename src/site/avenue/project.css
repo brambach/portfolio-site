@@ -152,6 +152,7 @@
   .pg-fig-in { aspect-ratio: auto !important; }
   .pg-fig-in img { height: auto; }
   .pg-pill { height: 44px; padding: 0 18px; }
+  .pg-foot { padding-top: 64px; padding-bottom: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

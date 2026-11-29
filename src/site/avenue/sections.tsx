@@ -251,16 +251,19 @@ function Wordmark() {
     const tick = (t: number) => {
       raf = 0;
       if (!visible) return;
-      const r = el.getBoundingClientRect();
+      // Where each letter sits is read for the pointer only, and all at once before any weight changes: a read between
+      // two writes would lay the line out again for every letter, every frame.
+      const r = fine ? el.getBoundingClientRect() : null;
+      const at = r ? letters.map(s => { const b = s.getBoundingClientRect(); return b.left + b.width / 2; }) : null;
       let moving = false;
       letters.forEach((s, i) => {
-        const b = s.getBoundingClientRect(), cx = b.left + b.width / 2;
-        const want = fine
-          ? 420 + 480 * Math.exp(-Math.pow((cx - px) / (r.width * 0.1), 2))
+        const want = r && at
+          ? 420 + 480 * Math.exp(-Math.pow((at[i] - px) / (r.width * 0.1), 2))
           : 420 + 480 * (0.5 + 0.5 * Math.sin(t / 1000 - i * 0.5)) ** 3;
         cur[i] += (want - cur[i]) * 0.12;
         if (Math.abs(want - cur[i]) > 0.5) moving = true;
-        s.style.fontWeight = cur[i].toFixed(0);
+        const w = cur[i].toFixed(0);
+        if (s.style.fontWeight !== w) s.style.fontWeight = w;
       });
       if (moving || !fine) raf = requestAnimationFrame(tick);
     };
