@@ -13,7 +13,7 @@ const pub = (src) => path.join(root, 'public', src);
 const WIDTHS = [640, 1100, 1600];
 
 // Every picture path in the avenue's copy and the stories it borrows from.
-const sources = ['src/site/block/copy.ts', 'src/site/avenue/work.ts', 'src/site/stories.ts', 'src/site/cobalt/copy.ts']
+const sources = ['src/site/block/copy.ts', 'src/site/avenue/work.ts', 'src/site/stories.ts', 'src/site/cobalt/copy.ts', 'src/site/block/psyche.ts', 'src/site/block/teammate.ts']
   .filter(f => existsSync(path.join(root, f)))
   .map(f => readFileSync(path.join(root, f), 'utf8'));
 const found = new Set();

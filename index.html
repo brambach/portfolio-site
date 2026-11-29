@@ -65,10 +65,15 @@
             link.href = href;
             document.head.appendChild(link);
           });
-          // The home's page chunk, so the first screen's code comes down alongside the app's.
-          if (path === '') [/* home-chunks */].forEach(function (href) {
+          // The page's own chunk and its stylesheets, so the first screen's code and look come down alongside the app's:
+          // the home's on the home, the look's project page on a page that wears the look. The stylesheets are only
+          // fetched here, not applied: the chunk applies them when it loads, after the app's own, so they keep their
+          // place in the cascade.
+          (path === '' ? [/* home-chunks */] : looked ? [/* project-chunks */] : []).forEach(function (href) {
             var link = document.createElement('link');
-            link.rel = 'modulepreload';
+            var css = /\.css$/.test(href);
+            link.rel = css ? 'preload' : 'modulepreload';
+            if (css) link.as = 'style';
             link.href = href;
             document.head.appendChild(link);
           });

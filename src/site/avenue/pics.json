@@ -225,6 +225,60 @@
    1600
   ]
  },
+ "/projects/psyche/both-ways.jpg": {
+  "w": 1440,
+  "h": 900,
+  "widths": [
+   640,
+   1100,
+   1440
+  ]
+ },
+ "/projects/psyche/coast.jpg": {
+  "w": 1400,
+  "h": 875,
+  "widths": [
+   640,
+   1100,
+   1400
+  ]
+ },
+ "/projects/psyche/history.jpg": {
+  "w": 1400,
+  "h": 826,
+  "widths": [
+   640,
+   1100,
+   1400
+  ]
+ },
+ "/projects/psyche/minds.jpg": {
+  "w": 1400,
+  "h": 875,
+  "widths": [
+   640,
+   1100,
+   1400
+  ]
+ },
+ "/projects/psyche/night.jpg": {
+  "w": 1400,
+  "h": 738,
+  "widths": [
+   640,
+   1100,
+   1400
+  ]
+ },
+ "/projects/psyche/walk-in.jpg": {
+  "w": 1400,
+  "h": 875,
+  "widths": [
+   640,
+   1100,
+   1400
+  ]
+ },
  "/projects/trace/card.jpg": {
   "w": 1600,
   "h": 1000,

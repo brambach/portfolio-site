@@ -7,6 +7,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/inter-tight';
 import '../motion.css';
 import '../cobalt/cobalt.css';
+import Picture from '../avenue/Pic';
 import './teammate.css';
 import './psyche.css';
 
@@ -17,7 +18,7 @@ type Pic = { src: string; w: number; h: number; alt: string; caption?: string };
 
 function Shot({ pic, lazy = true, wide = false }: { pic: Pic; lazy?: boolean; wide?: boolean }) {
   return <figure className={wide ? 'ps-fig t-wide t-vis' : 'ps-fig'}>
-    <img src={pic.src} alt={pic.alt} width={pic.w} height={pic.h} loading={lazy ? 'lazy' : undefined} decoding="async" />
+    <Picture src={pic.src} alt={pic.alt} width={pic.w} height={pic.h} sizes={wide ? '(max-width: 980px) 100vw, 980px' : '(max-width: 720px) 100vw, 720px'} loading={lazy ? 'lazy' : undefined} decoding="async" />
     {pic.caption && <figcaption>{pic.caption}</figcaption>}
   </figure>;
 }
@@ -73,7 +74,7 @@ export default function PsychePage({ embedded = false }: { embedded?: boolean })
               <span className="t-k">{s.k}</span>
             </li>)}
           </ul>
-          <Shot pic={P.pics.coast} lazy={false} wide />
+          <Shot pic={P.pics.coast} lazy={embedded} wide />
           <A href={P.source.href} className="ps-source">{P.source.label}<ArrowRight size={12} /></A>
         </section>
 
