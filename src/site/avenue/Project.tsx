@@ -122,6 +122,7 @@ export default function Project({ id }: { id: string }) {
   const second = c.body === 'dervo' ? c.pics[0] : c.pics[1];
   return <div className={`av av-pg${again ? ' again' : ''}${c.body ? ` pg-${c.body}` : ''}`} ref={root} data-tone="light">
     <TopBar />
+    <main id="main">
     <header className="pg-hero av-wrap">
       <p className="pg-meta av-mono"><Bullet n={c.n} /><span>{c.kind}</span><span>{c.status}</span><span>{c.year}</span></p>
       <h1 className="pg-name" aria-label={c.name}><span aria-hidden="true"><Letters text={c.name} /></span></h1>
@@ -138,7 +139,7 @@ export default function Project({ id }: { id: string }) {
 
     <Cover c={c} />
 
-    <main className="pg-main">
+    <div className="pg-main">
       <Reveal className="pg-intro av-wrap">
         <p className="pg-lead">{c.lead}</p>
         <dl className="pg-facts">
@@ -184,10 +185,11 @@ export default function Project({ id }: { id: string }) {
       {c.stands && <Reveal className="pg-plain av-wrap"><h2 className="pg-h2">{c.stands.title}</h2><div className="pg-plain-body">{c.stands.body.map(p => <p key={p}>{p}</p>)}</div></Reveal>}
 
       {(c.body === 'teammate' || c.body === 'psyche') && <div className="pg-case">
-        <Suspense fallback={<div className="pg-case-hold" />}>{c.body === 'teammate' ? <TeammateBody /> : <PsycheBody />}</Suspense>
+        <Suspense fallback={<div className="pg-case-hold" />}>{c.body === 'teammate' ? <TeammateBody embedded /> : <PsycheBody embedded />}</Suspense>
       </div>}
 
       {c.privacy && <p className="pg-privacy av-wrap av-mono">{c.privacy}</p>}
+    </div>
     </main>
 
     <footer className="pg-foot av-wrap">

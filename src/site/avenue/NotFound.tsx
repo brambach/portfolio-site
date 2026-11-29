@@ -26,7 +26,7 @@ export default function NotFound() {
   }, []);
   return <div className="av av-pg av-nf" data-tone="light">
     <TopBar />
-    <main className="av-hero nf-hero">
+    <main id="main" className="av-hero nf-hero">
       <div className="av-grid" aria-hidden="true"><div className="av-grid-move" ref={grid} /></div>
       <div className="av-wrap av-hero-in">
         <p className="av-hero-meta av-mono"><span>Not found</span></p>

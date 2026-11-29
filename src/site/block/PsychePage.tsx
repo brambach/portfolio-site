@@ -45,7 +45,9 @@ function Axis({ ticks }: { ticks: [string, number][] }) {
   return <div className="ps-axis" aria-hidden="true">{ticks.map(([t, at]) => <span key={t} style={{ left: `${at}%` }}>{t}</span>)}</div>;
 }
 
-export default function PsychePage() {
+/** `embedded` when it's the body of another page, which has its own main. */
+export default function PsychePage({ embedded = false }: { embedded?: boolean }) {
+  const Col = embedded ? 'div' : 'main';
   const root = useRef<HTMLDivElement>(null);
   useEntrance(root, 'Inter Tight Variable');
   usePage(P.title);
@@ -56,7 +58,7 @@ export default function PsychePage() {
     <div className="wrap project">
       <CaseTop />
 
-      <main className="t-col">
+      <Col className="t-col">
         <section className="t-hero" aria-labelledby="ps-title" data-enter>
           <p className="t-label">{P.eyebrow}</p>
           <h1 id="ps-title">{P.h1}</h1>
@@ -240,7 +242,7 @@ export default function PsychePage() {
             <div><h3 className="t-label">{P.limits.nextLabel}</h3><ol>{P.limits.next.map(l => <li key={l}>{l}</li>)}</ol></div>
           </div>
         </section>
-      </main>
+      </Col>
 
       <footer className="t-foot">
         <a href="/#work" className="back"><ArrowLeft />All work</a>

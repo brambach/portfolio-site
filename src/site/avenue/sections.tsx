@@ -287,7 +287,7 @@ export function Contact() {
     <div className="av-wrap">
       <div className="av-sec"><h2 id="av-hello" className="av-label">{AVENUE.hello}</h2></div>
       <div className="av-mailrow">
-        <a className="av-mail" href={`mailto:${EMAIL}`}><span>{EMAIL}</span></a>
+        <a className="av-mail" href={`mailto:${EMAIL}`}><span>{EMAIL.split('@')[0]}<wbr />@{EMAIL.split('@')[1]}</span></a>
         <button type="button" className={copied ? 'av-copy done' : 'av-copy'} onClick={copy} aria-live="polite" title={AVENUE.copy}>
           {copied
             ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span className="av-vh">{AVENUE.copied}</span></>
@@ -295,7 +295,7 @@ export function Contact() {
         </button>
       </div>
       <div className="av-foot-row">
-        <Logos />
+        <Logos label="More ways to reach me" />
         <div className="av-fine">
           <p>{FOOTER.quests.label}: {FOOTER.quests.links.map((l, i) => <span key={l.href}>{i > 0 && ' · '}<A href={l.href}>{l.label}</A></span>)}</p>
           <p>{AVENUE.sign}</p>

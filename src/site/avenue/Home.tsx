@@ -176,6 +176,7 @@ export default function Home() {
 
   return <div className={`av av-home${again ? ' again' : ''}${wait ? ' wait' : ''}`} ref={root} data-tone="light">
     <TopBar home />
+    <main id="main">
     <section className="av-hero" ref={hero} id="top" data-tone="light" aria-labelledby="av-name">
       <div className="av-grid" role="img" aria-label={AVENUE.art}><div className="av-grid-move" ref={grid} /></div>
       <nav className="av-wrap av-cover" aria-label={AVENUE.work}>
@@ -203,7 +204,6 @@ export default function Home() {
       </div>
     </section>
 
-    <main>
       <Featured />
       <Board />
       <More />

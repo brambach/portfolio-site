@@ -34,8 +34,8 @@ export const Arrow = ({ dir = 'ne' }: { dir?: 'ne' | 'e' | 'w' | 's' | 'n' }) =>
   {dir === 'ne' ? <path d="M7 17L17 7M9 7h8v8" /> : dir === 'e' ? <path d="M4 12h15M13 6l6 6-6 6" /> : dir === 'w' ? <path d="M20 12H5M11 6l-6 6 6 6" /> : dir === 'n' ? <path d="M12 20V5M6 11l6-6 6 6" /> : <path d="M12 4v15M6 13l6 6 6-6" />}
 </svg>;
 
-export function Logos({ className = 'av-logos' }: { className?: string }) {
-  return <nav className={className} aria-label="elsewhere">
+export function Logos({ className = 'av-logos', label = 'Elsewhere' }: { className?: string; label?: string }) {
+  return <nav className={className} aria-label={label}>
     {SOCIAL.map(s => <A key={s.label} href={s.href} className="av-logo" title={s.label}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={LOGOS[s.label]} fill="currentColor" /></svg><span className="av-vh">{s.label}</span>
     </A>)}
@@ -47,6 +47,7 @@ export function Logos({ className = 'av-logos' }: { className?: string }) {
  *  the page; on a project page the name is already there and the link leads back to the work. */
 export function TopBar({ home }: { home?: boolean }) {
   return <header className="av-bar">
+    <a className="av-skip" href="#main">Skip to content</a>
     <a className="av-mark" href={home ? '#top' : '/'} aria-label={home ? `${NAME}, back to the top` : `${NAME}, home`}>
       <span className="av-mark-name" aria-hidden="true">{NAME}<i className="bl" /></span>
     </a>
