@@ -7,6 +7,7 @@ import { Arrow, TopBar, useAvenuePage } from './Chrome';
 import { chapter, nextOf, type ChapterData } from './chapters';
 import { AVENUE } from './copy';
 import { clamp, onScroll, reduced, testing } from './feel';
+import Picture from './Pic';
 import Flap from './Flap';
 import { LOGOS } from './logos';
 import { Bullet, Scrub, useArrive } from './sections';
@@ -51,13 +52,15 @@ function Cover({ c }: { c: ChapterData }) {
     if (!el || !im || reduced() || testing()) return;
     return onScroll((_, vh) => {
       const r = el.getBoundingClientRect();
+      // Only while the cover is on screen; past it, nothing to change.
+      if (r.bottom < -40 || r.top > vh + 40) return;
       const p = clamp(1 - r.bottom / (vh + r.height));
-      im.style.transform = `translate3d(0, ${(p * 10).toFixed(2)}%, 0) scale(${(1.1 - p * 0.08).toFixed(4)})`;
+      return () => { im.style.transform = `translate3d(0, ${(p * 10).toFixed(2)}%, 0) scale(${(1.1 - p * 0.08).toFixed(4)})`; };
     });
   }, []);
   return <div className="pg-cover av-wrap" ref={box}>
     <div className="pg-cover-in" data-handover={c.id === 'jared' ? 'ai-teammate' : c.id}>
-      <img ref={img} src={c.cover.src} alt={c.cover.alt} decoding="async" fetchPriority="high" />
+      <Picture imgRef={img} src={c.cover.src} alt={c.cover.alt} sizes="(max-width: 1680px) 100vw, 1680px" decoding="async" fetchPriority="high" />
     </div>
   </div>;
 }
@@ -67,10 +70,7 @@ function Figure({ pic, wide }: { pic: Pic; wide?: boolean }) {
   const [ref, inView] = useArrive<HTMLElement>(0.15);
   return <figure ref={ref} className={`pg-fig${wide ? ' wide' : ''}${inView ? ' in' : ''}`}>
     <div className="pg-fig-in" style={{ aspectRatio: `${pic.w} / ${pic.h}` }}>
-      <picture>
-        {pic.phone && <source media="(max-width: 640px)" srcSet={pic.phone.src} width={pic.phone.w} height={pic.phone.h} />}
-        <img src={pic.src} alt={pic.alt} width={pic.w} height={pic.h} loading="lazy" decoding="async" />
-      </picture>
+      <Picture src={pic.src} phone={pic.phone} alt={pic.alt} width={pic.w} height={pic.h} sizes={wide ? '(max-width: 1680px) 100vw, 1680px' : '(max-width: 1180px) 100vw, 1180px'} loading="lazy" decoding="async" />
     </div>
     <figcaption className="av-mono">{pic.caption}</figcaption>
   </figure>;
@@ -102,7 +102,7 @@ function Next({ id }: { id: string }) {
     <span className="pg-next-top"><span className="av-label">{AVENUE.next}</span><span className="av-label">{nn(at)} / {nn(WORK.length - 1)}</span></span>
     <span className="pg-next-name">{n.name}</span>
     <span className="pg-next-go" aria-hidden="true"><Arrow dir="e" /></span>
-    <span className="pg-next-pic"><img src={n.img} alt={n.alt} loading="lazy" decoding="async" data-handover={n.id} /></span>
+    <span className="pg-next-pic"><Picture src={n.img} alt={n.alt} sizes="(max-width: 1680px) 100vw, 1680px" loading="lazy" decoding="async" data-handover={n.id} /></span>
   </a>;
 }
 
@@ -116,7 +116,7 @@ export default function Project({ id }: { id: string }) {
   useEffect(() => {
     const r = root.current;
     if (!r) return;
-    return onScroll(y => { r.classList.toggle('scrolled', y > 8); });
+    return onScroll(y => () => { r.classList.toggle('scrolled', y > 8); });
   }, []);
 
   const second = c.body === 'dervo' ? c.pics[0] : c.pics[1];

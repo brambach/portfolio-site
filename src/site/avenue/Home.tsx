@@ -104,11 +104,15 @@ export default function Home() {
   useEffect(() => {
     const h = name.current, r = root.current, hr = hero.current;
     const mark = r?.querySelector<HTMLElement>('.av-mark-name'), base = mark?.querySelector<HTMLElement>('.bl'), mine = h?.querySelector<HTMLElement>('.bl');
-    if (!h || !r || !hr || !mark || !base || !mine || testing()) { r?.classList.add('docked'); r?.style.setProperty('--dock', '1'); return; }
+    if (!h || !r || !hr || !mark || !base || !mine || testing()) { r?.classList.add('docked'); r?.querySelector<HTMLElement>('.av-bar')?.style.setProperty('--dock', '1'); return; }
     const still = reduced();
     let geo = { T: 0, B: 0, L: 0, s1: 1, Bm: 0, Lm: 0, wide: true, H: 0 };
+    // What was last written, so a frame that changes nothing touches nothing.
+    const was: Record<string, string> = {};
+    const put = (key: string, v: string, set: (v: string) => void) => { if (was[key] !== v) { was[key] = v; set(v); } };
     const measure = () => {
       h.style.transform = '';
+      was.tf = '';
       const y = scrollY, hb = h.getBoundingClientRect(), mb = mark.getBoundingClientRect();
       const F0 = parseFloat(getComputedStyle(h).fontSize), Fm = parseFloat(getComputedStyle(mark).fontSize);
       geo = {
@@ -120,30 +124,42 @@ export default function Home() {
     const ro = new ResizeObserver(() => { measure(); nudge(); });
     ro.observe(h);
     void document.fonts?.ready.then(() => { measure(); nudge(); });
+    // The variables live on the elements that read them, not the page, so a change restyles a handful of elements
+    // instead of every one on the page.
+    const bar = r.querySelector<HTMLElement>('.av-bar'), gm = grid.current;
+    const cover = r.querySelector<HTMLElement>('.av-cover'), foot = r.querySelector<HTMLElement>('.av-hero-foot');
     const stop = onScroll(y => {
       const { T, B, L, s1, Bm, Lm, wide, H } = geo;
-      // Past the hero the scroll loop has nothing to move here.
       const D = Math.max(1, B - Bm), p = clamp(y / D);
+      let dock: number, tf = '', origin = '', fade = '';
       if (!wide || still) {
         // The bar's name comes up with the scroll while the big one's last line slides under the bar.
-        const dock = still ? (y > B - Bm + 4 ? 1 : 0) : clamp((y - (B - Bm) + 100) / 80);
-        r.style.setProperty('--dock', dock.toFixed(3));
-        r.classList.toggle('docked', dock > 0.5);
-        h.style.transform = '';
+        dock = still ? (y > B - Bm + 4 ? 1 : 0) : clamp((y - (B - Bm) + 100) / 80);
       } else {
         // The two names meet exactly, so they swap in the same frame: no fade, nothing to see.
         const s = 1 + (s1 - 1) * p, on = p >= 1;
-        h.style.transformOrigin = `0 ${(B - T).toFixed(2)}px`;
-        h.style.transform = on ? '' : `translate3d(${((Lm - L) * p).toFixed(2)}px, 0, 0) scale(${s.toFixed(5)})`;
-        r.style.setProperty('--dock', on ? '1' : '0');
-        r.classList.toggle('docked', on);
-        h.style.opacity = on ? '0' : '';
+        dock = on ? 1 : 0;
+        origin = `0 ${(B - T).toFixed(2)}px`;
+        tf = on ? '' : `translate3d(${((Lm - L) * p).toFixed(2)}px, 0, 0) scale(${s.toFixed(5)})`;
+        fade = on ? '0' : '';
       }
-      r.classList.toggle('scrolled', y > 8);
-      // On a phone the bar's glass comes in over the first few lines of scroll, as the name starts under it.
-      r.style.setProperty('--sc', clamp(y / 64).toFixed(3));
       // The words under the name settle back as the hero leaves.
-      r.style.setProperty('--hero', clamp(y / Math.max(1, H)).toFixed(4));
+      const hero = clamp(y / Math.max(1, H));
+      return () => {
+        put('origin', origin, v => { h.style.transformOrigin = v; });
+        put('tf', tf, v => { h.style.transform = v; });
+        put('fade', fade, v => { h.style.opacity = v; });
+        put('dock', dock.toFixed(3), v => bar?.style.setProperty('--dock', v));
+        r.classList.toggle('docked', dock > 0.5);
+        r.classList.toggle('scrolled', y > 8);
+        // On a phone the bar's glass comes in over the first few lines of scroll, as the name starts under it.
+        put('sc', clamp(y / 64).toFixed(3), v => bar?.style.setProperty('--sc', v));
+        put('hero', hero.toFixed(4), () => {
+          if (gm) gm.style.transform = still ? '' : `translate3d(0, ${(hero * 18).toFixed(3)}vh, 0)`;
+          if (foot) foot.style.opacity = String(Math.max(0, 1 - hero * 1.4));
+          if (cover) cover.style.opacity = String(Math.max(0, 1 - hero * 2.2));
+        });
+      };
     });
     return () => { stop(); ro.disconnect(); };
   }, []);

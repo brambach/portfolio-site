@@ -100,7 +100,7 @@ export function useScrollTone(root: RefObject<HTMLElement | null>) {
       t = clamp(t);
       if (Math.abs(t - last) < 0.0004) return;
       last = t;
-      paint(r, t);
+      return () => paint(r, t);
     });
     return () => { stop(); ro?.disconnect(); bar = ''; paintPage(0); };
   }, [root]);

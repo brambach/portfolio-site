@@ -84,9 +84,25 @@
 /* --- the hero --------------------------------------------------------------------------------------------------- */
 .av-hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-top: calc(var(--bar) + 40px); padding-bottom: clamp(36px, 7vh, 88px); overflow: clip; }
 .av-grid { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%); }
-.av-grid-move { --grid-ink: 13, 13, 13; position: absolute; inset: 0; transform: translate3d(0, calc(var(--hero, 0) * 18vh), 0); }
-.av-grid canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.av-grid-lit { -webkit-mask-image: radial-gradient(circle 260px at var(--gx, -999px) var(--gy, -999px), #000 0%, rgba(0, 0, 0, .55) 38%, transparent 100%); mask-image: radial-gradient(circle 260px at var(--gx, -999px) var(--gy, -999px), #000 0%, rgba(0, 0, 0, .55) 38%, transparent 100%); }
+.av-grid-move { --grid-ink: 13, 13, 13; position: absolute; inset: 0; will-change: transform; }
+/* Each line is a hairline element that grows from its start (grid.ts), so drawing in only ever composites. */
+.av-grid-base, .av-grid-lit { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.av-grid-base { --k: .075; }
+.av-grid-lit { --k: .34; will-change: transform; }
+.av-grid i { position: absolute; display: block; background: rgba(var(--grid-ink), min(1, calc(var(--k) * var(--a, 1)))); }
+.av-grid i.v { top: 0; bottom: 0; width: 1px; transform-origin: 50% 0; }
+.av-grid i.h { left: 0; right: 0; height: 1px; transform-origin: 0 50%; }
+.av-grid i.d { transform-origin: 0 50%; transform: rotate(var(--r)); }
+.av-grid-base.grow i { animation: av-grid-v 1s cubic-bezier(.33, 1, .68, 1) both; }
+.av-grid-base.grow i.h { animation-name: av-grid-h; }
+.av-grid-base.grow i.d { animation-name: av-grid-d; }
+@keyframes av-grid-v { from { transform: scaleY(0); } }
+@keyframes av-grid-h { from { transform: scaleX(0); } }
+@keyframes av-grid-d { from { transform: rotate(var(--r)) scaleX(0); } }
+/* The light: a round window that moves, over a copy of the lines that moves back by the same amount. The window's own
+   mask never changes, so nothing repaints as it goes. It comes on once the drawing is in. */
+.av-grid-spot { position: absolute; left: 0; top: 0; width: 520px; height: 520px; overflow: hidden; transform: translate3d(-999px, -999px, 0); will-change: transform; -webkit-mask-image: radial-gradient(circle 260px at 50% 50%, #000 0%, rgba(0, 0, 0, .55) 38%, transparent 100%); mask-image: radial-gradient(circle 260px at 50% 50%, #000 0%, rgba(0, 0, 0, .55) 38%, transparent 100%); animation: av-fade 1.6s var(--soft) 1.6s both; }
+.av-grid.still .av-grid-spot { display: none; }
 .av-hero-in { position: relative; z-index: 1; }
 .av-hero-meta { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--mute); }
 .av-hero-meta span:first-child { color: var(--fgc); }
@@ -98,16 +114,17 @@
 /* The name comes into focus the way a lens pulls it in: every letter at once, out of a soft blur, drawing in toward the
    middle from a touch wider apart. The middle letters settle first and the ends last, all on curves that start from
    rest, so nothing pops; it condenses. --o is a letter's place from the middle of the name (of its line on a phone),
-   --a how far that is. The whole entrance waits for the name's face (Home.tsx), so it never starts in a stand-in. */
+   --a how far that is. The whole entrance waits for the name's face (Home.tsx), so it never starts in a stand-in. It
+   starts from a faint ghost rather than from nothing, so the name is on the page from the first frame. */
 .av-name .ch { --oo: var(--o, 0); --aa: var(--a, 0); display: inline-block; animation: av-track 2.4s cubic-bezier(.2, .8, .2, 1) both, av-focus 1.5s var(--soft) both; animation-delay: calc(.06s + var(--aa) * 30ms); }
 .av-name.two .ch { --oo: var(--ol, 0); --aa: var(--al, 0); }
 @keyframes av-track { from { transform: translate3d(calc(var(--oo) * .036em), .04em, 0); } }
-@keyframes av-focus { from { opacity: 0; filter: blur(.075em); } }
+@keyframes av-focus { from { opacity: .08; filter: blur(.075em); } }
 .av-home.wait :is(.av-name .ch, .av-hero-meta, .av-line, .av-hero-side, .av-cover li, .av-cover ol, .av-bar) { animation-play-state: paused; }
 .av-name.two .ln { display: block; }
 .av-name.two .sp { display: none; }
 
-.av-hero-foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; margin-top: clamp(28px, 6vh, 76px); opacity: calc(1 - var(--hero, 0) * 1.4); }
+.av-hero-foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; margin-top: clamp(28px, 6vh, 76px); }
 .av-line { grid-column: 1 / span 6; font-weight: 500; font-size: clamp(28px, 3vw, 54px); line-height: 1.04; letter-spacing: -.038em; text-wrap: balance; }
 .av-line em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.025em; font-size: 1.08em; line-height: 0; }
 .av-hero-side { grid-column: 8 / span 5; display: grid; gap: 22px; justify-items: start; }
@@ -136,7 +153,6 @@
 .av-cover a:hover .ar { opacity: 1; transform: none; }
 .av-cover li { --d: calc(.9s + var(--i) * 70ms); }
 .av-home:not(.again) .av-cover ol { animation: av-fade 1.2s var(--soft) both .85s; }
-.av-cover { opacity: calc(1 - var(--hero, 0) * 2.2); }
 
 /* the logos */
 .av-logos { display: flex; gap: 2px; margin-left: -10px; }

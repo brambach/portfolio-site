@@ -1,0 +1,263 @@
+{
+ "/block/psyche.jpg": {
+  "w": 1100,
+  "h": 687,
+  "widths": [
+   640,
+   1100
+  ]
+ },
+ "/block/teammate.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/cobalt/arro-today.jpg": {
+  "w": 390,
+  "h": 844,
+  "widths": [
+   390
+  ]
+ },
+ "/cobalt/dervo-home.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/cobalt/dervo-thread.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/cobalt/receipts.jpg": {
+  "w": 1600,
+  "h": 1001,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/cobalt/tastepack.jpg": {
+  "w": 1600,
+  "h": 1001,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/arro/log.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/arro/story.jpg": {
+  "w": 1600,
+  "h": 1125,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/arro/today.jpg": {
+  "w": 780,
+  "h": 1688,
+  "widths": [
+   640,
+   780
+  ]
+ },
+ "/projects/comehome/card.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/comehome/lost-phone.jpg": {
+  "w": 780,
+  "h": 1500,
+  "widths": [
+   640,
+   780
+  ]
+ },
+ "/projects/comehome/lost.jpg": {
+  "w": 1600,
+  "h": 975,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/comehome/phones.jpg": {
+  "w": 1600,
+  "h": 877,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/dryline/card.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/dryline/today-phone.jpg": {
+  "w": 780,
+  "h": 1500,
+  "widths": [
+   640,
+   780
+  ]
+ },
+ "/projects/dryline/today.jpg": {
+  "w": 1600,
+  "h": 1125,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/dryline/trail.jpg": {
+  "w": 1600,
+  "h": 1125,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/easeprint/card.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/easeprint/home-phone.jpg": {
+  "w": 780,
+  "h": 1170,
+  "widths": [
+   640,
+   780
+  ]
+ },
+ "/projects/easeprint/home.jpg": {
+  "w": 1600,
+  "h": 1298,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/easeprint/prints.jpg": {
+  "w": 1200,
+  "h": 1195,
+  "widths": [
+   640,
+   1100,
+   1200
+  ]
+ },
+ "/projects/jared/card.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/jared/text.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/jared/thread-phone.jpg": {
+  "w": 780,
+  "h": 1500,
+  "widths": [
+   640,
+   780
+  ]
+ },
+ "/projects/jared/thread.jpg": {
+  "w": 1600,
+  "h": 1125,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/trace/card.jpg": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/trace/fixes-phone.jpg": {
+  "w": 780,
+  "h": 1500,
+  "widths": [
+   640,
+   780
+  ]
+ },
+ "/projects/trace/fixes.jpg": {
+  "w": 1600,
+  "h": 1125,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ },
+ "/projects/trace/replay.jpg": {
+  "w": 1600,
+  "h": 1404,
+  "widths": [
+   640,
+   1100,
+   1600
+  ]
+ }
+}

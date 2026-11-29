@@ -4,6 +4,7 @@ import { Arrow, Logos } from './Chrome';
 import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF } from './copy';
 import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
 import Flap from './Flap';
+import Pic from './Pic';
 import { nn, WORK, workById, type Work } from './work';
 
 /* The home's sections under the name. Each one moves as it arrives and holds still under reduced motion. */
@@ -37,7 +38,9 @@ export function Scrub({ text, className, as: Tag = 'p' }: { text: string; classN
       const r = el.getBoundingClientRect();
       const p = clamp((vh * 0.9 - r.top) / (r.height + vh * 0.45));
       const k = Math.round(p * (n + 2.5) * 100) / 100;
-      if (k !== last) { el.style.setProperty('--k', String(k)); last = k; }
+      if (k === last) return;
+      last = k;
+      return () => el.style.setProperty('--k', String(k));
     });
   }, [text]);
   return <Tag ref={ref as never} className={className}>
@@ -69,18 +72,24 @@ function Feature({ w, i }: { w: Work; i: number }) {
     const stop = onScroll((_, vh) => {
       const r = p.getBoundingClientRect();
       const at = clamp((vh - r.top) / (vh + r.height));
-      if (!still && Math.abs(at - lp) > 0.0005) { lp = at; el.style.setProperty('--p', at.toFixed(4)); }
       // How far the picture's middle is from the screen's, 0 there and 1 at the top or bottom edge.
       const off = Math.abs((r.top + r.height / 2) / vh - 0.5) * 2;
       // Two pictures in a row cross over: the one leaving is at half as the next one comes in at half.
       const f = 1 - soft((off - 0.6) / 0.52);
-      if (Math.abs(f - lf) > 0.002) { lf = f; el.style.setProperty('--f', f.toFixed(3)); }
+      const moveP = !still && Math.abs(at - lp) > 0.0005, moveF = Math.abs(f - lf) > 0.002;
+      if (!moveP && !moveF) return;
+      if (moveP) lp = at;
+      if (moveF) lf = f;
+      return () => {
+        if (moveP) el.style.setProperty('--p', at.toFixed(4));
+        if (moveF) el.style.setProperty('--f', f.toFixed(3));
+      };
     });
     return () => { io.disconnect(); stop(); };
   }, []);
 
   const body = <>
-    <span className="av-f-frame"><img src={w.img} alt={w.alt} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" data-handover={w.href ? w.id : undefined} /></span>
+    <span className="av-f-frame"><Pic src={w.img} alt={w.alt} sizes="(max-width: 760px) calc(100vw - 40px), 64vw" loading="lazy" decoding="async" data-handover={w.href ? w.id : undefined} /></span>
   </>;
   return <li ref={li} className={`av-f${inView ? ' in' : ''}`}>
     <div className="av-f-text">
@@ -168,13 +177,13 @@ export function More() {
       <div className="av-sec"><h2 id="av-more" className="av-label">{AVENUE.more}</h2><span className="av-label">{nn(rest.length - 1)}</span></div>
       <div className="av-more-box" ref={box} onPointerLeave={() => setHover(null)}>
         <div className={hover === null ? 'av-float' : 'av-float on'} ref={float} aria-hidden="true">
-          {rest.map((w, i) => <img key={w.id} src={w.img} alt="" loading="lazy" decoding="async" className={hover === i ? 'on' : undefined} />)}
+          {rest.map((w, i) => <Pic key={w.id} src={w.img} alt="" sizes="420px" loading="lazy" decoding="async" className={hover === i ? 'on' : undefined} />)}
         </div>
         <ul className="av-rows">
           {rest.map((w, i) => {
             const body = <>
               <span className="n av-mono">{nn(i + FEATURED.length)}</span>
-              <span className="th" aria-hidden="true"><img src={w.img} alt="" loading="lazy" decoding="async" /></span>
+              <span className="th" aria-hidden="true"><Pic src={w.img} alt="" sizes="96px" loading="lazy" decoding="async" /></span>
               <span className="nm">{w.name}</span>
               <span className="ln">{w.line}</span>
               <span className="kd av-mono">{w.kind}</span>

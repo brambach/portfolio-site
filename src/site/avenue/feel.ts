@@ -43,19 +43,24 @@ export function resync() {
 }
 
 /* One loop for everything that follows the scroll. Each part registers a function that's handed the scroll position
-   and the viewport height, and they all run in the same animation frame. */
-type Part = (y: number, vh: number) => void;
+   and the viewport height, and they all run in the same animation frame, in two passes: every part measures first and
+   hands back what it wants to change, then every change is made. Measuring after something on the page has changed
+   makes the browser lay the page out again on the spot, once for every part that does it; this way it never has to. */
+type Part = (y: number, vh: number) => void | (() => void);
 const parts = new Set<Part>();
 let raf = 0;
 function run() {
   raf = 0;
   const y = window.scrollY, vh = window.innerHeight;
-  parts.forEach(p => p(y, vh));
+  const writes: (() => void)[] = [];
+  parts.forEach(p => { const w = p(y, vh); if (w) writes.push(w); });
+  writes.forEach(w => w());
 }
 function tick() { if (!raf && parts.size) raf = requestAnimationFrame(run); }
 let listening = false;
 
-/** Calls `part` on every scroll and resize, in one frame with every other part. Returns the way to stop. */
+/** Calls `part` on every scroll and resize, in one frame with every other part. A part measures, and returns a function
+ *  that makes its changes. Returns the way to stop. */
 export function onScroll(part: Part) {
   parts.add(part);
   if (!listening && typeof window !== 'undefined') {

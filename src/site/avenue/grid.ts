@@ -4,14 +4,21 @@
    still, and a soft light moves over it: it follows the pointer on a computer, and when there's no pointer it drifts
    up the diagonal like traffic.
 
-   Two canvases with the same lines: a faint one, and a darker one shown only through a round mask where the light is
-   (avenue.css). The masks move; the canvases are only drawn while the lines draw in and when the size changes. */
+   Every line is its own hairline element that grows from its start with a transform, so the drawing in costs the
+   browser nothing but compositing: no frame repaints anything. The light is the same lines a shade darker, seen
+   through a round window. The window moves and the lines inside it move the other way by the same amount, so they
+   stay put under it; both are transforms, so the light moves without a repaint too. On a phone the drift is handed to
+   the browser as one animation and the page's own thread does nothing at all. */
 
-import { clamp, out, reduced } from './feel';
+import { finePointer, reduced } from './feel';
 
 export type Grid = { destroy: () => void; relayout: () => void };
 
 const TAN = Math.tan((29 * Math.PI) / 180);
+/** The light's radius, in pixels. */
+const R = 260;
+/** One pass of the drift up the diagonal, in milliseconds. */
+const PASS = 14000;
 
 type Line = { x1: number; y1: number; x2: number; y2: number; at: number; dur: number; w: number; a: number };
 
@@ -41,123 +48,154 @@ function layout(w: number, h: number, pad: number, at: { x: number; y: number } 
   return { lines, xb };
 }
 
-export function mountGrid(host: HTMLElement, anchor?: Anchor): Grid {
-  const base = document.createElement('canvas'), lit = document.createElement('canvas');
-  base.className = 'av-grid-base';
-  lit.className = 'av-grid-lit';
-  host.append(base, lit);
-  const still = reduced();
-  let w = 0, h = 0, dpr = 1, lines: Line[] = [], xb = 0, start = 0, raf = 0, alive = true;
-  let ink = '17, 17, 17';
+/** Where the drift has the light at a point `g` (0 to 1) of its pass: in below the bottom, out above the top. */
+const glideAt = (g: number, h: number, xb: number) => {
+  const y = h * (1.1 - g * 1.25);
+  return { x: xb - (h - y) * TAN, y };
+};
 
-  const draw = (t: number) => {
-    for (const [c, alpha] of [[base, 0.075], [lit, 0.34]] as const) {
-      const g = c.getContext('2d');
-      if (!g) continue;
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      for (const l of lines) {
-        const p = still ? 1 : out(clamp((t - l.at) / l.dur));
-        if (p <= 0) continue;
-        g.strokeStyle = `rgba(${ink}, ${Math.min(1, alpha * l.a)})`;
-        g.lineWidth = l.w;
-        g.beginPath();
-        // Crisp one pixel lines: sit them on the half pixel.
-        const sx = l.x1 === l.x2 ? Math.round(l.x1 * dpr) / dpr + 0.5 / dpr : l.x1;
-        const sy = l.y1 === l.y2 ? Math.round(l.y1 * dpr) / dpr + 0.5 / dpr : l.y1;
-        const ex = l.x1 === l.x2 ? sx : l.x1 + (l.x2 - l.x1) * p;
-        const ey = l.y1 === l.y2 ? sy : l.y1 + (l.y2 - l.y1) * p;
-        g.moveTo(sx, sy);
-        g.lineTo(ex, ey);
-        g.stroke();
-      }
+const px = (n: number) => `${n.toFixed(2)}px`;
+
+export function mountGrid(host: HTMLElement, anchor?: Anchor): Grid {
+  const base = document.createElement('div'), spot = document.createElement('div'), lit = document.createElement('div');
+  base.className = 'av-grid-base';
+  spot.className = 'av-grid-spot';
+  lit.className = 'av-grid-lit';
+  spot.append(lit);
+  host.append(base, spot);
+  const still = reduced(), fine = finePointer();
+  if (still) host.classList.add('still');
+  let w = 0, h = 0, xb = 0, alive = true;
+  const born = performance.now();
+
+  /** One hairline. With `grow` it draws in, picking up wherever the drawing in has got to by `t` seconds; the light's
+   *  copies are already drawn. */
+  const hairline = (l: Line, grow: boolean, t: number, dpr: number) => {
+    const el = document.createElement('i');
+    const s = el.style;
+    s.setProperty('--a', String(l.a));
+    const snap = (v: number) => Math.round(v * dpr) / dpr;
+    if (l.x1 === l.x2) {
+      el.className = 'v';
+      s.left = px(snap(l.x1));
+    } else if (l.y1 === l.y2) {
+      el.className = 'h';
+      s.top = px(snap(l.y1));
+    } else {
+      // The diagonal: laid along the x axis from its start, then turned to its angle.
+      const dx = l.x2 - l.x1, dy = l.y2 - l.y1;
+      el.className = 'd';
+      s.left = px(l.x1); s.top = px(l.y1 - l.w / 2);
+      s.width = px(Math.hypot(dx, dy)); s.height = px(l.w);
+      s.setProperty('--r', `${Math.atan2(dy, dx).toFixed(5)}rad`);
     }
+    if (grow) { s.animationDelay = `${(l.at - t).toFixed(3)}s`; s.animationDuration = `${l.dur.toFixed(3)}s`; }
+    return el;
   };
 
-  const size = () => {
+  const build = () => {
     const r = host.getBoundingClientRect();
     w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    for (const c of [base, lit]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const pad = parseFloat(getComputedStyle(host).getPropertyValue('--pad')) || 24;
-    ink = getComputedStyle(host).getPropertyValue('--grid-ink').trim() || ink;
+    let lines: Line[];
     ({ lines, xb } = layout(w, h, pad, anchor?.() ?? null));
+    // A rebuild while it's still drawing in (the name's face arriving, say) carries on from the same moment.
+    const t = (performance.now() - born) / 1000, grow = !still && t < 2.6;
+    base.replaceChildren(...lines.map(l => hairline(l, grow, t, dpr)));
+    lit.replaceChildren(...lines.map(l => hairline(l, false, 0, dpr)));
+    lit.style.width = `${w}px`; lit.style.height = `${h}px`;
+    base.classList.toggle('grow', grow);
+    if (!still && !fine) drift();
   };
 
-  // Drawing in.
-  const frame = (now: number) => {
+  /* The light. */
+  let lx = 0, ly = 0, seen = false;
+  const place = (x: number, y: number) => {
+    spot.style.transform = `translate3d(${px(x - R)}, ${px(y - R)}, 0)`;
+    lit.style.transform = `translate3d(${px(R - x)}, ${px(R - y)}, 0)`;
+  };
+
+  // No pointer: the drift is two endless linear animations, the window up the diagonal and the lines down it, started
+  // together so they stay locked. The browser runs them off the page's thread.
+  let anims: Animation[] = [];
+  const drift = () => {
+    anims.forEach(a => a.cancel());
+    anims = [];
+    if (typeof spot.animate !== 'function') return;
+    const a = glideAt(0, h, xb), b = glideAt(1, h, xb);
+    const opts: KeyframeAnimationOptions = { duration: PASS, iterations: Infinity, easing: 'linear' };
+    const t = (x: number, y: number, s: number) => `translate3d(${px(s * (x - R))}, ${px(s * (y - R))}, 0)`;
+    anims = [
+      spot.animate([{ transform: t(a.x, a.y, 1) }, { transform: t(b.x, b.y, 1) }], opts),
+      lit.animate([{ transform: t(a.x, a.y, -1) }, { transform: t(b.x, b.y, -1) }], opts),
+    ];
+    // Both at the same point of the pass, picked up from the clock so a rebuild doesn't send the light back to the start.
+    const at = (performance.now() % PASS);
+    anims.forEach(an => { an.currentTime = at; });
+  };
+
+  // A pointer: the light eases after it, and back onto the diagonal a while after it stops.
+  let mx = -1, my = -1, lastMove = -1e9, raf = 0, visible = true;
+  const follow = (now: number) => {
     raf = 0;
     if (!alive) return;
-    const t = (now - start) / 1000;
-    draw(t);
-    if (t < 2.4) raf = requestAnimationFrame(frame);
-  };
-
-  // The light: where the pointer is, or gliding up the diagonal when there isn't one.
-  let px = -1, py = -1, lx = 0, ly = 0, seen = false, lastMove = 0, glide = 0, lraf = 0;
-  const light = (now: number) => {
-    lraf = 0;
-    if (!alive) return;
-    const idle = now - lastMove > 2600 || px < 0;
-    let tx: number, ty: number;
-    if (idle) {
-      // Up the diagonal from the bottom, a pass every fourteen seconds.
-      glide = (now / 14000) % 1;
-      ty = h * (1.1 - glide * 1.25);
-      tx = xb - (h - ty) * TAN;
-    } else { tx = px; ty = py; }
-    if (!seen) { lx = tx; ly = ty; seen = true; }
+    const idle = now - lastMove > 2600 || mx < 0;
+    const t = idle ? glideAt((now / PASS) % 1, h, xb) : { x: mx, y: my };
+    if (!seen) { lx = t.x; ly = t.y; seen = true; }
     const k = idle ? 0.04 : 0.14;
-    lx += (tx - lx) * k; ly += (ty - ly) * k;
-    host.style.setProperty('--gx', `${lx.toFixed(1)}px`);
-    host.style.setProperty('--gy', `${ly.toFixed(1)}px`);
-    if (!document.hidden && visible) lraf = requestAnimationFrame(light);
+    lx += (t.x - lx) * k; ly += (t.y - ly) * k;
+    place(lx, ly);
+    if (!document.hidden && visible) raf = requestAnimationFrame(follow);
   };
-  let visible = true;
+  const kick = () => { if (alive && fine && !still && !raf && visible && !document.hidden) raf = requestAnimationFrame(follow); };
   const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (visible && !lraf && !still) lraf = requestAnimationFrame(light);
+    if (visible) kick();
+    // Off screen, the drift pauses too, so a phone isn't compositing a light nobody can see.
+    anims.forEach(a => (visible ? a.play() : a.pause()));
   }) : null;
   io?.observe(host);
 
   const move = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
     const r = host.getBoundingClientRect();
-    px = e.clientX - r.left; py = e.clientY - r.top;
+    mx = e.clientX - r.left; my = e.clientY - r.top;
     lastMove = performance.now();
+    kick();
   };
-  const leave = () => { px = -1; };
-  const vis = () => { if (!document.hidden && !lraf && !still) lraf = requestAnimationFrame(light); };
+  const leave = () => { mx = -1; };
 
-  size();
-  if (still) draw(99);
-  else { start = performance.now(); raf = requestAnimationFrame(frame); lraf = requestAnimationFrame(light); }
+  build();
   host.classList.add('on');
 
   const ro = new ResizeObserver(() => {
     const r = host.getBoundingClientRect();
     if (Math.round(r.width) === w && Math.abs(Math.round(r.height) - h) < 2) return;
-    size();
-    if (!raf) draw(99);
+    build();
   });
   ro.observe(host);
   // The anchor moves once the name's face arrives and the name is fitted to it.
-  void document.fonts?.ready.then(() => { if (!alive) return; size(); if (!raf) draw(99); });
-  addEventListener('pointermove', move, { passive: true });
-  document.documentElement.addEventListener('pointerleave', leave);
-  document.addEventListener('visibilitychange', vis);
+  void document.fonts?.ready.then(() => { if (alive) build(); });
+  if (fine && !still) {
+    addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', leave);
+    document.addEventListener('visibilitychange', kick);
+    kick();
+  }
 
   return {
-    relayout() { if (!alive) return; size(); if (!raf) draw(99); },
+    relayout() { if (alive) build(); },
     destroy() {
       alive = false;
-      cancelAnimationFrame(raf); cancelAnimationFrame(lraf);
+      cancelAnimationFrame(raf);
+      anims.forEach(a => a.cancel());
       ro.disconnect(); io?.disconnect();
       removeEventListener('pointermove', move);
       document.documentElement.removeEventListener('pointerleave', leave);
-      document.removeEventListener('visibilitychange', vis);
-      base.remove(); lit.remove();
-      host.classList.remove('on');
+      document.removeEventListener('visibilitychange', kick);
+      base.remove(); spot.remove();
+      host.classList.remove('on', 'still');
     },
   };
 }
