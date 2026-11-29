@@ -11,7 +11,7 @@ const PAGES = ['/', '/projects/ai-teammate', '/projects/psyche', '/projects/derv
   '/projects/dryline', '/projects/comehome', '/projects/arro', '/404.html'];
 const SIZES = { phone: { ...devices['iPhone 13'] }, computer: { viewport: { width: 1440, height: 900 } } };
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
 const stop = () => server.kill();
 process.on('exit', stop);
 
