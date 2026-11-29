@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from 'react';
+import { markSeen, seenBefore } from '../navigate';
+import { Logos, paintTone, TopBar, useAvenuePage } from './Chrome';
+import { AVENUE, HERO, NAME, NOW } from './copy';
+import { clamp, nudge, onScroll, reduced, testing } from './feel';
+import { mountGrid } from './grid';
+import { About, Board, Contact, Featured, More } from './sections';
+import './fonts';
+import './avenue.css';
+
+/* The home page in the avenue look. Paper white and ink black, an editorial grotesk with a serif italic for a turn of
+   phrase, and a page built on a strict grid that a street grid is drawn into (grid.ts).
+
+   The name opens the page in letters as wide as the page. As the page scrolls, it shrinks on its own baseline until it
+   lands in the bar along the top, and stays there. The page turns from paper to ink when the work comes up and back
+   again for the list and the about (each section says which with data-tone), and every section moves once as it
+   arrives (sections.tsx). */
+
+/** The line, with the motion set in the serif italic. */
+function Line({ text }: { text: string }) {
+  const at = text.indexOf('the motion');
+  if (at < 0) return <>{text}</>;
+  return <>{text.slice(0, at)}<em>the motion</em>{text.slice(at + 'the motion'.length)}</>;
+}
+
+/** A word letter by letter, each letter in a mask it rises out of. */
+function Word({ text, from }: { text: string; from: number }) {
+  return <span className="ln"><span className="wd">{[...text].map((ch, i) => <span key={i} className="ch" style={{ ['--i' as string]: from + i }}>{ch}</span>)}</span></span>;
+}
+
+export default function Home() {
+  const root = useRef<HTMLDivElement>(null), hero = useRef<HTMLElement>(null), name = useRef<HTMLHeadingElement>(null), grid = useRef<HTMLDivElement>(null);
+  const [again] = useState(() => seenBefore('home'));
+  useEffect(() => markSeen('home'), []);
+  useAvenuePage();
+
+  // The name's size: as wide as the column, on one line on a computer and two on a phone.
+  useEffect(() => {
+    const h = name.current;
+    if (!h || testing() || typeof ResizeObserver !== 'function') return;
+    const fit = () => {
+      const lines = [...h.querySelectorAll<HTMLElement>('.wd')];
+      const two = innerWidth <= 760;
+      h.classList.toggle('two', two);
+      h.style.setProperty('--fs', '100px');
+      const room = h.clientWidth, inner = h.firstElementChild as HTMLElement;
+      const w = two ? Math.max(...lines.map(l => l.getBoundingClientRect().width)) : inner.getBoundingClientRect().width;
+      h.style.setProperty('--fs', `${Math.floor((100 * room / Math.max(1, w)) * 100) / 100}px`);
+      nudge();
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(h);
+    void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, []);
+
+  // The street grid behind it.
+  useEffect(() => {
+    const g = grid.current;
+    if (!g || testing() || typeof ResizeObserver !== 'function') return;
+    // The diagonal goes through the gap between the two words, or past the end of the first on a phone.
+    const drawn = mountGrid(g, () => {
+      const h = name.current, sp = h?.querySelector<HTMLElement>('.sp'), first = h?.querySelector<HTMLElement>('.wd');
+      if (!h || !sp || !first) return null;
+      const box = g.getBoundingClientRect(), two = h.classList.contains('two');
+      const r = two ? first.getBoundingClientRect() : sp.getBoundingClientRect(), f = first.getBoundingClientRect();
+      return { x: (two ? r.right + 14 : r.left + r.width / 2) - box.left, y: f.top + f.height * 0.5 - box.top };
+    });
+    return () => drawn.destroy();
+  }, []);
+
+  // The name docking into the bar. It shrinks on its own baseline, which keeps scrolling at the page's pace, so the
+  // two meet where the bar's name sits; then the bar's name takes over. On a phone the name keeps its size and the bar's
+  // name fades in once it has gone under.
+  useEffect(() => {
+    const h = name.current, r = root.current, hr = hero.current;
+    const mark = r?.querySelector<HTMLElement>('.av-mark-name'), base = mark?.querySelector<HTMLElement>('.bl'), mine = h?.querySelector<HTMLElement>('.bl');
+    if (!h || !r || !hr || !mark || !base || !mine || testing()) { r?.classList.add('docked'); return; }
+    const still = reduced();
+    let geo = { T: 0, B: 0, L: 0, s1: 1, Bm: 0, Lm: 0, wide: true, H: 0 };
+    const measure = () => {
+      h.style.transform = '';
+      const y = scrollY, hb = h.getBoundingClientRect(), mb = mark.getBoundingClientRect();
+      const F0 = parseFloat(getComputedStyle(h).fontSize), Fm = parseFloat(getComputedStyle(mark).fontSize);
+      geo = {
+        T: hb.top + y, B: mine.getBoundingClientRect().top + y, L: hb.left, s1: Fm / Math.max(1, F0),
+        Bm: base.getBoundingClientRect().top, Lm: mb.left, wide: innerWidth > 760, H: hr.offsetHeight,
+      };
+    };
+    measure();
+    const ro = new ResizeObserver(() => { measure(); nudge(); });
+    ro.observe(h);
+    void document.fonts?.ready.then(() => { measure(); nudge(); });
+    const stop = onScroll(y => {
+      const { T, B, L, s1, Bm, Lm, wide, H } = geo;
+      // Past the hero the scroll loop has nothing to move here.
+      const D = Math.max(1, B - Bm), p = clamp(y / D);
+      if (!wide || still) {
+        r.classList.toggle('docked', y > B - Bm + 4);
+        h.style.transform = '';
+      } else {
+        const s = 1 + (s1 - 1) * p;
+        h.style.transformOrigin = `0 ${(B - T).toFixed(2)}px`;
+        h.style.transform = p >= 1 ? '' : `translate3d(${((Lm - L) * p).toFixed(2)}px, 0, 0) scale(${s.toFixed(5)})`;
+        r.classList.toggle('docked', p >= 0.985);
+        h.style.opacity = p >= 1 ? '0' : '';
+      }
+      r.classList.toggle('scrolled', y > 8);
+      // The words under the name settle back as the hero leaves.
+      r.style.setProperty('--hero', clamp(y / Math.max(1, H)).toFixed(4));
+    });
+    return () => { stop(); ro.disconnect(); };
+  }, []);
+
+  // Paper or ink, whichever section holds the middle of the screen.
+  useEffect(() => {
+    const r = root.current;
+    if (!r || typeof IntersectionObserver !== 'function') return;
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) {
+        const tone = (e.target as HTMLElement).dataset.tone === 'dark' ? 'dark' : 'light';
+        if (r.dataset.tone !== tone) { r.dataset.tone = tone; paintTone(tone); }
+      }
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    r.querySelectorAll('[data-tone]').forEach(s => io.observe(s));
+    return () => { io.disconnect(); paintTone('light'); };
+  }, []);
+
+  // Arriving at /#work, /#about or /#contact lands there.
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash && ['work', 'about', 'contact'].includes(hash)) document.getElementById(hash)?.scrollIntoView();
+  }, []);
+
+  return <div className={`av av-home${again ? ' again' : ''}`} ref={root} data-tone="light">
+    <TopBar home />
+    <section className="av-hero" ref={hero} id="top" data-tone="light" aria-labelledby="av-name">
+      <div className="av-grid" role="img" aria-label={AVENUE.art}><div className="av-grid-move" ref={grid} /></div>
+      <div className="av-wrap av-hero-in">
+        <p className="av-hero-meta av-mono"><span>{AVENUE.role}</span><span className="open">{AVENUE.open}</span></p>
+        <h1 className="av-name" id="av-name" ref={name} aria-label={NAME}>
+          <span aria-hidden="true"><Word text={AVENUE.first} from={0} /><span className="sp"> </span><Word text={AVENUE.last} from={AVENUE.first.length} /><i className="bl" /></span>
+        </h1>
+        <div className="av-hero-foot">
+          <p className="av-line"><Line text={HERO.line} /></p>
+          <div className="av-hero-side">
+            <p className="av-lead">{NOW.lead}</p>
+            <Logos />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <Featured />
+      <Board />
+      <More />
+      <About />
+    </main>
+    <Contact />
+  </div>;
+}

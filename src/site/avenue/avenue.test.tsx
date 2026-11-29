@@ -1,0 +1,145 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { act, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BANNED } from '../../banned-names';
+import { siteRoute } from '../routes';
+import { chapter, nextOf } from './chapters';
+import * as COPY from './copy';
+import Home from './Home';
+import { CHAPTER_ROUTES } from './ids';
+import NotFound from './NotFound';
+import Project from './Project';
+import { PAGED, WORK } from './work';
+
+const DASHES = /[–—]/;
+const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+const CITY = /\bs[f]\b|\bn[y]c\b|san fr[a]ncisco|new y[o]rk|manh[a]ttan|brookl[y]n|incl[i]ne|br[o]adway/i;
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('The avenue home', () => {
+  it('leads with the name, the role, the line and a way to reach me', () => {
+    render(<Home />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Bryce Rambach' })).toBeInTheDocument();
+    expect(screen.getAllByText(COPY.AVENUE.role).length).toBeGreaterThan(0);
+    expect(screen.getByText(/I fuss over the pixels,/)).toHaveTextContent(COPY.HERO.line);
+    expect(screen.getByRole('img', { name: COPY.AVENUE.art })).toBeInTheDocument();
+    const mail = screen.getAllByRole('link').filter(a => a.getAttribute('href') === `mailto:${COPY.EMAIL}`);
+    expect(mail.length).toBeGreaterThan(1);
+  });
+
+  it('shows the four big projects first, each linking to its own page', () => {
+    render(<Home />);
+    const work = within(screen.getByRole('region', { name: COPY.AVENUE.work }));
+    const names = work.getAllByRole('heading', { level: 3 });
+    expect(names.map(h => h.textContent)).toEqual(['AI teammate', 'Psyche', 'Dervo', 'Trace']);
+    for (const h of names) expect(within(h).getByRole('link')).toHaveAttribute('href', WORK.find(w => w.name === h.textContent)!.href);
+    // Each big picture hands itself over to its page.
+    expect(work.getAllByRole('img').map(i => i.getAttribute('data-handover'))).toEqual(['ai-teammate', 'psyche', 'dervo', 'trace']);
+  });
+
+  it('lists every other project under them, linking only where there is a page', () => {
+    render(<Home />);
+    const more = within(screen.getByRole('region', { name: COPY.AVENUE.more }));
+    const rows = more.getAllByRole('listitem');
+    expect(rows.map(r => r.querySelector('.nm')!.textContent)).toEqual(['receipts', 'tastepack', 'easeprint', 'dryline', 'comehome', 'Arro']);
+    expect(more.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(['/projects/easeprint', '/projects/dryline', '/projects/comehome', '/projects/arro']);
+  });
+
+  it('puts the real numbers on the board for screen readers, each linking to where it comes from', () => {
+    render(<Home />);
+    const board = within(screen.getByRole('region', { name: COPY.AVENUE.numbers }));
+    const cells = board.getAllByRole('link');
+    expect(cells).toHaveLength(COPY.NUMBERS.length);
+    expect(cells[0]).toHaveTextContent('1,000+');
+    expect(cells[3]).toHaveTextContent('53,793');
+    expect(cells.map(c => c.getAttribute('href'))).toEqual(COPY.NUMBERS.map(n => n.href));
+  });
+
+  it('has the about and the contact', () => {
+    render(<Home />);
+    expect(screen.getByRole('region', { name: COPY.ABOUT.title })).toHaveTextContent(COPY.ABOUT.body[0]);
+    expect(screen.getByRole('img', { name: /Bryce Rambach, smiling/ })).toBeInTheDocument();
+    const hello = screen.getByRole('contentinfo');
+    expect(within(hello).getByRole('link', { name: COPY.EMAIL })).toHaveAttribute('href', `mailto:${COPY.EMAIL}`);
+    expect(within(hello).getByRole('button', { name: COPY.AVENUE.copy })).toBeInTheDocument();
+  });
+
+  it('says which sections are paper and which are ink', () => {
+    const { container } = render(<Home />);
+    expect([...container.querySelectorAll('section[data-tone], footer[data-tone]')].map(s => (s as HTMLElement).dataset.tone)).toEqual(['light', 'dark', 'dark', 'light', 'light', 'dark']);
+  });
+});
+
+describe('The avenue project pages', () => {
+  it('give every project with a page its own, and the router sends each one there', () => {
+    for (const id of CHAPTER_ROUTES) {
+      expect(chapter(id), id).not.toBeNull();
+      expect(siteRoute(`/projects/${id}`), id).not.toEqual({ name: 'missing' });
+    }
+    for (const w of PAGED) expect(CHAPTER_ROUTES as readonly string[]).toContain(w.id);
+  });
+
+  it('open with the number, the name, the line and the cover, and end on the next project', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    for (const id of ['ai-teammate', 'psyche', 'dervo', 'trace', 'easeprint', 'dryline', 'comehome', 'arro']) {
+      const c = chapter(id)!;
+      const { unmount, container } = render(<Project id={id} />);
+      expect(screen.getByRole('heading', { level: 1, name: c.name })).toBeInTheDocument();
+      expect(screen.getByText(c.line)).toBeInTheDocument();
+      expect(container.querySelector('.pg-cover-in')).toHaveAttribute('data-handover', id);
+      expect(container.querySelector('.av-bullet')).toHaveTextContent(String(WORK.findIndex(w => w.id === id) + 1));
+      const next = nextOf(id);
+      expect(container.querySelector('.pg-next')).toHaveAttribute('href', next.href);
+      unmount();
+    }
+  });
+
+  it('keep the AI teammate unnamed, at its old address too', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const { container } = render(<Project id="jared" />);
+    expect(screen.getByRole('heading', { level: 1, name: 'AI teammate' })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\bjared\b/i);
+  });
+
+  it('go round from the last project to the first', () => {
+    expect(nextOf(PAGED[PAGED.length - 1].id)).toBe(PAGED[0]);
+  });
+});
+
+describe('The avenue not found page', () => {
+  it('says so and leads back in', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    vi.useFakeTimers();
+    render(<NotFound />);
+    await act(async () => { vi.advanceTimersByTime(400); });
+    vi.useRealTimers();
+    expect(screen.getByRole('heading', { level: 1, name: 'Nothing here.' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Back to the home page/ })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /See the work/ })).toHaveAttribute('href', '/#work');
+  });
+});
+
+describe('The avenue words', () => {
+  it('use no dashes, never say parked, and name no port, city or employer', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const { container } = render(<><Home />{CHAPTER_ROUTES.map(id => <Project key={id} id={id} />)}</>);
+    const texts = [container.textContent!, ...strings(COPY), ...strings(WORK)];
+    const employer = [...BANNED, /\bdd\b/i, /\bcontract/i, /\bfreelanc/i];
+    for (const t of texts) {
+      expect(t, t).not.toMatch(DASHES);
+      expect(t, t).not.toMatch(/parked/i);
+      expect(t, t).not.toMatch(/\bport\b/i);
+      expect(t, t).not.toMatch(CITY);
+      for (const re of employer) expect(t, t).not.toMatch(re);
+    }
+  });
+
+  it('name no city in the code either, so the nod stays in the drawing', () => {
+    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Flap.tsx', 'sections.tsx', 'Project.tsx']) {
+      const src = readFileSync(path.join(__dirname, f), 'utf8');
+      expect(src, f).not.toMatch(CITY);
+    }
+  });
+});

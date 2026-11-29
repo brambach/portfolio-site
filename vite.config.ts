@@ -37,7 +37,7 @@ const sitePages = (): Plugin => ({
     for (const page of PAGES) {
       const source = withMeta(html, page).replace('[/* home-fonts */]', `[${fonts.join(', ')}]`).replace('[/* page-fonts */]', `[${pageFonts.join(', ')}]`)
         .replace('[/* home-chunks */]', `[${chunks.join(', ')}]`).replace("/* home-paper */'#f6f3ec'", JSON.stringify(look.paper))
-        .replace('/* look-404 */false', String(LOOK === 'block'));
+        .replace('/* look-404 */false', String(LOOK === 'block' || LOOK === 'avenue'));
       if (page.file === 'index.html') index.source = source;
       else this.emitFile({ type: 'asset', fileName: page.file, source });
     }

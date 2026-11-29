@@ -1,0 +1,192 @@
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { A } from '../cobalt/parts';
+import { DERVO } from '../cobalt/copy';
+import { markSeen, seenBefore } from '../navigate';
+import type { Pic } from '../stories';
+import { Arrow, TopBar, useAvenuePage } from './Chrome';
+import { chapter, nextOf, type ChapterData } from './chapters';
+import { AVENUE } from './copy';
+import { clamp, onScroll, reduced, testing } from './feel';
+import Flap from './Flap';
+import { LOGOS } from './logos';
+import { Bullet, Scrub, useArrive } from './sections';
+import { nn, WORK } from './work';
+import './fonts';
+import './avenue.css';
+import './project.css';
+
+/* A project's page in the avenue look. It opens like the title page of a feature: the project's number and what it is,
+   the name rising out of a mask letter by letter, the line in the serif italic, and the cover picture the home handed
+   over (navigate.ts), which settles as the page scrolls. Then the project in its own words, what it does, the call
+   that mattered, its pictures and where it stands. The two case studies keep the long body Bryce wrote, set in this
+   look's faces. The end of every page is the next project. */
+
+const TeammateBody = lazy(() => import('../block/TeammatePage'));
+const PsycheBody = lazy(() => import('../block/PsychePage'));
+const DervoDemo = lazy(() => import('./DervoBody'));
+
+/** The name letter by letter, each word held together so a narrow screen breaks between words, never inside one. */
+function Letters({ text }: { text: string }) {
+  let i = 0;
+  return <>{text.split(' ').map((word, w) => <span key={w}>
+    {w > 0 && ' '}
+    <span className="w">{[...word].map(ch => <span key={i} className="ch" style={{ ['--i' as string]: i++ }}>{ch}</span>)}</span>
+  </span>)}</>;
+}
+
+/** The cover: opens out of the page, then eases from a slight zoom to rest as the page scrolls off it. */
+function Cover({ c }: { c: ChapterData }) {
+  const box = useRef<HTMLDivElement>(null), img = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const el = box.current, im = img.current;
+    if (!el || !im || reduced() || testing()) return;
+    return onScroll((_, vh) => {
+      const r = el.getBoundingClientRect();
+      const p = clamp(1 - r.bottom / (vh + r.height));
+      im.style.transform = `translate3d(0, ${(p * 10).toFixed(2)}%, 0) scale(${(1.1 - p * 0.08).toFixed(4)})`;
+    });
+  }, []);
+  return <div className="pg-cover av-wrap" ref={box}>
+    <div className="pg-cover-in" data-handover={c.id === 'jared' ? 'ai-teammate' : c.id}>
+      <img ref={img} src={c.cover.src} alt={c.cover.alt} decoding="async" fetchPriority="high" />
+    </div>
+  </div>;
+}
+
+/** A picture that opens from a slit as it arrives. */
+function Figure({ pic, wide }: { pic: Pic; wide?: boolean }) {
+  const [ref, inView] = useArrive<HTMLElement>(0.15);
+  return <figure ref={ref} className={`pg-fig${wide ? ' wide' : ''}${inView ? ' in' : ''}`}>
+    <div className="pg-fig-in" style={{ aspectRatio: `${pic.w} / ${pic.h}` }}>
+      <picture>
+        {pic.phone && <source media="(max-width: 640px)" srcSet={pic.phone.src} width={pic.phone.w} height={pic.phone.h} />}
+        <img src={pic.src} alt={pic.alt} width={pic.w} height={pic.h} loading="lazy" decoding="async" />
+      </picture>
+    </div>
+    <figcaption className="av-mono">{pic.caption}</figcaption>
+  </figure>;
+}
+
+function Stats({ stats }: { stats: NonNullable<ChapterData['stats']> }) {
+  const [ref, inView] = useArrive<HTMLUListElement>(0.3);
+  return <ul ref={ref} className={inView ? 'pg-stats in' : 'pg-stats'} aria-label="By the numbers">
+    {stats.map((s, i) => {
+      const shown = s.n.toLocaleString('en-US');
+      return <li key={s.k} style={{ ['--i' as string]: i }}>
+        <span className="big">{s.pre && <span className="pre">{s.pre}</span>}<Flap value={shown} go={inView} delay={i * 120} />{s.plus && <span className="plus">+</span>}{s.unit && <span className="unit">{s.unit}</span>}</span>
+        <span className="av-vh">{s.pre}{shown}{s.plus ? '+' : ''}{s.unit ? ` ${s.unit}` : ''}</span>
+        <span className="k">{s.k}</span>
+      </li>;
+    })}
+  </ul>;
+}
+
+function Reveal({ className, children, as: Tag = 'section', label }: { className: string; children: ReactNode; as?: 'section' | 'div' | 'li'; label?: string }) {
+  const [ref, inView] = useArrive<HTMLElement>(0.12);
+  return <Tag ref={ref as never} className={`${className}${inView ? ' in' : ''}`} aria-label={label}>{children}</Tag>;
+}
+
+function Next({ id }: { id: string }) {
+  const n = nextOf(id);
+  const at = WORK.indexOf(n);
+  return <a href={n.href!} className="pg-next">
+    <span className="pg-next-top"><span className="av-label">{AVENUE.next}</span><span className="av-label">{nn(at)} / {nn(WORK.length - 1)}</span></span>
+    <span className="pg-next-name">{n.name}</span>
+    <span className="pg-next-go" aria-hidden="true"><Arrow dir="e" /></span>
+    <span className="pg-next-pic"><img src={n.img} alt={n.alt} loading="lazy" decoding="async" data-handover={n.id} /></span>
+  </a>;
+}
+
+export default function Project({ id }: { id: string }) {
+  const c = chapter(id)!;
+  const root = useRef<HTMLDivElement>(null);
+  const [again] = useState(() => seenBefore(`p-${c.id}`));
+  useEffect(() => markSeen(`p-${c.id}`), [c.id]);
+  useAvenuePage(c.title);
+  useEffect(() => { window.scrollTo(0, 0); }, [id]);
+  useEffect(() => {
+    const r = root.current;
+    if (!r) return;
+    return onScroll(y => { r.classList.toggle('scrolled', y > 8); });
+  }, []);
+
+  const second = c.body === 'dervo' ? c.pics[0] : c.pics[1];
+  return <div className={`av av-pg${again ? ' again' : ''}${c.body ? ` pg-${c.body}` : ''}`} ref={root} data-tone="light">
+    <TopBar />
+    <header className="pg-hero av-wrap">
+      <p className="pg-meta av-mono"><Bullet n={c.n} /><span>{c.kind}</span><span>{c.status}</span><span>{c.year}</span></p>
+      <h1 className="pg-name" aria-label={c.name}><span aria-hidden="true"><Letters text={c.name} /></span></h1>
+      <div className="pg-sub">
+        <p className="pg-line">{c.line}</p>
+        {c.links.length > 0 && <p className="pg-links">
+          {c.links.map(l => <A key={l.href} href={l.href} className={l.kind === 'live' ? 'pg-pill' : 'pg-pill ghost'}>
+            {l.kind === 'source' && <svg viewBox="0 0 24 24" aria-hidden="true" className="gh"><path d={LOGOS.GitHub} fill="currentColor" /></svg>}
+            <span>{l.label}</span><Arrow dir="ne" />
+          </A>)}
+        </p>}
+      </div>
+    </header>
+
+    <Cover c={c} />
+
+    <main className="pg-main">
+      <Reveal className="pg-intro av-wrap">
+        <p className="pg-lead">{c.lead}</p>
+        <dl className="pg-facts">
+          {c.facts.map(f => <div key={f.label}><dt className="av-label">{f.label}</dt><dd>{f.value}</dd></div>)}
+        </dl>
+      </Reveal>
+
+      {c.stats && <div className="av-wrap"><Stats stats={c.stats} /></div>}
+
+      {c.words.length > 0 && <Reveal className="pg-words av-wrap" label={AVENUE.words}>
+        <p className="av-label">{AVENUE.words}</p>
+        <dl>
+          {c.words.map((w, i) => <div key={w.label} style={{ ['--i' as string]: i }} className={w.draft ? 'draft' : undefined}>
+            <dt className="av-label">{w.label}{w.draft && <span className="tag">draft</span>}</dt>
+            <dd>{w.text}</dd>
+          </div>)}
+        </dl>
+      </Reveal>}
+
+      {c.body === 'dervo' && <section className="pg-demo av-wrap" aria-label={DERVO.demo}>
+        <Suspense fallback={<div className="pg-demo-hold" />}><DervoDemo /></Suspense>
+        <p className="av-mono">{DERVO.demoCaption}</p>
+      </section>}
+
+      {c.pics[0] && c.body !== 'dervo' && <div className="av-wrap"><Figure pic={c.pics[0]} wide /></div>}
+
+      {c.does && <section className="pg-does av-wrap" aria-labelledby="pg-does">
+        <h2 id="pg-does" className="pg-h2">{c.does.title}</h2>
+        <ol>
+          {c.does.items.map(([h, p], i) => <Reveal key={h} as="li" className="pg-do"><span className="no av-mono">{nn(i)}</span><h3>{h}</h3><p>{p}</p></Reveal>)}
+        </ol>
+      </section>}
+
+      {c.call && <section className="pg-call av-wrap" aria-label={c.call.title}>
+        <p className="av-label">{c.call.title}</p>
+        <Scrub text={c.call.body} className="pg-quote" as="blockquote" />
+      </section>}
+
+      {second && <div className="av-wrap"><Figure pic={second} /></div>}
+
+      {c.hood && <Reveal className="pg-plain av-wrap"><h2 className="pg-h2">{c.hood.title}</h2><div className="pg-plain-body"><p>{c.hood.body}</p></div></Reveal>}
+
+      {c.stands && <Reveal className="pg-plain av-wrap"><h2 className="pg-h2">{c.stands.title}</h2><div className="pg-plain-body">{c.stands.body.map(p => <p key={p}>{p}</p>)}</div></Reveal>}
+
+      {(c.body === 'teammate' || c.body === 'psyche') && <div className="pg-case">
+        <Suspense fallback={<div className="pg-case-hold" />}>{c.body === 'teammate' ? <TeammateBody /> : <PsycheBody />}</Suspense>
+      </div>}
+
+      {c.privacy && <p className="pg-privacy av-wrap av-mono">{c.privacy}</p>}
+    </main>
+
+    <footer className="pg-foot av-wrap">
+      <Next id={c.id} />
+      <div className="pg-fine">
+        <a href="/#work" className="av-back"><Arrow dir="w" /><span>{AVENUE.back}</span></a>
+        <p>{AVENUE.sign}</p>
+      </div>
+    </footer>
+  </div>;
+}

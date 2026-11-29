@@ -38,7 +38,10 @@ export const HOME_META: PageMeta = {
   title: NAME,
   description: HOME_DESCRIPTION,
   // The card wears the same look as the home page, so switching LOOK switches it too.
-  ...(LOOK === 'block' ? {
+  ...(LOOK === 'avenue' ? {
+    image: `/og/home-avenue.jpg?v=${V}`,
+    imageAlt: 'Bryce Rambach’s home page: his name in tall black letters across warm paper, over a fine street grid with one diagonal street, and “I fuss over the pixels, the motion and the code.” under it',
+  } : LOOK === 'block' ? {
     image: `/og/home-block.jpg?v=${V}`,
     imageAlt: 'Bryce Rambach’s home page in black and white: his name, his links and a list of his work beside a tall etched drawing of a city block with brownstones, a walk-up with a fire escape, towers behind, a street lamp and trees',
   } : LOOK === 'snow' ? {
@@ -57,8 +60,8 @@ export const HOME_META: PageMeta = {
 };
 
 export const PROJECT_META: PageMeta[] = WORK_IDS.map(id => {
-  // In the black and white look Arro's page is a product page (SiteApp.tsx), so its preview says what that page says.
-  if (id === 'arro' && LOOK === 'block') return { file: 'projects/arro.html', path: '/projects/arro', title: `${ARRO.name.toLowerCase()}, ${NAME.toLowerCase()}`, description: ARRO.description, image: `${ARRO.og.src}?v=${V}`, imageAlt: ARRO.og.alt };
+  // In the black and white look and the avenue, Arro's page is a product page (SiteApp.tsx), so its preview says what that page says.
+  if (id === 'arro' && (LOOK === 'block' || LOOK === 'avenue')) return { file: 'projects/arro.html', path: '/projects/arro', title: `${ARRO.name.toLowerCase()}, ${NAME.toLowerCase()}`, description: ARRO.description, image: `${ARRO.og.src}?v=${V}`, imageAlt: ARRO.og.alt };
   const p = projects.find(project => project.id === id)!;
   return {
     file: `projects/${id}.html`,
@@ -107,7 +110,11 @@ export const PSYCHE_META: PageMeta = {
   imageAlt: 'The Psyche case study in black and white: "A civilization of AI villagers whose psychology is real machinery." over its role, team and timeline',
 };
 
-export const PAGES = [HOME_META, ...PROJECT_META, ...STORY_META, TEAMMATE_META, PSYCHE_META, NOT_FOUND_META];
+/** In the avenue look the AI teammate's old named address shows the unnamed page (avenue/chapters.ts), so its preview
+ *  is the unnamed one too. */
+const stories = LOOK === 'avenue' ? STORY_META.map(m => m.path === '/projects/jared' ? { ...TEAMMATE_META, file: m.file, path: m.path } : m) : STORY_META;
+
+export const PAGES = [HOME_META, ...PROJECT_META, ...stories, TEAMMATE_META, PSYCHE_META, NOT_FOUND_META];
 
 const attr = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
