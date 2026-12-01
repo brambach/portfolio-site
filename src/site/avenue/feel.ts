@@ -67,6 +67,8 @@ export function onScroll(part: Part) {
     listening = true;
     addEventListener('scroll', tick, { passive: true });
     addEventListener('resize', tick);
+    // A page swap (navigate.ts) has put the new page in and scrolled it: draw every part now, in this frame.
+    addEventListener('site:settle', () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } run(); });
   }
   tick();
   return () => { parts.delete(part); };

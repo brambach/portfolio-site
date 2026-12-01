@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { A } from '../cobalt/parts';
-import { Arrow, Logos } from './Chrome';
+import { Arrow, Logos, Roll } from './Chrome';
 import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF } from './copy';
 import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
 import Flap from './Flap';
@@ -177,14 +177,14 @@ export function More() {
       <div className="av-sec"><h2 id="av-more" className="av-label">{AVENUE.more}</h2><span className="av-label">{nn(rest.length - 1)}</span></div>
       <div className="av-more-box" ref={box} onPointerLeave={() => setHover(null)}>
         <div className={hover === null ? 'av-float' : 'av-float on'} ref={float} aria-hidden="true">
-          {rest.map((w, i) => <Pic key={w.id} src={w.img} alt="" sizes="420px" loading="lazy" decoding="async" className={hover === i ? 'on' : undefined} />)}
+          {rest.map((w, i) => <Pic key={w.id} src={w.img} alt="" sizes="420px" loading="lazy" decoding="async" className={hover === i ? 'on' : undefined} data-handover={w.href ? w.id : undefined} />)}
         </div>
         <ul className="av-rows">
           {rest.map((w, i) => {
             const body = <>
               <span className="n av-mono">{nn(i + FEATURED.length)}</span>
-              <span className="th" aria-hidden="true"><Pic src={w.img} alt="" sizes="96px" loading="lazy" decoding="async" /></span>
-              <span className="nm">{w.name}</span>
+              <span className="th" aria-hidden="true"><Pic src={w.img} alt="" sizes="96px" loading="lazy" decoding="async" data-handover={w.href ? w.id : undefined} /></span>
+              <span className="nm"><span data-handover-title={w.href ? w.id : undefined}>{w.name}</span></span>
               <span className="ln">{w.line}</span>
               <span className="kd av-mono">{w.kind}{!w.href && <span className="kd-st"> · {w.status}</span>}</span>
               <span className="st av-mono">{w.status}</span>
@@ -291,7 +291,7 @@ export function Contact() {
       <div className="av-sec"><h2 id="av-hello" className="av-label">{AVENUE.hello}</h2></div>
       <div className="av-mailrow">
         <a className="av-mail" href={`mailto:${EMAIL}`}><span>{EMAIL.split('@')[0]}<wbr />@{EMAIL.split('@')[1]}</span></a>
-        <button type="button" className={copied ? 'av-copy done' : 'av-copy'} onClick={copy} aria-live="polite" title={AVENUE.copy}>
+        <button type="button" className={copied ? 'av-copy done' : 'av-copy'} onClick={copy} aria-live="polite" title={AVENUE.copy} data-magnet="">
           {copied
             ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span className="av-vh">{AVENUE.copied}</span></>
             : <><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></svg><span className="av-vh">{AVENUE.copy}</span></>}
@@ -302,7 +302,7 @@ export function Contact() {
         <div className="av-fine">
           <p>{FOOTER.quests.label}: {FOOTER.quests.links.map((l, i) => <span key={l.href}>{i > 0 && ' · '}<A href={l.href}>{l.label}</A></span>)}</p>
           <p>{AVENUE.sign}</p>
-          <a href="#top" className="av-totop"><Arrow dir="n" /><span>{AVENUE.top}</span></a>
+          <a href="#top" className="av-totop"><Arrow dir="n" /><Roll text={AVENUE.top} /></a>
         </div>
       </div>
     </div>

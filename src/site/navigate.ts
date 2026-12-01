@@ -4,8 +4,14 @@ import { siteRoute, type Route } from './routes';
 
 /* Moving between the site's own pages without a reload, so a page can hand something to the next one. Following a
    link to / or /projects/<id> swaps the page in place inside a view transition: the root crossfades (leaving faster
-   than arriving, src/index.css), and a picture both pages mark with the same data-handover grows from where it sat
-   into where it lands. Back and forward do the same in reverse and put the scroll back where it was.
+   than arriving, src/index.css), and what both pages mark for the same project travels from where it sat to where it
+   lands: the picture (data-handover) grows into its new place, and the name (data-handover-title) flies across with
+   it. Back and forward do the same in reverse and put the scroll back where it was.
+
+   Once the new page is in and scrolled, it's told so ('site:settle') and draws itself at that scroll in the same
+   frame, before anything is measured, so a part that follows the scroll is already where it will be when the
+   travelling picture looks for it. A page can also take the landing itself ('site:land', cancelable): the home's reel
+   does, to come back round to the project you just left.
 
    Anything else (another site, the older pages, a new tab, a modified click) is a plain navigation. With reduced
    motion, or a browser without view transitions, the page still swaps in place; it just doesn't animate. */
@@ -21,13 +27,28 @@ const seen = new Set<string>();
 export const seenBefore = (page: string) => seen.has(page);
 export const markSeen = (page: string) => { seen.add(page); };
 
-/** The handover picture on the page now: the one marked for `id` that's actually on screen. */
-function shotOf(id: string) {
-  return [...document.querySelectorAll<HTMLElement>(`[data-handover="${id}"]`)].find(el => {
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
-  });
+/** How much of an element is actually on screen: inside the window and inside every box above it that clips. */
+function shown(el: HTMLElement) {
+  const r = el.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) return 0;
+  let t = Math.max(r.top, 0), b = Math.min(r.bottom, window.innerHeight), l = Math.max(r.left, 0), rt = Math.min(r.right, window.innerWidth);
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    const cs = getComputedStyle(a);
+    if (cs.display === 'none') return 0;
+    if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+    const q = a.getBoundingClientRect();
+    t = Math.max(t, q.top); b = Math.min(b, q.bottom); l = Math.max(l, q.left); rt = Math.min(rt, q.right);
+  }
+  return Math.max(0, b - t) * Math.max(0, rt - l) / (r.width * r.height);
 }
+
+/** The element on the page now marked `attr` for `id`, if one is really on screen. */
+function markOf(attr: string, id: string) {
+  return [...document.querySelectorAll<HTMLElement>(`[${attr}="${id}"]`)].find(el => shown(el) > 0.12);
+}
+
+/** What travels between two pages: the picture, and the name with it. */
+const PARTS = [['data-handover', NAME], ['data-handover-title', `${NAME}-title`]] as const;
 
 const idOf = (r: Route | null) => r?.name === 'project' || r?.name === 'story' || r?.name === 'case' ? r.id === 'jared' ? 'ai-teammate' : r.id : null;
 
@@ -45,30 +66,35 @@ export function useSiteRoute(first: Route, load: (r: Route) => Loader) {
       if (!next || next.name === 'missing') { window.location.assign(url.href); return; }
       if (push) history.replaceState({ ...history.state, y: window.scrollY }, '');
       await load(next)().catch(() => {});
-      // The picture that travels: the project being opened, or the one being left.
+      // What travels: the project being opened, or the one being left.
       const id = idOf(next) ?? idOf(current);
-      const from = id ? shotOf(id) : undefined;
+      const from = PARTS.map(([attr]) => id ? markOf(attr, id) : undefined);
       const swap = () => {
-        if (from) from.style.viewTransitionName = '';
+        from.forEach(el => { if (el) el.style.viewTransitionName = ''; });
         flushSync(() => setRoute(next));
         current = next;
         if (push) history.pushState({ y: 0 }, '', url.href);
-        const target = url.hash && document.getElementById(url.hash.slice(1));
+        const hash = url.hash.slice(1), target = hash && document.getElementById(hash);
+        const land = new CustomEvent('site:land', { cancelable: true, detail: { id, hash } });
         if (scroll !== undefined) window.scrollTo(0, scroll);
+        else if (!window.dispatchEvent(land)) { /* the page landed itself */ }
         else if (target) target.scrollIntoView();
         else window.scrollTo(0, 0);
-        const to = from && id ? shotOf(id) : undefined;
-        if (to) { to.style.viewTransitionName = NAME; to.setAttribute('data-landed', ''); }
-        return to;
+        window.dispatchEvent(new Event('site:settle'));
+        return PARTS.map(([attr, name], k) => {
+          const to = from[k] && id ? markOf(attr, id) : undefined;
+          if (to) { to.style.viewTransitionName = name; to.setAttribute('data-landed', ''); }
+          return to;
+        });
       };
       const doc = document as Doc;
       if (!doc.startViewTransition || reduced()) { swap(); return; }
-      if (from) from.style.viewTransitionName = NAME;
-      document.documentElement.dataset.nav = from ? 'handover' : 'swap';
-      let to: HTMLElement | undefined;
+      from.forEach((el, k) => { if (el) el.style.viewTransitionName = PARTS[k][1]; });
+      document.documentElement.dataset.nav = from[0] ? 'handover' : 'swap';
+      let to: (HTMLElement | undefined)[] = [];
       const t = doc.startViewTransition(() => { to = swap(); });
       t.finished.finally(() => {
-        if (to) to.style.viewTransitionName = '';
+        to.forEach(el => { if (el) el.style.viewTransitionName = ''; });
         delete document.documentElement.dataset.nav;
       });
     };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NAME } from '../cobalt/copy';
 import { homeHref } from '../routes';
-import { Arrow, TopBar, useAvenuePage } from './Chrome';
+import { Arrow, Roll, TopBar, useAvenuePage } from './Chrome';
 import Flap from './Flap';
 import { mountGrid } from './grid';
 import { testing } from './feel';
@@ -34,8 +34,8 @@ export default function NotFound() {
         <h1 className="nf-h">Nothing here.</h1>
         <p className="av-lead">This address doesn’t go anywhere. It might be an old link, or a typo.</p>
         <p className="nf-ways">
-          <a href={homeHref(search)} className="pg-pill"><Arrow dir="w" /><span>Back to the home page</span></a>
-          <a href={homeHref(search, '#work')} className="pg-pill ghost"><span>See the work</span><Arrow dir="e" /></a>
+          <a href={homeHref(search)} className="pg-pill"><Arrow dir="w" /><Roll text="Back to the home page" /></a>
+          <a href={homeHref(search, '#work')} className="pg-pill ghost"><Roll text="See the work" /><Arrow dir="e" /></a>
         </p>
       </div>
     </main>

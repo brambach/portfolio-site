@@ -10,7 +10,9 @@
 .pg-name .w { display: inline-block; white-space: nowrap; vertical-align: top; }
 /* The title comes into focus the same way the home's name does (avenue.css). */
 .pg-name .ch { --oo: var(--o, 0); --aa: var(--a, 0); display: inline-block; animation: av-track 2.2s cubic-bezier(.2, .8, .2, 1) both, av-focus 1.6s var(--soft) both; animation-delay: calc(.08s + var(--aa) * 30ms); }
-.av-pg.again .pg-name .ch { animation: none; transform: none; }
+.av-pg.again .pg-name .ch, .pg-name [data-landed] .ch { animation: none; transform: none; }
+/* Boxes that hug their words, so a name that flies in from another page (navigate.ts) lands letter on letter. */
+.pg-name > span, .pg-next-name > span { display: inline-block; }
 .pg-sub { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; margin-top: clamp(24px, 3.4vw, 48px); }
 .pg-line { grid-column: 1 / span 8; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(28px, 3.2vw, 56px); line-height: 1.06; letter-spacing: -.02em; text-wrap: balance; --d: .4s; animation: av-move 1.5s var(--ease) both var(--d), av-show 1.2s var(--soft) both var(--d); }
 .pg-links { grid-column: 9 / -1; justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; --d: .52s; animation: av-move 1.5s var(--ease) both var(--d), av-show 1.2s var(--soft) both var(--d); }
@@ -114,7 +116,7 @@
 .pg-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top top" "name go" "pic pic"; align-items: end; column-gap: 24px; row-gap: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .pg-next-top { grid-area: top; display: flex; justify-content: space-between; }
 .pg-next-name { grid-area: name; font-weight: 600; font-size: clamp(56px, 11vw, 196px); line-height: .88; letter-spacing: -.058em; white-space: nowrap; overflow: hidden; padding-bottom: .06em; transition: transform .9s var(--ease); }
-.pg-next-go { grid-area: go; display: grid; place-items: center; width: clamp(60px, 7vw, 112px); aspect-ratio: 1; margin-bottom: .8vw; border-radius: 50%; border: 1px solid var(--line); font-size: clamp(22px, 2.4vw, 36px); transition: background-color .55s var(--soft), color .55s var(--soft), border-color .55s var(--soft), transform .9s var(--ease); }
+.pg-next-go { grid-area: go; display: grid; place-items: center; width: clamp(60px, 7vw, 112px); aspect-ratio: 1; margin-bottom: .8vw; border-radius: 50%; border: 1px solid var(--line); font-size: clamp(22px, 2.4vw, 36px); transition: background-color .55s var(--soft), color .55s var(--soft), border-color .55s var(--soft), transform .9s var(--ease), translate .9s var(--ease); }
 .pg-next-pic { grid-area: pic; display: block; height: clamp(220px, 34vw, 540px); overflow: hidden; border-radius: clamp(10px, 1.2vw, 18px); background: var(--tile); }
 .pg-next-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; filter: grayscale(1); transform: scale(1.05); transition: filter 1.1s var(--soft), transform 1.6s var(--ease); }
 @media (hover: hover) {

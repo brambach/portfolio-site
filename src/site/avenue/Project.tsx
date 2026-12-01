@@ -3,7 +3,7 @@ import { A } from '../cobalt/parts';
 import { DERVO } from '../cobalt/copy';
 import { markSeen, seenBefore } from '../navigate';
 import type { Pic } from '../stories';
-import { Arrow, TopBar, useAvenuePage } from './Chrome';
+import { Arrow, Roll, TopBar, useAvenuePage } from './Chrome';
 import { chapter, nextOf, type ChapterData } from './chapters';
 import { AVENUE } from './copy';
 import { clamp, onScroll, reduced, testing } from './feel';
@@ -106,9 +106,9 @@ function Next({ id }: { id: string }) {
   const at = WORK.indexOf(n);
   return <a href={n.href!} className="pg-next">
     <span className="pg-next-top"><span className="av-label">{AVENUE.next}</span><span className="av-label">{nn(at)} / {nn(WORK.length - 1)}</span></span>
-    <span className="pg-next-name">{n.name}</span>
-    <span className="pg-next-go" aria-hidden="true"><Arrow dir="e" /></span>
-    <span className="pg-next-pic"><Picture src={n.img} alt={n.alt} sizes="(max-width: 1680px) 100vw, 1680px" loading="lazy" decoding="async" data-handover={n.id} /></span>
+    <span className="pg-next-name"><span data-handover-title={n.id}>{n.name}</span></span>
+    <span className="pg-next-go" aria-hidden="true" data-magnet=""><Arrow dir="e" /></span>
+    <span className="pg-next-pic" data-cursor=""><Picture src={n.img} alt={n.alt} sizes="(max-width: 1680px) 100vw, 1680px" loading="lazy" decoding="async" data-handover={n.id} /></span>
   </a>;
 }
 
@@ -133,13 +133,13 @@ export default function Project({ id }: { id: string }) {
     <main id="main" data-tone="light">
     <header className="pg-hero av-wrap" id="top">
       <p className="pg-meta av-mono"><Bullet n={c.n} /><span>{c.kind}</span><span>{c.status}</span><span>{c.year}</span></p>
-      <h1 className="pg-name" aria-label={c.name}><span aria-hidden="true"><Letters text={c.name} /></span></h1>
+      <h1 className="pg-name" aria-label={c.name}><span aria-hidden="true" data-handover-title={c.id === 'jared' ? 'ai-teammate' : c.id}><Letters text={c.name} /></span></h1>
       <div className="pg-sub">
         <p className="pg-line">{c.line}</p>
         {c.links.length > 0 && <p className="pg-links">
           {c.links.map(l => <A key={l.href} href={l.href} className={l.kind === 'live' ? 'pg-pill' : 'pg-pill ghost'}>
             {l.kind === 'source' && <svg viewBox="0 0 24 24" aria-hidden="true" className="gh"><path d={LOGOS.GitHub} fill="currentColor" /></svg>}
-            <span>{l.label}</span><Arrow dir="ne" />
+            <Roll text={l.label} /><Arrow dir="ne" />
           </A>)}
         </p>}
       </div>
@@ -203,7 +203,7 @@ export default function Project({ id }: { id: string }) {
     <nav className="pg-foot av-wrap" aria-label={AVENUE.next} data-tone="light">
       <Next id={c.id} />
       <div className="pg-fine">
-        <a href="/#work" className="av-back"><Arrow dir="w" /><span>{AVENUE.back}</span></a>
+        <a href="/#work" className="av-back"><Arrow dir="w" /><Roll text={AVENUE.back} /></a>
       </div>
     </nav>
     <Contact />

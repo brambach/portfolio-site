@@ -69,7 +69,7 @@
 .av-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); margin-bottom: clamp(36px, 6vh, 80px); }
 
 /* --- the bar ---------------------------------------------------------------------------------------------------- */
-.av-bar { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: calc(var(--bar) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) 0 max(var(--pad), env(safe-area-inset-left, 0px)); display: flex; align-items: center; justify-content: space-between; color: var(--fgc); }
+.av-bar { view-transition-name: av-bar; position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: calc(var(--bar) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) 0 max(var(--pad), env(safe-area-inset-left, 0px)); display: flex; align-items: center; justify-content: space-between; color: var(--fgc); }
 .av-bar > * { position: relative; }
 .av-bar::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bgc) 90%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity .7s var(--soft); }
 .av.docked .av-bar::before, .av-pg.scrolled .av-bar::before { opacity: 1; }
@@ -81,8 +81,20 @@
 .av-pg .av-mark-name { opacity: 1; transform: none; }
 .av-nav { display: flex; gap: clamp(14px, 2.4vw, 36px); font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; }
 .av-nav a { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; }
-.av-nav a span { background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat; padding-bottom: 2px; transition: background-size .5s var(--ease); }
-.av-nav a:hover span { background-size: 100% 1px; background-position: 0 100%; }
+/* A label that rolls on hover (Chrome.tsx, Roll): each letter goes up and over, a moment after the one before it, and
+   its copy comes up from underneath. */
+.roll { display: inline-block; height: 1.3em; overflow: hidden; line-height: 1.3; vertical-align: top; white-space: nowrap; }
+.roll-w { display: inline-block; }
+.roll-w > span { display: inline-block; text-shadow: 0 1.3em currentColor; transition: transform .6s var(--ease); transition-delay: calc(var(--r, 0) * 16ms); }
+@media (hover: hover) { :is(a, button):hover .roll-w > span { transform: translate3d(0, -1.3em, 0); } }
+/* The reading line along the foot of the bar on a project's page. */
+.av-progress { position: absolute !important; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--fgc); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+/* The pointer's disc over a picture that opens something, on a computer. It eases after the pointer a little. */
+.av-pointer { position: fixed; z-index: 80; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.av-pointer > span { display: grid; place-items: center; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; background: #0d0d0d; color: #f4f3ef; box-shadow: 0 0 0 1px rgba(244, 243, 239, .16), 0 18px 40px -16px rgba(0, 0, 0, .5); font-size: 26px; opacity: 0; transform: scale(.2); transition: opacity .35s var(--soft), transform .7s var(--ease); }
+.av-pointer.on > span { opacity: 1; transform: none; }
+.av-pointer .ar { stroke-width: 1.5; }
+:root.av-disc .av [data-cursor], :root.av-disc .av [data-cursor] * { cursor: none; }
 .av-back .ar { transition: transform .5s var(--ease); }
 .av-back:hover .ar { transform: translateX(-3px); }
 
@@ -161,7 +173,7 @@
 
 /* the logos */
 .av-logos { display: flex; gap: 2px; margin-left: -10px; }
-.av-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color .5s var(--soft), color .5s var(--soft), transform .6s var(--ease); }
+.av-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color .5s var(--soft), color .5s var(--soft), transform .6s var(--ease), translate .9s var(--ease); }
 .av-logo svg { width: 18px; height: 18px; }
 .av-logo:hover { background: var(--fgc); color: var(--bgc); }
 .av-logo:active { transform: scale(.92); }
@@ -181,7 +193,7 @@
 .av-f-name a:hover { background-size: 100% 2px; }
 .av-f-line { margin-top: 22px; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.42; letter-spacing: -.012em; max-width: 24em; text-wrap: pretty; }
 .av-f-meta { display: flex; gap: 18px; margin-top: 22px; color: var(--mute); }
-.av-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 34px; padding: 13px 20px 13px 22px; border-radius: 999px; background: var(--fgc); color: var(--bgc); font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; transition: transform .7s var(--ease); }
+.av-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 34px; padding: 13px 20px 13px 22px; border-radius: 999px; background: var(--fgc); color: var(--bgc); font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; transition: transform .7s var(--ease), translate .9s var(--ease); }
 .av-link .ar { transition: transform .6s var(--ease); }
 .av-link:hover .ar { transform: translateX(3px); }
 .av-link:active { transform: scale(.97); }
@@ -190,6 +202,35 @@
 .av-f-frame { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; background: var(--tile); clip-path: inset(10% 9% 10% 9% round 18px); transition: clip-path 1.7s var(--ease); }
 .av-f.in .av-f-frame { clip-path: inset(0 0 0 0 round 12px); }
 .av-f-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: translate3d(0, calc((var(--p, .5) - .5) * -6%), 0) scale(1.08); filter: grayscale(calc(1 - var(--f, 1))) brightness(calc(.8 + .2 * var(--f, 1))); will-change: transform, filter; }
+
+/* --- the reel: the four big projects, one at a time, as the page scrolls through them (Reel.tsx) ------------------ */
+.av-reel { padding: 0; }
+.av-reel-track { --step: 92vh; position: relative; height: calc(100svh + (var(--n) - .5) * var(--step)); }
+.av-reel-stage { position: sticky; top: 0; height: 100svh; display: flex; padding-top: calc(var(--bar) + clamp(14px, 3vh, 36px)); padding-bottom: clamp(28px, 6vh, 72px); overflow: hidden; }
+.av-reel-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr); column-gap: var(--gut); }
+.av-reel-in > .av-sec { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; }
+.av-reel-count { display: inline-flex; gap: .5em; }
+.av-reel-count-win { display: inline-block; height: 1.4em; overflow: hidden; color: var(--fgc); }
+.av-reel-count-in { display: block; will-change: transform; }
+.av-reel-count-in > span { display: block; height: 1.4em; }
+/* The names roll past a window one name high, like the drum of a counter. */
+.av-reel-names { grid-column: 1 / span 5; grid-row: 3; display: block; height: 1.16em; overflow: hidden; margin-left: -.05em; font-weight: 600; font-size: clamp(52px, 6.1vw, 124px); line-height: 1.16; letter-spacing: -.058em; white-space: nowrap; }
+.av-reel-roll { display: block; will-change: transform; }
+.av-reel-roll > span { display: block; width: fit-content; height: 1.16em; }
+.av-reel-info { grid-column: 1 / span 4; grid-row: 4; display: grid; margin-top: clamp(12px, 2.2vh, 26px); }
+.av-reel-info > li { grid-area: 1 / 1; pointer-events: none; will-change: transform, opacity; }
+.av-reel-info > li:not(:first-child) { opacity: 0; visibility: hidden; }
+.av-reel-info > li.on { pointer-events: auto; }
+.av-reel-line { font-size: clamp(17px, 1.3vw, 21px); line-height: 1.42; letter-spacing: -.012em; max-width: 24em; text-wrap: pretty; }
+.av-reel-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; color: var(--mute); }
+.av-reel-info .av-link { margin-top: clamp(20px, 3.4vh, 34px); }
+/* The pictures, stacked in one frame. Each new one rides up over the last from the bottom edge. */
+.av-reel-pics { grid-column: 6 / -1; grid-row: 2 / -1; align-self: center; justify-self: end; position: relative; width: min(100%, calc((100svh - var(--bar) - 150px) * 1.6)); aspect-ratio: 16 / 10; overflow: hidden; border-radius: 14px; background: var(--tile); isolation: isolate; }
+.av-reel-frame { position: absolute; inset: 0; display: block; overflow: hidden; will-change: transform; }
+.av-reel-frame + .av-reel-frame { transform: translate3d(0, 100%, 0); }
+.av-reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform-origin: 50% 0; will-change: transform; transition: scale 1.4s var(--ease); }
+@media (hover: hover) { .av-reel-frame:hover img { scale: 1.03; } }
+.av-reel-shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
 
 /* --- the numbers, on a station board --------------------------------------------------------------------------- */
 .av-board { padding-block: calc(var(--sp) * .5) var(--sp); }
@@ -230,6 +271,7 @@
 .av-rows .n { color: var(--mute); }
 .av-rows .th { display: none; }
 .av-rows .nm { font-weight: 600; font-size: clamp(26px, 2.5vw, 44px); line-height: 1; letter-spacing: -.045em; transition: transform .8s var(--ease); }
+.av-rows .nm > span { display: inline-block; }
 .av-rows .ln { color: var(--mute); font-size: 15px; line-height: 1.45; max-width: 34em; }
 .av-rows .kd, .av-rows .st { color: var(--mute); }
 .av-rows .kd-st { display: none; }
@@ -272,7 +314,7 @@
 .av-mail { font-weight: 600; font-size: clamp(30px, 6vw, 112px); line-height: 1; letter-spacing: -.055em; }
 .av-mail span { background: linear-gradient(currentColor, currentColor) 100% 100% / 0 3px no-repeat; padding-bottom: .05em; transition: background-size .8s var(--ease); }
 .av-mail:hover span { background-size: 100% 3px; background-position: 0 100%; }
-.av-copy { display: grid; place-items: center; width: clamp(48px, 4.4vw, 68px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); transition: background-color .5s var(--soft), color .5s var(--soft), border-color .5s var(--soft), transform .6s var(--ease); }
+.av-copy { display: grid; place-items: center; width: clamp(48px, 4.4vw, 68px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); transition: background-color .5s var(--soft), color .5s var(--soft), border-color .5s var(--soft), transform .6s var(--ease), translate .9s var(--ease); }
 .av-copy svg { width: 42%; height: 42%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .av-copy:hover, .av-copy.done { background: var(--fgc); color: var(--bgc); border-color: var(--fgc); }
 .av-copy:active { transform: scale(.94); }
@@ -322,6 +364,16 @@
   .av-link { margin-top: 22px; }
   .av-f-frame { border-radius: 10px; }
 
+  .av-reel-track { --step: 80svh; }
+  .av-reel-stage { padding-top: calc(var(--bar) + 10px); padding-bottom: 18px; }
+  .av-reel-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto minmax(0, 1.4fr); }
+  .av-reel-names { grid-column: 1; grid-row: 3; font-size: clamp(44px, 13.4vw, 64px); }
+  .av-reel-pics { grid-column: 1; grid-row: 4; width: 100%; height: min(calc((100vw - 40px) / 1.6), calc(100svh - 390px)); aspect-ratio: auto; justify-self: stretch; margin-top: 12px; border-radius: 10px; }
+  .av-reel-info { grid-column: 1; grid-row: 5; margin-top: 20px; }
+  .av-reel-line { font-size: 16px; }
+  .av-reel-meta { margin-top: 12px; }
+  .av-reel-info .av-link { margin-top: 18px; }
+
   .av-board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .av-board-grid li:nth-child(n) { border-left: 0; border-top: 0; }
   .av-board-grid li:nth-child(-n + 2) { border-top: 1px solid var(--line); }
@@ -355,10 +407,20 @@
    last few pixels into place, and a picture both pages share glides from where it sat to where it lands. The glide
    starts from rest and comes to rest, so the picture is carried, not thrown. */
 @media (prefers-reduced-motion: no-preference) {
-  html::view-transition-old(root) { animation: av-vt-out .5s cubic-bezier(.4, 0, .6, 1) both; }
-  html::view-transition-new(root) { animation: av-vt-in .9s var(--vt-soft, cubic-bezier(.45, 0, .2, 1)) both .06s; }
-  html::view-transition-group(handover) { animation-duration: .95s; animation-timing-function: cubic-bezier(.7, 0, .15, 1); }
-  html::view-transition-old(handover), html::view-transition-new(handover) { animation-duration: .6s; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  html::view-transition-old(root) { animation: av-vt-out .42s cubic-bezier(.4, 0, .6, 1) both; }
+  html::view-transition-new(root) { animation: av-vt-in .85s var(--vt-soft, cubic-bezier(.45, 0, .2, 1)) both .22s; }
+  /* What travels moves from the first frame, softly, and takes its time to land. It keeps its old face for the first
+     part of the trip, so the eye follows it before it changes. */
+  html::view-transition-group(handover), html::view-transition-group(handover-title) { animation-duration: 1s; animation-timing-function: cubic-bezier(.45, 0, .08, 1); }
+  html::view-transition-old(handover) { animation: av-vt-out .42s cubic-bezier(.45, 0, .2, 1) both .28s; }
+  html::view-transition-new(handover) { animation: av-fade .5s cubic-bezier(.45, 0, .2, 1) both .2s; }
+  /* The name changes ink on the way. */
+  html::view-transition-old(handover-title) { animation: av-vt-out .36s cubic-bezier(.4, 0, .6, 1) both .26s; }
+  html::view-transition-new(handover-title) { animation: av-fade .5s cubic-bezier(.45, 0, .2, 1) both .3s; }
+  /* The bar stays where it is while the page changes under it. */
+  html::view-transition-group(av-bar) { animation: none; }
+  html::view-transition-old(av-bar) { animation: av-vt-out .3s cubic-bezier(.4, 0, .6, 1) both; }
+  html::view-transition-new(av-bar) { animation: av-fade .5s cubic-bezier(.45, 0, .2, 1) both .2s; }
 }
 @keyframes av-vt-out { to { opacity: 0; } }
 @keyframes av-vt-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
@@ -373,6 +435,7 @@
   .av-grid { transform: none; }
   .av-grid-lit { display: none; }
   .fl-land { transform: none; }
+  .roll-w > span { transform: none !important; }
 }
 
 /* --- more contrast, when asked for ------------------------------------------------------------------------------- */
