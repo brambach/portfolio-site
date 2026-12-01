@@ -88,7 +88,8 @@ describe('The motion sandbox', () => {
     const last = (write.mock.calls.at(-1) as unknown as [string])[0];
     expect(last).toBe(springCode(SPRINGS.detent, 'css'));
     expect(last).not.toMatch(/…/);
-  });
+    // Role queries over the whole graph are slow in jsdom, more so with every test file running at once.
+  }, 15000);
 
   it('uses no dashes and names no employer', () => {
     const { container } = render(<Sandbox open onClose={() => {}} />);

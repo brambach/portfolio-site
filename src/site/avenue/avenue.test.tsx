@@ -90,7 +90,7 @@ describe('The avenue home', () => {
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(key).toHaveAttribute('aria-expanded', 'false');
     expect(document.activeElement).toBe(key);
-  });
+  }, 15000);
 
   it('shows the four big projects first, each linking to its own page', () => {
     render(<Home />);
