@@ -97,6 +97,7 @@ svg.run .sb-head-l, svg.run .sb-link { opacity: 1; transition-duration: .08s; }
 .sb-fill { position: absolute; left: -7px; top: 50%; width: calc(var(--f) * 100% + 7px); height: 2px; margin-top: -1px; border-radius: 2px; background: var(--p); }
 .sb-thumb { position: absolute; top: 50%; left: calc(var(--f) * 100%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--p); box-shadow: 0 0 0 3px var(--bg); transition: transform var(--sp-detent-t, .35s) var(--sp-detent, ease); }
 .sb-track:active .sb-thumb { transform: scale(1.3); }
+.av-tune-panel .sb-track:focus-visible { outline: none; }
 .sb-track:focus-visible .sb-thumb { outline: 2px solid var(--p); outline-offset: 3px; }
 .sb-read { display: flex; align-items: center; gap: 12px; margin-top: auto; }
 .sb-read p { display: flex; align-items: baseline; gap: 10px; margin: 0; }
