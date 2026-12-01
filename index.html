@@ -74,6 +74,8 @@
             var css = /\.css$/.test(href);
             link.rel = css ? 'preload' : 'modulepreload';
             if (css) link.as = 'style';
+            // Vite fetches a chunk's stylesheet in CORS mode, so the preload has to ask the same way to be used.
+            link.crossOrigin = '';
             link.href = href;
             document.head.appendChild(link);
           });

@@ -48,6 +48,9 @@
   text-rendering: optimizeLegibility;
 }
 .av[data-tone="dark"] { --bgc: var(--ink); --fgc: var(--paper); }
+/* A section held in its own colors while it's well off the screen (tone.ts): its shades are worked out from its own
+   two colors, not the page's, so nothing under it changes while the page turns. */
+.av .av-pin { --mute: color-mix(in srgb, var(--fgc) 66%, transparent); --faint: color-mix(in srgb, var(--fgc) 34%, transparent); --line: color-mix(in srgb, var(--fgc) 15%, transparent); --tile: color-mix(in srgb, var(--fgc) 8%, var(--bgc)); }
 .av *, .av *::before, .av *::after { box-sizing: border-box; }
 .av :where(h1, h2, h3, p, ul, ol, li, figure, dl, dd, blockquote) { margin: 0; padding: 0; }
 .av :where(ul, ol) { list-style: none; }

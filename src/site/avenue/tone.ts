@@ -90,6 +90,24 @@ export function useScrollTone(root: RefObject<HTMLElement | null>) {
     measure();
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { measure(); nudge(); }) : null;
     ro?.observe(r);
+    // Turning the page restyles everything under it, every frame of the turn. A section well off the screen is held in
+    // its own colors instead (it can't be seen, so it can't be wrong), which spares the browser the whole of it; it
+    // rejoins the page's colors a screen before it comes into view.
+    const pin = (s: HTMLElement, on: boolean) => {
+      if (on === s.classList.contains('av-pin')) return;
+      s.classList.toggle('av-pin', on);
+      if (on) {
+        s.style.setProperty('--bgc', dark(s) ? INK : PAPER);
+        s.style.setProperty('--fgc', dark(s) ? PAPER : INK);
+      } else {
+        s.style.removeProperty('--bgc');
+        s.style.removeProperty('--fgc');
+      }
+    };
+    const io = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(es => es.forEach(e => pin(e.target as HTMLElement, !e.isIntersecting)), { rootMargin: '100% 0px' })
+      : null;
+    secs.forEach(s => io?.observe(s));
     let last = -1;
     const stop = onScroll((y, vh) => {
       // An edge is halfway through its turn when it's a little above the middle of the screen, so the new section has
@@ -102,6 +120,6 @@ export function useScrollTone(root: RefObject<HTMLElement | null>) {
       last = t;
       return () => paint(r, t);
     });
-    return () => { stop(); ro?.disconnect(); bar = ''; paintPage(0); };
+    return () => { stop(); ro?.disconnect(); io?.disconnect(); secs.forEach(s => pin(s, false)); bar = ''; paintPage(0); };
   }, [root]);
 }
