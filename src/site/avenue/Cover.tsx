@@ -12,20 +12,25 @@ import { nn, workById } from './work';
    On a computer, a small window opens beside the list on hover with that project in it. The window follows the
    pointer from line to line on a spring and the pictures inside run the other way, like a strip through a gate, so
    going from the first line to the last passes the two between. It has its own room in the grid, so nothing moves
-   when it opens, and it's only fetched the first time the pointer comes near. */
+   when it opens, and it's only fetched the first time the pointer comes near. Where each project stands sits in a
+   fixed slot in the corner and runs through it with the pictures. */
 
 export default function Cover() {
   const list = FEATURED.map(id => workById(id)!);
-  const ol = useRef<HTMLOListElement>(null), gate = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null);
+  const ol = useRef<HTMLOListElement>(null), gate = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null), tags = useRef<HTMLSpanElement>(null);
   const [warm, setWarm] = useState(false);
   const peek = useRef<{ go: (i: number) => void; off: () => void } | null>(null);
 
   useEffect(() => {
-    const g = gate.current, s = strip.current, o = ol.current;
-    if (!g || !s || !o || testing() || !finePointer()) return;
+    const g = gate.current, s = strip.current, o = ol.current, t = tags.current;
+    if (!g || !s || !o || !t || testing() || !finePointer()) return;
     let at = -1, timer = 0;
     const y = new Motion(0, 'snappy', v => { g.style.transform = `translate3d(0, ${v.toFixed(2)}px, 0)`; });
-    const k = new Motion(0, 'snappy', v => { s.style.transform = `translate3d(0, ${(-v * 100).toFixed(3)}%, 0)`; });
+    // The pictures and the line in the corner run together, each through its own slot.
+    const k = new Motion(0, 'snappy', v => {
+      s.style.transform = `translate3d(0, ${(-v * 100).toFixed(3)}%, 0)`;
+      t.style.transform = `translate3d(0, ${((-v * 100) / list.length).toFixed(3)}%, 0)`;
+    });
     /** The window's top for line `i`: centered on the line. */
     const top = (i: number) => {
       const li = o.children[i] as HTMLElement | undefined;
@@ -58,6 +63,7 @@ export default function Cover() {
         <div className="av-peek-strip" ref={strip}>
           {list.map((w, i) => <div key={w.id} className="av-peek-pic" style={{ top: `${i * 100}%` }}>{warm && <Pic src={w.img} alt="" sizes="240px" decoding="async" />}</div>)}
         </div>
+        <span className="av-peek-tag av-mono"><span className="av-peek-tags" ref={tags}>{list.map(w => <span key={w.id}>{w.status} · {w.year}</span>)}</span></span>
       </div>
     </div>
     <ol ref={ol} onPointerEnter={near} onPointerLeave={() => peek.current?.off()}>

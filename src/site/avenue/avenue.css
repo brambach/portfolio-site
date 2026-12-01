@@ -243,6 +243,9 @@
 .av-peek-strip { position: absolute; inset: 0; will-change: transform; }
 .av-peek-pic { position: absolute; left: 0; right: 0; height: 100%; }
 .av-peek-pic :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.av-peek-tag { position: absolute; left: 10px; bottom: 10px; z-index: 1; height: 22px; overflow: hidden; padding: 0 8px; border-radius: 5px; background: var(--bgc); color: var(--fgc); font-size: 10.5px; line-height: 22px; box-shadow: 0 0 0 1px var(--line); }
+.av-peek-tags { display: flex; flex-direction: column; will-change: transform; }
+.av-peek-tags > span { height: 22px; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .av-peek { display: block; } }
 
 /* the logos */
