@@ -35,8 +35,12 @@ describe('The avenue home', () => {
     const names = work.getAllByRole('heading', { level: 3 });
     expect(names.map(h => h.textContent)).toEqual(['AI teammate', 'Psyche', 'Dervo', 'Trace']);
     for (const h of names) expect(within(h).getByRole('link')).toHaveAttribute('href', WORK.find(w => w.name === h.textContent)!.href);
-    // Each big picture hands itself over to its page.
-    expect(work.getAllByRole('img').map(i => i.getAttribute('data-handover'))).toEqual(['ai-teammate', 'psyche', 'dervo', 'trace']);
+    // Each project's frame hands itself over to its page, and its name goes with it.
+    const region = screen.getByRole('region', { name: COPY.AVENUE.work });
+    expect([...region.querySelectorAll('[data-handover]')].map(i => i.getAttribute('data-handover'))).toEqual(['ai-teammate', 'psyche', 'dervo', 'trace']);
+    expect([...region.querySelectorAll('[data-handover-title]')].map(i => i.getAttribute('data-handover-title'))).toEqual(['ai-teammate', 'psyche', 'dervo', 'trace']);
+    // Until a demo is in, its frame shows the project's picture.
+    expect(work.getAllByRole('img')).toHaveLength(4);
   });
 
   it('lists every other project under them, linking only where there is a page', () => {
@@ -137,7 +141,7 @@ describe('The avenue words', () => {
   });
 
   it('name no city in the code either, so the nod stays in the drawing', () => {
-    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Flap.tsx', 'sections.tsx', 'Project.tsx']) {
+    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Flap.tsx', 'sections.tsx', 'Project.tsx', 'Spreads.tsx', 'demos/Teammate.tsx', 'demos/Psyche.tsx', 'demos/Dervo.tsx', 'demos/Trace.tsx']) {
       const src = readFileSync(path.join(__dirname, f), 'utf8');
       expect(src, f).not.toMatch(CITY);
     }

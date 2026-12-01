@@ -4,8 +4,8 @@ import { Arrow, Logos, TopBar, useAvenuePage } from './Chrome';
 import { AVENUE, FEATURED, HERO, NAME, NOW } from './copy';
 import { clamp, nudge, onScroll, reduced, testing } from './feel';
 import { mountGrid, type Grid } from './grid';
-import Reel from './Reel';
-import { About, Board, Contact, Featured, More } from './sections';
+import { About, Board, Contact, More } from './sections';
+import Spreads from './Spreads';
 import { useScrollTone } from './tone';
 import { nn, workById } from './work';
 import './fonts';
@@ -45,8 +45,6 @@ export default function Home() {
   const root = useRef<HTMLDivElement>(null), hero = useRef<HTMLElement>(null), name = useRef<HTMLHeadingElement>(null), grid = useRef<HTMLDivElement>(null);
   const drawing = useRef<Grid | null>(null);
   const [again] = useState(() => seenBefore('home'));
-  // The big projects play as a reel (Reel.tsx); held still, they're the plain list it's drawn from.
-  const [reel] = useState(() => !reduced() && !testing());
   // The entrance holds until the name's face is in (or a moment has passed), so it plays once, in the real letters.
   const [wait, setWait] = useState(() => !again && !testing());
   useEffect(() => markSeen('home'), []);
@@ -209,7 +207,7 @@ export default function Home() {
       </div>
     </section>
 
-      {reel ? <Reel /> : <Featured />}
+      <Spreads />
       <Board />
       <More />
       <About />

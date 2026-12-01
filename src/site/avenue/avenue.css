@@ -197,59 +197,34 @@
 .av-logo:hover { background: var(--fgc); color: var(--bgc); }
 .av-logo:active { transform: scale(.92); }
 
-/* --- the work, big ---------------------------------------------------------------------------------------------- */
+/* --- the work, big: a spread for each, with the thing itself to play with (Spreads.tsx, demos/) ------------------ */
 .av-work { padding-block: calc(var(--sp) * 1.25) 0; }
-.av-f { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); padding-bottom: clamp(120px, 26vh, 300px); }
-.av-f:last-child { padding-bottom: var(--sp); }
-.av-f-text { grid-column: 1 / span 4; position: sticky; top: calc(var(--bar) + 12vh); align-self: start; padding-right: clamp(0px, 2vw, 32px); }
-/* The project in front has its name at full ink; the others step back to half, which still reads. The small words
-   never dim: they're already quiet, and dimmer would be hard to read. */
-.av-f-name { opacity: calc(.5 + .5 * var(--f, 1)); }
-.av-f-head { display: flex; align-items: center; gap: 14px; color: var(--mute); }
+.av-sps { display: grid; row-gap: clamp(112px, 22vh, 232px); padding-bottom: var(--sp); }
+.av-sp { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); }
+.av-sp-text { grid-column: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; padding: 2px clamp(0px, 2vw, 32px) 30px 0; }
+.av-sp-head { display: flex; align-items: center; gap: 14px; color: var(--mute); }
 .av-bullet { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--fgc); color: var(--bgc); font-family: var(--sans); font-weight: 600; font-size: 16px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.av-f-name { margin-top: 26px; font-weight: 600; font-size: clamp(44px, 5vw, 96px); line-height: .9; letter-spacing: -.055em; }
-.av-f-name a { background: linear-gradient(currentColor, currentColor) 0 96% / 0 2px no-repeat; transition: background-size .7s var(--ease); }
-.av-f-name a:hover { background-size: 100% 2px; }
-.av-f-line { margin-top: 22px; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.42; letter-spacing: -.012em; max-width: 24em; text-wrap: pretty; }
-.av-f-meta { display: flex; gap: 18px; margin-top: 22px; color: var(--mute); }
+.av-sp-name { margin-top: 26px; font-weight: 600; font-size: clamp(44px, 5vw, 96px); line-height: .9; letter-spacing: -.055em; }
+.av-sp-name a { background: linear-gradient(currentColor, currentColor) 0 96% / 0 2px no-repeat; transition: background-size .7s var(--ease); }
+.av-sp-name a:hover { background-size: 100% 2px; }
+.av-sp-line { margin-top: 22px; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.42; letter-spacing: -.012em; max-width: 24em; text-wrap: pretty; }
+.av-sp-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 22px 0 34px; color: var(--mute); }
+/* The link sits at the foot of the column, level with the bottom of the frame. */
+.av-sp-text .av-link { margin-top: auto; }
 .av-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 34px; padding: 13px 20px 13px 22px; border-radius: 999px; background: var(--fgc); color: var(--bgc); font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; transition: transform .7s var(--ease), translate .9s var(--ease); }
 .av-link .ar { transition: transform .6s var(--ease); }
 .av-link:hover .ar { transform: translateX(3px); }
 .av-link:active { transform: scale(.97); }
-.av-f-pic { grid-column: 5 / -1; }
-.av-f-pic a { display: block; }
-.av-f-frame { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; background: var(--tile); clip-path: inset(10% 9% 10% 9% round 18px); transition: clip-path 1.7s var(--ease); }
-.av-f.in .av-f-frame { clip-path: inset(0 0 0 0 round 12px); }
-.av-f-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: translate3d(0, calc((var(--p, .5) - .5) * -6%), 0) scale(1.08); filter: grayscale(calc(1 - var(--f, 1))) brightness(calc(.8 + .2 * var(--f, 1))); will-change: transform, filter; }
-
-/* --- the reel: the four big projects, one at a time, as the page scrolls through them (Reel.tsx) ------------------ */
-.av-reel { padding: 0; }
-.av-reel-track { --step: 92vh; position: relative; height: calc(100svh + (var(--n) - .5) * var(--step)); }
-.av-reel-stage { position: sticky; top: 0; height: 100svh; display: flex; padding-top: calc(var(--bar) + clamp(14px, 3vh, 36px)); padding-bottom: clamp(28px, 6vh, 72px); overflow: hidden; }
-.av-reel-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr); column-gap: var(--gut); }
-.av-reel-in > .av-sec { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; }
-.av-reel-count { display: inline-flex; gap: .5em; }
-.av-reel-count-win { display: inline-block; height: 1.4em; overflow: hidden; color: var(--fgc); }
-.av-reel-count-in { display: block; will-change: transform; }
-.av-reel-count-in > span { display: block; height: 1.4em; }
-/* The names roll past a window one name high, like the drum of a counter. */
-.av-reel-names { grid-column: 1 / span 5; grid-row: 3; display: block; height: 1.16em; overflow: hidden; margin-left: -.05em; font-weight: 600; font-size: clamp(52px, 6.1vw, 124px); line-height: 1.16; letter-spacing: -.058em; white-space: nowrap; }
-.av-reel-roll { display: block; will-change: transform; }
-.av-reel-roll > span { display: block; width: fit-content; height: 1.16em; }
-.av-reel-info { grid-column: 1 / span 4; grid-row: 4; display: grid; margin-top: clamp(12px, 2.2vh, 26px); }
-.av-reel-info > li { grid-area: 1 / 1; pointer-events: none; will-change: transform, opacity; }
-.av-reel-info > li:not(:first-child) { opacity: 0; visibility: hidden; }
-.av-reel-info > li.on { pointer-events: auto; }
-.av-reel-line { font-size: clamp(17px, 1.3vw, 21px); line-height: 1.42; letter-spacing: -.012em; max-width: 24em; text-wrap: pretty; }
-.av-reel-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; color: var(--mute); }
-.av-reel-info .av-link { margin-top: clamp(20px, 3.4vh, 34px); }
-/* The pictures, stacked in one frame. Each new one rides up over the last from the bottom edge. */
-.av-reel-pics { grid-column: 6 / -1; grid-row: 2 / -1; align-self: center; justify-self: end; position: relative; width: min(100%, calc((100svh - var(--bar) - 150px) * 1.6)); aspect-ratio: 16 / 10; overflow: hidden; border-radius: 14px; background: var(--tile); isolation: isolate; }
-.av-reel-frame { position: absolute; inset: 0; display: block; overflow: hidden; will-change: transform; }
-.av-reel-frame + .av-reel-frame { transform: translate3d(0, 100%, 0); }
-.av-reel-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform-origin: 50% 0; will-change: transform; transition: scale 1.4s var(--ease); }
-@media (hover: hover) { .av-reel-frame:hover img { scale: 1.03; } }
-.av-reel-shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.av-sp-fig { grid-column: 5 / -1; margin: 0; }
+/* The frame: a tile with the page's hairline grid in it, opened from a slit as it first comes up. Each demo is
+   positioned inside it, so whatever it does, the page around it never moves. */
+.av-sp-plate { position: relative; aspect-ratio: 16 / 10; min-height: 500px; overflow: hidden; border-radius: 14px; background: var(--tile); isolation: isolate; container-type: inline-size; clip-path: inset(7% 6% 7% 6% round 20px); transition: clip-path 1.6s var(--ease); }
+.av-sp.in .av-sp-plate { clip-path: inset(0 0 0 0 round 14px); }
+.av-sp-plate::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(to right, color-mix(in srgb, var(--fgc) 4.5%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--fgc) 4.5%, transparent) 1px, transparent 1px); background-size: 32px 32px; background-position: -1px -1px; }
+.av-sp-poster { position: absolute; inset: 0; z-index: 2; background: var(--tile); transition: opacity .7s var(--soft), visibility 0s .7s; }
+.av-sp-poster img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.av-sp-plate.ready .av-sp-poster { opacity: 0; visibility: hidden; }
+.av-sp-note { margin-top: 12px; color: var(--mute); font-size: 10.5px; }
 
 /* --- the numbers, on a station board --------------------------------------------------------------------------- */
 .av-board { padding-block: calc(var(--sp) * .5) var(--sp); }
@@ -357,8 +332,13 @@
 
 /* --- phones and narrow windows ---------------------------------------------------------------------------------- */
 @media (max-width: 1080px) {
-  .av-f-text { grid-column: 1 / span 5; }
-  .av-f-pic { grid-column: 6 / -1; }
+  /* The words over the frame, the frame the full width. */
+  .av-sp { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .av-sp-text { grid-column: 1 / -1; padding: 0; }
+  .av-sp-line { max-width: 30em; }
+  .av-sp-meta { margin-bottom: 0; }
+  .av-sp-text .av-link { margin-top: 28px; }
+  .av-sp-fig { grid-column: 1 / -1; margin-top: 36px; }
   .av-rows .row { grid-template-columns: 44px minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr) 24px; }
   .av-rows .st { display: none; }
 }
@@ -377,26 +357,20 @@
   .av-lead { font-size: 15px; }
 
   .av-work { padding-top: 88px; }
-  .av-f { grid-template-columns: 1fr; padding-bottom: 88px; }
-  .av-f:last-child { padding-bottom: var(--sp); }
-  .av-f-text { grid-column: 1; grid-row: 2; position: static; opacity: 1; margin-top: 22px; padding-right: 0; }
-  .av-f-name { opacity: 1; }
-  .av-f-pic { grid-column: 1; grid-row: 1; }
-  .av-f-name { margin-top: 18px; font-size: clamp(40px, 12vw, 56px); }
-  .av-f-line { margin-top: 14px; font-size: 16.5px; }
-  .av-f-meta { margin-top: 14px; }
+  .av-sps { row-gap: 96px; }
+  .av-sp-name { margin-top: 18px; font-size: clamp(40px, 12vw, 56px); }
+  .av-sp-line { margin-top: 14px; font-size: 16.5px; }
+  .av-sp-meta { margin-top: 14px; }
+  .av-sp-text .av-link { margin-top: 22px; }
   .av-link { margin-top: 22px; }
-  .av-f-frame { border-radius: 10px; }
-
-  .av-reel-track { --step: 80svh; }
-  .av-reel-stage { padding-top: calc(var(--bar) + 10px); padding-bottom: 18px; }
-  .av-reel-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto minmax(0, 1.4fr); }
-  .av-reel-names { grid-column: 1; grid-row: 3; font-size: clamp(44px, 13.4vw, 64px); }
-  .av-reel-pics { grid-column: 1; grid-row: 4; width: 100%; height: min(calc((100vw - 40px) / 1.6), calc(100svh - 390px)); aspect-ratio: auto; justify-self: stretch; margin-top: 12px; border-radius: 10px; }
-  .av-reel-info { grid-column: 1; grid-row: 5; margin-top: 20px; }
-  .av-reel-line { font-size: 16px; }
-  .av-reel-meta { margin-top: 12px; }
-  .av-reel-info .av-link { margin-top: 18px; }
+  .av-sp-fig { margin-top: 28px; }
+  /* On a phone each demo gets the height it needs to lay itself out in one column. */
+  .av-sp-plate { aspect-ratio: auto; min-height: 0; height: var(--ph, 600px); border-radius: 12px; clip-path: inset(4% 5% 4% 5% round 16px); }
+  .av-sp.in .av-sp-plate { clip-path: inset(0 0 0 0 round 12px); }
+  .av-sp-ai-teammate { --ph: 690px; }
+  .av-sp-psyche { --ph: 610px; }
+  .av-sp-dervo { --ph: 640px; }
+  .av-sp-trace { --ph: 700px; }
 
   .av-board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .av-board-grid li:nth-child(n) { border-left: 0; border-top: 0; }
@@ -454,8 +428,7 @@
 @media (prefers-reduced-motion: reduce) {
   .av *, .av *::before, .av *::after { animation: none !important; transition: none !important; }
   .av-name .ch, .av-word span { transform: none !important; opacity: 1 !important; filter: none !important; }
-  .av-f-frame { clip-path: none; }
-  .av-f-frame img { transform: none; filter: none; }
+  .av-sp-plate, .av-sp.in .av-sp-plate { clip-path: none; }
   .av-more .av-rows li, .av-off li, .av-contact .av-sec, .av-mailrow, .av-foot-row { opacity: 1; transform: none; }
   .av-grid { transform: none; }
   .av-grid-lit { display: none; }
@@ -466,5 +439,5 @@
 /* --- more contrast, when asked for ------------------------------------------------------------------------------- */
 @media (prefers-contrast: more) {
   .av { --mute: var(--fgc); }
-  .scrub .w, .av-f-name { opacity: 1; }
+  .scrub .w { opacity: 1; }
 }

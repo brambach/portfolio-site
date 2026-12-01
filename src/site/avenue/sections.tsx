@@ -6,7 +6,7 @@ import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
 import Flap from './Flap';
 import Pic from './Pic';
 import { tick as sound } from './tick';
-import { nn, WORK, workById, type Work } from './work';
+import { nn, WORK } from './work';
 
 /* The home's sections under the name. Each one moves as it arrives and holds still under reduced motion. */
 
@@ -51,70 +51,6 @@ export function Scrub({ text, className, as: Tag = 'p' }: { text: string; classN
 
 /** The round number at the head of each project, like the bullet on a line's sign. */
 export const Bullet = ({ n }: { n: number }) => <span className="av-bullet" aria-hidden="true">{n}</span>;
-
-/* --- the work, big --------------------------------------------------------------------------------------------- */
-
-/** One project, big: its words hold still on the left while its picture passes on the right. The picture opens from a
- *  slit as it arrives and drifts inside its frame as it passes. Words and picture come up to full ink and full color as
- *  the picture nears the middle of the screen and go back down as it leaves, by the scroll, so one project is always
- *  the one in front and the hand between them is never a switch. */
-function Feature({ w, i }: { w: Work; i: number }) {
-  const li = useRef<HTMLLIElement>(null), pic = useRef<HTMLDivElement>(null);
-  const [inView, setIn] = useState(false);
-
-  useEffect(() => {
-    const el = li.current, p = pic.current;
-    if (!el || !p) return;
-    if (testing() || typeof IntersectionObserver !== 'function') { setIn(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold: 0.08 });
-    io.observe(p);
-    const still = reduced();
-    let lp = -1, lf = -1;
-    const stop = onScroll((_, vh) => {
-      const r = p.getBoundingClientRect();
-      const at = clamp((vh - r.top) / (vh + r.height));
-      // How far the picture's middle is from the screen's, 0 there and 1 at the top or bottom edge.
-      const off = Math.abs((r.top + r.height / 2) / vh - 0.5) * 2;
-      // Two pictures in a row cross over: the one leaving is at half as the next one comes in at half.
-      const f = 1 - soft((off - 0.6) / 0.52);
-      const moveP = !still && Math.abs(at - lp) > 0.0005, moveF = Math.abs(f - lf) > 0.002;
-      if (!moveP && !moveF) return;
-      if (moveP) lp = at;
-      if (moveF) lf = f;
-      return () => {
-        if (moveP) el.style.setProperty('--p', at.toFixed(4));
-        if (moveF) el.style.setProperty('--f', f.toFixed(3));
-      };
-    });
-    return () => { io.disconnect(); stop(); };
-  }, []);
-
-  const body = <>
-    <span className="av-f-frame"><Pic src={w.img} alt={w.alt} sizes="(max-width: 760px) calc(100vw - 40px), 64vw" loading="lazy" decoding="async" data-handover={w.href ? w.id : undefined} /></span>
-  </>;
-  return <li ref={li} className={`av-f${inView ? ' in' : ''}`}>
-    <div className="av-f-text">
-      <p className="av-f-head"><Bullet n={i + 1} /><span className="av-mono">{w.kind}</span></p>
-      <h3 className="av-f-name">{w.href ? <a href={w.href}>{w.name}</a> : w.name}</h3>
-      <p className="av-f-line">{w.line}</p>
-      <p className="av-f-meta av-mono"><span>{w.status}</span><span>{w.year}</span></p>
-      {w.href && <a href={w.href} className="av-link" tabIndex={-1} aria-hidden="true"><span>{AVENUE.read}</span><Arrow dir="e" /></a>}
-    </div>
-    <div className="av-f-pic" ref={pic}>
-      {w.href ? <a href={w.href} tabIndex={-1}>{body}</a> : body}
-    </div>
-  </li>;
-}
-
-export function Featured() {
-  const list = FEATURED.map(id => workById(id)!);
-  return <section id="work" className="av-work" data-tone="dark" aria-labelledby="av-work">
-    <div className="av-wrap">
-      <div className="av-sec"><h2 id="av-work" className="av-label">{AVENUE.work}</h2><span className="av-label">{nn(list.length - 1)}</span></div>
-      <ol className="av-feat">{list.map((w, i) => <Feature key={w.id} w={w} i={i} />)}</ol>
-    </div>
-  </section>;
-}
 
 /* --- the numbers, on a station board --------------------------------------------------------------------------- */
 
