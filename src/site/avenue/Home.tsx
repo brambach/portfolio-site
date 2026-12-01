@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { markSeen, seenBefore } from '../navigate';
-import { Arrow, Logos, TopBar, useAvenuePage } from './Chrome';
-import { AVENUE, FEATURED, HERO, NAME, NOW } from './copy';
+import { Logos, TopBar, useAvenuePage } from './Chrome';
+import { AVENUE, HERO, NAME, NOW } from './copy';
+import Cover from './Cover';
 import { clamp, nudge, onScroll, reduced, testing } from './feel';
 import { mountGrid, type Grid } from './grid';
 import { About, Board, Contact, More } from './sections';
 import Spreads from './Spreads';
 import { useScrollTone } from './tone';
-import { nn, workById } from './work';
+import Tune from './Tune';
 import './fonts';
 import './avenue.css';
 
@@ -19,11 +20,11 @@ import './avenue.css';
    again for the list and the about (each section says which with data-tone, and tone.ts turns the page with the
    scroll), and every section moves once as it arrives (sections.tsx). */
 
-/** The line, with the motion set in the serif italic. */
+/** The line, with the motion set in the serif italic. It opens the motion sandbox (Tune.tsx). */
 function Line({ text }: { text: string }) {
   const at = text.indexOf('the motion');
   if (at < 0) return <>{text}</>;
-  return <>{text.slice(0, at)}<em>the motion</em>{text.slice(at + 'the motion'.length)}</>;
+  return <>{text.slice(0, at)}<Tune />{text.slice(at + 'the motion'.length)}</>;
 }
 
 /** A word letter by letter. Each letter knows its place from the middle of the whole name (`at` is where the word
@@ -68,8 +69,13 @@ export default function Home() {
       const two = innerWidth <= 760;
       h.classList.toggle('two', two);
       h.style.setProperty('--fs', '100px');
+      // Measured untransformed: a fit while the name is shrinking into the bar (a face arriving mid scroll, say) would
+      // otherwise read it small and set it too big.
+      const tf = h.style.transform;
+      h.style.transform = '';
       const room = h.clientWidth, inner = h.firstElementChild as HTMLElement;
       const w = two ? Math.max(...lines.map(l => l.getBoundingClientRect().width)) : inner.getBoundingClientRect().width;
+      h.style.transform = tf;
       h.style.setProperty('--fs', `${Math.floor((100 * room / Math.max(1, w)) * 100) / 100}px`);
       drawing.current?.relayout();
       nudge();
@@ -182,16 +188,7 @@ export default function Home() {
     <main id="main">
     <section className="av-hero" ref={hero} id="top" data-tone="light" aria-labelledby="av-name">
       <div className="av-grid" role="img" aria-label={AVENUE.art}><div className="av-grid-move" ref={grid} /></div>
-      <nav className="av-wrap av-cover" aria-label={AVENUE.work}>
-        <ol>
-          {FEATURED.map((id, i) => {
-            const w = workById(id)!;
-            return <li key={id} style={{ ['--i' as string]: i }}>
-              <a href={w.href}><span className="n av-mono">{nn(i)}</span><span className="nm">{w.name}</span><span className="kd av-mono">{w.kind}</span><Arrow dir="e" /></a>
-            </li>;
-          })}
-        </ol>
-      </nav>
+      <Cover />
       <div className="av-wrap av-hero-in">
         <p className="av-hero-meta av-mono"><span>{AVENUE.role}</span><span className="open">{AVENUE.open}</span></p>
         <h1 className="av-name" id="av-name" ref={name} aria-label={NAME}>

@@ -8,11 +8,24 @@
    browser nothing but compositing: no frame repaints anything. The light is the same lines a shade darker, seen
    through a round window. The window moves and the lines inside it move the other way by the same amount, so they
    stay put under it; both are transforms, so the light moves without a repaint too. On a phone the drift is handed to
-   the browser as one animation and the page's own thread does nothing at all. */
+   the browser as one animation and the page's own thread does nothing at all.
+
+   On a computer, a small ring sits on the street corner nearest the pointer, with where that corner is in the
+   drawing, the way a design tool reads out a position. It snaps from corner to corner on the detent spring. */
 
 import { finePointer, reduced } from './feel';
+import { Motion } from './spring';
 
 export type Grid = { destroy: () => void; relayout: () => void };
+
+/** Where the avenues and streets fall: avenues at `first + i * span`, streets at `y0 + j * street`. */
+export type Streets = { span: number; first: number; street: number; y0: number };
+
+/** The corner nearest a point, and which avenue and street it's on. */
+export function nearest(g: Streets, x: number, y: number) {
+  const i = Math.round((x - g.first) / g.span), j = Math.max(0, Math.round((y - g.y0) / g.street));
+  return { x: g.first + i * g.span, y: g.y0 + j * g.street, i, j };
+}
 
 const TAN = Math.tan((29 * Math.PI) / 180);
 /** The light's radius, in pixels. */
@@ -25,19 +38,23 @@ type Line = { x1: number; y1: number; x2: number; y2: number; at: number; dur: n
 /** Where the diagonal has to pass, in the drawing's own pixels. */
 export type Anchor = () => { x: number; y: number } | null;
 
-function layout(w: number, h: number, pad: number, at: { x: number; y: number } | null) {
-  const lines: Line[] = [];
+export function streets(w: number, pad: number): Streets {
   // Avenues on every other column of the twelve, carried out past the margins at the same spacing.
   const span = (w - pad * 2) / (w < 700 ? 3 : 6);
-  const first = pad - Math.ceil(pad / span) * span;
-  let i = 0;
-  for (let x = first; x <= w + 1; x += span, i++) {
-    lines.push({ x1: x, y1: 0, x2: x, y2: h, at: 0.05 + i * 0.07, dur: 1.15, w: 1, a: 1.25 });
-  }
   // Streets: short blocks, about three and a half to the long one.
   const street = span / 3.6;
+  return { span, first: pad - Math.ceil(pad / span) * span, street, y0: street * 0.55 };
+}
+
+function layout(w: number, h: number, pad: number, at: { x: number; y: number } | null) {
+  const lines: Line[] = [];
+  const g = streets(w, pad), { span, street } = g;
+  let i = 0;
+  for (let x = g.first; x <= w + 1; x += span, i++) {
+    lines.push({ x1: x, y1: 0, x2: x, y2: h, at: 0.05 + i * 0.07, dur: 1.15, w: 1, a: 1.25 });
+  }
   let j = 0;
-  for (let y = street * 0.55; y <= h; y += street, j++) {
+  for (let y = g.y0; y <= h; y += street, j++) {
     // Every fifth street is a wide one, a touch darker.
     const wide = j % 5 === 2;
     lines.push({ x1: 0, y1: y, x2: w, y2: y, at: 0.3 + j * 0.035, dur: 1.05, w: 1, a: wide ? 1.15 : 0.7 });
@@ -45,7 +62,7 @@ function layout(w: number, h: number, pad: number, at: { x: number; y: number } 
   // The diagonal: 29 degrees off the avenues, in at the bottom and out at the top, through the anchor when there is one.
   const xb = at ? at.x + (h - at.y) * TAN : w * (w < 700 ? 1.02 : 0.93);
   lines.push({ x1: xb, y1: h, x2: xb - h * TAN, y2: 0, at: 1.05, dur: 1.25, w: 1.4, a: 2.6 });
-  return { lines, xb };
+  return { lines, xb, g };
 }
 
 /** Where the drift has the light at a point `g` (0 to 1) of its pass: in below the bottom, out above the top. */
@@ -65,7 +82,7 @@ export function mountGrid(host: HTMLElement, anchor?: Anchor): Grid {
   host.append(base, spot);
   const still = reduced(), fine = finePointer();
   if (still) host.classList.add('still');
-  let w = 0, h = 0, xb = 0, alive = true;
+  let w = 0, h = 0, xb = 0, alive = true, g: Streets = { span: 1, first: 0, street: 1, y0: 0 };
   const born = performance.now();
 
   /** One hairline. With `grow` it draws in, picking up wherever the drawing in has got to by `t` seconds; the light's
@@ -99,7 +116,7 @@ export function mountGrid(host: HTMLElement, anchor?: Anchor): Grid {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const pad = parseFloat(getComputedStyle(host).getPropertyValue('--pad')) || 24;
     let lines: Line[];
-    ({ lines, xb } = layout(w, h, pad, anchor?.() ?? null));
+    ({ lines, xb, g } = layout(w, h, pad, anchor?.() ?? null));
     // A rebuild while it's still drawing in (the name's face arriving, say) carries on from the same moment.
     const t = (performance.now() - born) / 1000, grow = !still && t < 2.6;
     base.replaceChildren(...lines.map(l => hairline(l, grow, t, dpr)));
@@ -166,8 +183,44 @@ export function mountGrid(host: HTMLElement, anchor?: Anchor): Grid {
   };
   const leave = () => { mx = -1; };
 
+  /* The ring on the nearest corner. */
+  const ring = document.createElement('div');
+  ring.className = 'av-coord';
+  ring.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  ring.append(document.createElement('i'), label);
+  let rx = 0, ry = 0, corner = '', shown = false;
+  const write = () => { ring.style.transform = `translate3d(${px(rx)}, ${px(ry)}, 0)`; };
+  const ringX = new Motion(0, 'detent', v => { rx = v; write(); }), ringY = new Motion(0, 'detent', v => { ry = v; write(); });
+  const aim = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    const r = host.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    // Out of the way of anything to read or press: the list, the line, the links, the sandbox.
+    const busy = !!(e.target as Element | null)?.closest?.('a, button, [role="slider"], .av-cover ol, .av-tune-panel');
+    const inside = !busy && x >= 0 && y >= 0 && x <= r.width && y <= r.height && e.clientY > 0;
+    if (inside !== shown) {
+      shown = inside;
+      ring.classList.toggle('on', inside);
+      // It appears on the corner, not travelling from the last one it was on.
+      if (inside) corner = '';
+    }
+    if (!inside) return;
+    const c = nearest(g, x, y), key = `${c.i},${c.j}`;
+    if (key === corner) return;
+    const fresh = !corner;
+    corner = key;
+    label.textContent = `${Math.round(c.x)}, ${Math.round(c.y)}`;
+    if (fresh) { ringX.jump(c.x); ringY.jump(c.y); } else { ringX.to(c.x); ringY.to(c.y); }
+  };
+  const away = () => { shown = false; corner = ''; ring.classList.remove('on'); };
+
   build();
   host.classList.add('on');
+  if (fine) {
+    host.append(ring);
+    addEventListener('pointermove', aim, { passive: true });
+    document.documentElement.addEventListener('pointerleave', away);
+  }
 
   const ro = new ResizeObserver(() => {
     const r = host.getBoundingClientRect();
@@ -192,7 +245,10 @@ export function mountGrid(host: HTMLElement, anchor?: Anchor): Grid {
       anims.forEach(a => a.cancel());
       ro.disconnect(); io?.disconnect();
       removeEventListener('pointermove', move);
+      removeEventListener('pointermove', aim);
       document.documentElement.removeEventListener('pointerleave', leave);
+      document.documentElement.removeEventListener('pointerleave', away);
+      ringX.stop(); ringY.stop(); ring.remove();
       document.removeEventListener('visibilitychange', kick);
       base.remove(); spot.remove();
       host.classList.remove('on', 'still');

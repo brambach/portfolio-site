@@ -138,6 +138,13 @@
    mask never changes, so nothing repaints as it goes. It comes on once the drawing is in. */
 .av-grid-spot { position: absolute; left: 0; top: 0; width: 520px; height: 520px; overflow: hidden; transform: translate3d(-999px, -999px, 0); will-change: transform; -webkit-mask-image: radial-gradient(circle 260px at 50% 50%, #000 0%, rgba(0, 0, 0, .55) 38%, transparent 100%); mask-image: radial-gradient(circle 260px at 50% 50%, #000 0%, rgba(0, 0, 0, .55) 38%, transparent 100%); animation: av-fade 1.6s var(--soft) 1.6s both; }
 .av-grid.still .av-grid-spot { display: none; }
+/* On a computer, a ring on the street corner nearest the pointer, with where it is (grid.ts). It snaps from corner to
+   corner on the detent spring. */
+.av-coord { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .5s var(--soft); will-change: transform; }
+.av-coord.on { opacity: 1; transition-duration: .25s; }
+.av-coord i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(var(--grid-ink), .6); }
+.av-coord i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 2px; margin: -1px 0 0 -1px; border-radius: 50%; background: rgba(var(--grid-ink), .7); }
+.av-coord span { position: absolute; left: 11px; top: 8px; font-family: var(--mono); font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: rgba(var(--grid-ink), .56); white-space: nowrap; }
 .av-hero-in { position: relative; z-index: 1; }
 .av-hero-meta { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--mute); }
 .av-hero-meta span:first-child { color: var(--fgc); }
@@ -162,6 +169,26 @@
 .av-hero-foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; margin-top: clamp(28px, 6vh, 76px); }
 .av-line { grid-column: 1 / span 6; font-weight: 500; font-size: clamp(28px, 3vw, 54px); line-height: 1.04; letter-spacing: -.038em; text-wrap: balance; }
 .av-line em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.025em; font-size: 1.08em; line-height: 0; }
+/* "the motion" opens the motion sandbox (Tune.tsx). A pill after it holds a spring's curve with a dot at the start; on
+   hover the dot runs the curve, across in plain time and up on the spring itself (--tune-e is that spring as a CSS
+   easing), so it traces the line it sits on. A hairline draws in under the words. */
+.av-tune { display: inline; font: inherit; letter-spacing: inherit; color: inherit; text-align: inherit; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.av-tune em { background: linear-gradient(currentColor, currentColor) 0 94% / 0 1px no-repeat; transition: background-size .7s var(--ease); }
+.av-tune-pill { position: relative; display: inline-block; width: 1em; height: .6em; margin-left: .16em; vertical-align: .02em; border-radius: .14em; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); transition: background-color .35s var(--soft), color .35s var(--soft), box-shadow .35s var(--soft); }
+.av-tune-pill svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.av-tune-pill path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .7; }
+.av-tune-pill path.g { stroke-width: 1; opacity: .2; }
+.av-tune-pill .x, .av-tune-pill .y { position: absolute; inset: 0; transition: none; }
+.av-tune-pill .y::before { content: ""; position: absolute; left: 14%; top: 72%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: currentColor; }
+.av-tune.on em { background-size: 100% 1px; }
+.av-tune.on .av-tune-pill { background: var(--fgc); color: var(--bgc); box-shadow: none; }
+.av-tune.on .av-tune-pill .x { transform: translate3d(72%, 0, 0); }
+.av-tune.on .av-tune-pill .y { transform: translate3d(0, -42%, 0); }
+@media (hover: hover) {
+  .av-tune:hover em { background-size: 100% 1px; }
+  .av-tune:hover .av-tune-pill .x { transform: translate3d(72%, 0, 0); transition: transform var(--tune-t) linear; }
+  .av-tune:hover .av-tune-pill .y { transform: translate3d(0, -42%, 0); transition: transform var(--tune-t) var(--tune-e); }
+}
 .av-hero-side { grid-column: 8 / span 5; display: grid; gap: 22px; justify-items: start; }
 .av-lead { font-size: clamp(15px, 1.02vw, 17px); line-height: 1.62; color: var(--mute); max-width: 38em; text-wrap: pretty; }
 
@@ -179,16 +206,28 @@
 
 /* the cover lines: the four big projects, up front, the way a cover lists what's inside */
 .av-cover { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); margin-bottom: auto; padding-top: clamp(8px, 3vh, 40px); padding-bottom: 40px; }
-.av-cover ol { grid-column: 9 / -1; border-top: 1px solid var(--line); }
+.av-cover ol { grid-column: 9 / -1; grid-row: 1; border-top: 1px solid var(--line); }
 .av-cover li { border-bottom: 1px solid var(--line); }
 .av-cover a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 14px; align-items: baseline; column-gap: 12px; padding: 11px 0 10px; }
 .av-cover .n, .av-cover .kd { color: var(--mute); }
 .av-cover .nm { font-size: 15px; font-weight: 500; letter-spacing: -.015em; transition: transform .6s var(--ease); }
-.av-cover .ar { align-self: center; font-size: 13px; opacity: 0; transform: translateX(-6px); transition: opacity .5s var(--soft), transform .7s var(--ease); }
+.av-cover .ar { align-self: center; font-size: 13px; opacity: 0; transform: translateY(-5px); transition: opacity .5s var(--soft), transform .7s var(--ease); }
 .av-cover a:hover .nm { transform: translateX(4px); }
 .av-cover a:hover .ar { opacity: 1; transform: none; }
 .av-cover li { --d: calc(.9s + var(--i) * 70ms); }
 .av-home:not(.again) .av-cover ol { animation: av-fade 1.2s var(--soft) both .85s; }
+.av-cover .nm, .av-cover .n { transition: transform .6s var(--ease), color .35s var(--soft); }
+@media (hover: hover) { .av-cover ol:hover li:not(:hover) .nm { color: var(--mute); } }
+/* The window beside the list (Cover.tsx): it opens from its middle like a gate, follows the pointer from line to line
+   on a spring, and the strip of pictures inside runs the other way. Its own room in the grid, so nothing moves. */
+.av-peek { display: none; grid-column: 6 / 9; grid-row: 1; position: relative; align-self: start; height: 0; pointer-events: none; }
+.av-peek-gate { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: var(--tile); opacity: 0; clip-path: inset(50% 0 50% 0 round 8px); transition: clip-path .3s var(--soft), opacity .18s var(--soft) .1s; will-change: transform; }
+.av-peek-gate.on { opacity: 1; clip-path: inset(0 0 0 0 round 8px); transition: clip-path var(--sp-snappy-t, .4s) var(--sp-snappy, ease), opacity .12s var(--soft); }
+.av-peek-gate::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); }
+.av-peek-strip { position: absolute; inset: 0; will-change: transform; }
+.av-peek-pic { position: absolute; left: 0; right: 0; height: 100%; }
+.av-peek-pic :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+@media (hover: hover) and (pointer: fine) { .av-peek { display: block; } }
 
 /* the logos */
 .av-logos { display: flex; gap: 2px; margin-left: -10px; }
@@ -200,7 +239,7 @@
 /* --- the work, big: a spread for each, with the thing itself to play with (Spreads.tsx, demos/) ------------------ */
 .av-work { padding-block: calc(var(--sp) * 1.25) 0; }
 .av-sps { display: grid; row-gap: clamp(112px, 22vh, 232px); padding-bottom: var(--sp); }
-.av-sp { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); }
+.av-sp { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); scroll-margin-top: calc(var(--bar) + 28px); }
 .av-sp-text { grid-column: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; padding: 2px clamp(0px, 2vw, 32px) 30px 0; }
 .av-sp-head { display: flex; align-items: center; gap: 14px; color: var(--mute); }
 .av-bullet { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--fgc); color: var(--bgc); font-family: var(--sans); font-weight: 600; font-size: 16px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -215,10 +254,10 @@
 .av-link .ar { transition: transform .6s var(--ease); }
 .av-link:hover .ar { transform: translateX(3px); }
 .av-link:active { transform: scale(.97); }
-.av-sp-fig { grid-column: 5 / -1; margin: 0; }
+.av-sp-fig { min-width: 0; grid-column: 5 / -1; margin: 0; }
 /* The frame: a tile with the page's hairline grid in it, opened from a slit as it first comes up. Each demo is
    positioned inside it, so whatever it does, the page around it never moves. */
-.av-sp-plate { position: relative; aspect-ratio: 16 / 10; min-height: 500px; overflow: hidden; border-radius: 14px; background: var(--tile); isolation: isolate; container-type: inline-size; clip-path: inset(7% 6% 7% 6% round 20px); transition: clip-path 1.6s var(--ease); }
+.av-sp-plate { width: 100%; min-width: 0; position: relative; aspect-ratio: 16 / 10; min-height: 500px; overflow: hidden; border-radius: 14px; background: var(--tile); isolation: isolate; container-type: inline-size; clip-path: inset(7% 6% 7% 6% round 20px); transition: clip-path 1.6s var(--ease); }
 .av-sp.in .av-sp-plate { clip-path: inset(0 0 0 0 round 14px); }
 .av-sp-plate::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(to right, color-mix(in srgb, var(--fgc) 4.5%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--fgc) 4.5%, transparent) 1px, transparent 1px); background-size: 32px 32px; background-position: -1px -1px; }
 .av-sp-poster { position: absolute; inset: 0; z-index: 2; background: var(--tile); transition: opacity .7s var(--soft), visibility 0s .7s; }

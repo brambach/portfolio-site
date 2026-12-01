@@ -29,6 +29,30 @@ describe('The avenue home', () => {
     expect(mail.length).toBeGreaterThan(1);
   });
 
+  it('lists the four big projects up front, each gliding down to its spread', () => {
+    render(<Home />);
+    const cover = within(screen.getByRole('navigation', { name: COPY.AVENUE.work }));
+    const links = cover.getAllByRole('link');
+    expect(links.map(a => a.getAttribute('href'))).toEqual(COPY.FEATURED.map(id => `#work-${id}`));
+    for (const id of COPY.FEATURED) expect(document.getElementById(`work-${id}`)).not.toBeNull();
+  });
+
+  it('opens a motion sandbox from the motion in the line, and gives focus back when it closes', async () => {
+    // Its own chunk: loaded up front here, so a busy run isn't timing the import.
+    await import('./sandbox/Sandbox');
+    render(<Home />);
+    const tune = screen.getByRole('button', { name: 'the motion' });
+    expect(tune).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(tune).toHaveAttribute('aria-expanded', 'false');
+    act(() => tune.click());
+    const box = await screen.findByRole('dialog', { name: 'Motion sandbox' }, { timeout: 5000 });
+    await vi.waitFor(() => expect(tune).toHaveAttribute('aria-expanded', 'true'), { timeout: 5000 });
+    expect(within(box).getByRole('button', { name: 'snappy' })).toBeInTheDocument();
+    act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(tune).toHaveAttribute('aria-expanded', 'false');
+    expect(document.activeElement).toBe(tune);
+  });
+
   it('shows the four big projects first, each linking to its own page', () => {
     render(<Home />);
     const work = within(screen.getByRole('region', { name: COPY.AVENUE.work }));
@@ -141,7 +165,7 @@ describe('The avenue words', () => {
   });
 
   it('name no city in the code either, so the nod stays in the drawing', () => {
-    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Flap.tsx', 'sections.tsx', 'Project.tsx', 'Spreads.tsx', 'demos/Teammate.tsx', 'demos/Psyche.tsx', 'demos/Dervo.tsx', 'demos/Trace.tsx']) {
+    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Flap.tsx', 'sections.tsx', 'Project.tsx', 'Spreads.tsx', 'demos/Teammate.tsx', 'demos/Psyche.tsx', 'demos/Dervo.tsx', 'demos/Trace.tsx', 'Tune.tsx', 'Cover.tsx', 'sandbox/Sandbox.tsx', 'sandbox/curves.ts']) {
       const src = readFileSync(path.join(__dirname, f), 'utf8');
       expect(src, f).not.toMatch(CITY);
     }

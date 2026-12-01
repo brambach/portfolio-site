@@ -58,7 +58,9 @@ export function glideLinks() {
     const target = href === '#top' ? document.body : document.getElementById(href.slice(1));
     if (!target) return;
     e.preventDefault();
-    scrollToY(href === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY);
+    // A spot that asks for room above it (scroll-margin-top, for the bar) gets it, as the browser's own jump would.
+    const room = href === '#top' ? 0 : parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    scrollToY(href === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - room);
   });
 }
 
