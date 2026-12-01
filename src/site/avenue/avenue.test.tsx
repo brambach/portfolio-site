@@ -73,6 +73,15 @@ describe('The avenue home', () => {
     const rows = more.getAllByRole('listitem');
     expect(rows.map(r => r.querySelector('.nm')!.textContent)).toEqual(['receipts', 'tastepack', 'easeprint', 'dryline', 'comehome', 'Arro']);
     expect(more.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(['/projects/easeprint', '/projects/dryline', '/projects/comehome', '/projects/arro']);
+    // Each row has its own drawing, which acts itself out while the row is under the pointer or has focus.
+    const art = rows.map(r => r.querySelector('svg.sk')!);
+    expect(art.map(s => s.getAttribute('class')!.split(' ')[1])).toEqual(['sk-receipts', 'sk-tastepack', 'sk-easeprint', 'sk-dryline', 'sk-comehome', 'sk-arro']);
+    expect(art.every(s => s.getAttribute('aria-hidden') === 'true' && !s.classList.contains('on'))).toBe(true);
+    fireEvent.pointerEnter(rows[2], { pointerType: 'mouse' });
+    expect(art[2]).toHaveClass('on');
+    fireEvent.focus(rows[3].querySelector('a')!);
+    expect(art[3]).toHaveClass('on');
+    expect(art[2]).not.toHaveClass('on');
   });
 
   it('puts the real numbers on the board for screen readers, each opening the story behind it', () => {

@@ -4,7 +4,7 @@ import { Arrow, Logos, Roll } from './Chrome';
 import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF } from './copy';
 import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
 import Odo from './Odo';
-import Pic from './Pic';
+import Sketch from './Sketch';
 import { tick as sound } from './tick';
 import { nn, WORK, workById } from './work';
 
@@ -93,57 +93,48 @@ export function Board() {
 
 /* --- the rest of the work, as a list ----------------------------------------------------------------------------- */
 
-/** Every other project as a row. On a computer its picture follows the pointer down the list and leans into the turn. */
+/** Every other project as a row, each with a small drawing of what it does. On a computer the drawing acts itself out
+ *  while its row is under the pointer or has focus; on a phone, once, when the row comes into view. */
 export function More() {
-  const box = useRef<HTMLDivElement>(null), float = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const [hover, setHover] = useState<number | null>(null);
+  const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
   const [ref, inView] = useArrive<HTMLElement>(0.1);
   const rest = WORK.filter(w => !(FEATURED as readonly string[]).includes(w.id));
+  const still = reduced();
 
   useEffect(() => {
-    const el = box.current, f = float.current;
-    if (!el || !f || !finePointer() || testing()) return;
-    let x = 0, y = 0, fx = 0, fy = 0, vx = 0, raf = 0, on = false;
-    const still = reduced();
-    const tick = () => {
-      raf = 0;
-      const dx = x - fx;
-      fx += dx * (still ? 1 : 0.15); fy += (y - fy) * (still ? 1 : 0.15);
-      vx = vx * 0.8 + dx * 0.2;
-      f.style.transform = `translate3d(${fx}px, ${fy}px, 0) translate(-50%, -50%) rotate(${clamp(vx * 0.1, -8, 8).toFixed(2)}deg)`;
-      if (on && (Math.abs(dx) > 0.1 || Math.abs(vx) > 0.05)) raf = requestAnimationFrame(tick);
-    };
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      x = e.clientX - r.left; y = e.clientY - r.top;
-      if (!on) { on = true; fx = x; fy = y; }
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    const leave = () => { on = false; };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerleave', leave);
-    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); };
+    const ul = list.current;
+    if (!ul || finePointer() || testing() || typeof IntersectionObserver !== 'function') return;
+    const io = new IntersectionObserver(es => {
+      for (const e of es) {
+        if (!e.isIntersecting) continue;
+        const i = Number((e.target as HTMLElement).dataset.i);
+        setSeen(s => new Set(s).add(i));
+        io.unobserve(e.target);
+      }
+    }, { threshold: 0.6 });
+    for (const li of ul.children) io.observe(li);
+    return () => io.disconnect();
   }, []);
 
   return <section className={inView ? 'av-more in' : 'av-more'} ref={ref} data-tone="light" aria-labelledby="av-more">
     <div className="av-wrap">
       <div className="av-sec"><h2 id="av-more" className="av-label">{AVENUE.more}</h2><span className="av-label">{nn(rest.length - 1)}</span></div>
-      <div className="av-more-box" ref={box} onPointerLeave={() => setHover(null)}>
-        <div className={hover === null ? 'av-float' : 'av-float on'} ref={float} aria-hidden="true">
-          {rest.map((w, i) => <Pic key={w.id} src={w.img} alt="" sizes="420px" loading="lazy" decoding="async" className={hover === i ? 'on' : undefined} data-handover={w.href ? w.id : undefined} />)}
-        </div>
-        <ul className="av-rows">
+      <div className="av-more-box" onPointerLeave={() => setHover(null)}>
+        <ul className="av-rows" ref={list}>
           {rest.map((w, i) => {
             const body = <>
               <span className="n av-mono">{nn(i + FEATURED.length)}</span>
-              <span className="th" aria-hidden="true"><Pic src={w.img} alt="" sizes="96px" loading="lazy" decoding="async" data-handover={w.href ? w.id : undefined} /></span>
+              <span className="th" aria-hidden="true" data-handover={w.href ? w.id : undefined}><Sketch id={w.id} play={still || hover === i || seen.has(i)} /></span>
               <span className="nm"><span data-handover-title={w.href ? w.id : undefined}>{w.name}</span></span>
               <span className="ln">{w.line}</span>
               <span className="kd av-mono">{w.kind}{!w.href && <span className="kd-st"><span className="av-vh">, </span>{w.status}</span>}</span>
               <span className="st av-mono">{w.status}</span>
               <span className="go" aria-hidden="true">{w.href ? <Arrow dir="e" /> : null}</span>
             </>;
-            return <li key={w.id} style={{ ['--i' as string]: i }} onPointerEnter={() => setHover(i)}>
+            return <li key={w.id} data-i={i} style={{ ['--i' as string]: i }} onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(i); }}
+              onFocus={() => setHover(i)} onBlur={() => setHover(h => (h === i ? null : h))}>
               {w.href ? <a href={w.href} className="row">{body}</a> : <div className="row">{body}</div>}
             </li>;
           })}
