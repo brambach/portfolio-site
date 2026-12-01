@@ -272,28 +272,40 @@
 .av-board-grid li:nth-child(-n + 3) { border-top: 1px solid var(--line); }
 .av-board-grid li:not(:nth-child(3n + 1)) { border-left: 1px solid var(--line); }
 .av-board .av-sec { border-top: 0; padding-top: 0; }
-.av-board .cell { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; height: 100%; padding: clamp(22px, 2.4vw, 36px) clamp(16px, 2vw, 32px); transition: background-color .6s var(--soft); }
-.av-board .cell:hover { background: color-mix(in srgb, var(--fgc) 4%, transparent); }
+.av-board-grid li { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: clamp(22px, 2.4vw, 36px) clamp(16px, 2vw, 32px); transition: background-color .6s var(--soft); }
+.av-board-grid li:hover, .av-board-grid li.on { background: color-mix(in srgb, var(--fgc) 4%, transparent); }
+.av-board-grid li:has(.cell:focus-visible) { outline: 2px solid currentColor; outline-offset: -2px; }
+.av-board .cell { display: block; width: 100%; padding: 0; text-align: left; cursor: pointer; }
+.av-board .cell::after { content: ""; position: absolute; inset: 0; }
+.av-board .cell:focus-visible { outline: none; }
+/* A hairline plus in the corner says there's more behind the number, and turns to a cross while the story shows. */
+.av-board .mk { position: absolute; top: clamp(16px, 1.8vw, 26px); right: clamp(14px, 1.6vw, 24px); width: 11px; height: 11px; color: var(--faint); transition: transform var(--sp-detent-t, .35s) var(--sp-detent, ease), color .3s var(--soft); }
+.av-board .mk::before, .av-board .mk::after { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: currentColor; }
+.av-board .mk::after { transform: rotate(90deg); }
+.av-board-grid li:hover .mk, .av-board-grid li.on .mk { color: var(--fgc); }
+.av-board-grid li.on .mk { transform: rotate(45deg); }
 .av-board .big { display: flex; align-items: flex-end; font-weight: 600; font-size: clamp(38px, 4.4vw, 78px); line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
 .av-board .plus { margin-left: .06em; color: var(--mute); font-weight: 500; }
 .av-board .unit { margin-left: .3em; padding-bottom: .12em; font-size: .3em; font-weight: 500; letter-spacing: 0; color: var(--mute); }
-.av-board .k { font-size: 14.5px; line-height: 1.45; color: var(--mute); max-width: 22em; }
+/* The label and the story behind the number share one spot, so the cell is as tall as the longer of them and nothing
+   moves when one gives way to the other. */
+.av-board .txt { display: grid; font-size: 14.5px; line-height: 1.45; max-width: 22em; }
+.av-board .txt > * { grid-area: 1 / 1; align-self: end; transition: transform var(--sp-snappy-t, .4s) var(--sp-snappy, ease), opacity .24s var(--soft); }
+.av-board .k { color: var(--mute); }
+.av-board .note { opacity: 0; transform: translate3d(0, .7em, 0); text-wrap: pretty; }
+.av-board li.on .k { opacity: 0; transform: translate3d(0, -.7em, 0); transition-delay: 0s; }
+.av-board li.on .note { opacity: 1; transform: none; transition-delay: .05s; }
+.av-board .note a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .3em; color: var(--fgc); white-space: nowrap; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }
+.av-board .note .ar { width: 1em; height: 1em; transition: transform var(--sp-snappy-t, .4s) var(--sp-snappy, ease); }
+.av-board .note a:hover .ar { transform: translateX(3px); }
 
-.flap { display: inline-flex; align-items: flex-end; gap: .055em; font-variant-numeric: tabular-nums; }
-.fl { position: relative; display: inline-block; width: .7em; height: 1.14em; perspective: 5em; }
-.fl-h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--tile); color: var(--fgc); backface-visibility: hidden; }
-.fl-h > span { position: absolute; left: 0; right: 0; height: 200%; display: flex; align-items: center; justify-content: center; line-height: 1; }
-.fl-top { top: 0; border-radius: .09em .09em 0 0; transform-origin: 50% 100%; }
-.fl-top > span { top: 0; }
-.fl-bot { bottom: 0; border-radius: 0 0 .09em .09em; transform-origin: 50% 0; }
-.fl-bot > span { bottom: 0; }
-.fl::after { content: ""; position: absolute; z-index: 4; left: 0; right: 0; top: 50%; height: max(1px, .018em); transform: translateY(-50%); background: var(--bgc); }
-.fl-fall { z-index: 2; animation: fl-fall var(--ff, 60ms) cubic-bezier(.55, 0, .95, .55) forwards; }
-.fl-land { z-index: 3; transform: rotateX(90deg); animation: fl-land var(--fl, 90ms) cubic-bezier(.15, .55, .3, 1) var(--ff, 60ms) forwards; }
-.fl-fall::after, .fl-land::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .18)); }
-@keyframes fl-fall { to { transform: rotateX(-90deg); } }
-@keyframes fl-land { to { transform: rotateX(0deg); } }
-.fl-sep { padding: 0 .02em; }
+/* The odometer (Odo.tsx): a wheel of digits behind a slot that fades at its edges. */
+.odo { display: inline-flex; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.od { position: relative; display: inline-block; padding-block: .14em; margin-block: -.14em; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 .14em, #000 calc(100% - .14em), transparent); mask-image: linear-gradient(transparent, #000 .14em, #000 calc(100% - .14em), transparent); }
+.od-w { display: block; visibility: hidden; line-height: 1; }
+.od-reel { position: absolute; left: 0; right: 0; top: -.06em; line-height: 1.4; white-space: pre; text-align: center; transform: translate3d(0, calc(var(--p, 0) * -1.4em), 0); transition: transform var(--sp-snappy-t, .4s) var(--sp-snappy, ease) var(--w, 0ms); }
+.odo.still .od-reel { transition: none; }
+.od-sep { margin-inline: -.05em; }
 
 /* --- more work, as a list --------------------------------------------------------------------------------------- */
 .av-more { padding-block: var(--sp) calc(var(--sp) * .5); }
@@ -415,10 +427,17 @@
   .av-board-grid li:nth-child(n) { border-left: 0; border-top: 0; }
   .av-board-grid li:nth-child(-n + 2) { border-top: 1px solid var(--line); }
   .av-board-grid li:nth-child(2n) { border-left: 1px solid var(--line); }
-  .av-board .cell { padding: 20px 14px 22px; gap: 14px; }
-  .av-board-grid li:nth-child(2n + 1) .cell { padding-left: 0; }
+  .av-board-grid li { padding: 20px 14px 22px; gap: 14px; }
+  .av-board-grid li:nth-child(2n + 1) { padding-left: 0; }
   .av-board .big { font-size: clamp(28px, 8.5vw, 44px); }
-  .av-board .k { font-size: 13px; }
+  .av-board .txt { font-size: 13px; }
+  /* On a phone the cells are narrow, so the story doesn't hold its room while it's away: the cell grows to it. */
+  .av-board .txt { grid-template-rows: 1fr 0fr; transition: grid-template-rows var(--sp-snappy-t, .4s) var(--sp-snappy, ease); }
+  .av-board li.on .txt { grid-template-rows: 0fr 1fr; }
+  .av-board .txt > * { grid-area: auto; grid-column: 1; min-height: 0; overflow: hidden; align-self: stretch; }
+  .av-board .k { grid-row: 1; }
+  .av-board .note { grid-row: 2; }
+  .av-board-grid li.on { background: none; }
 
   .av-rows .row { grid-template-columns: 84px minmax(0, 1fr) 20px; grid-template-areas: "th nm go" "th ln go" "th kd go"; row-gap: 6px; align-items: center; padding: 16px 0; }
   .av-rows .n, .av-rows .st { display: none; }
@@ -471,7 +490,6 @@
   .av-more .av-rows li, .av-off li, .av-contact .av-sec, .av-mailrow, .av-foot-row { opacity: 1; transform: none; }
   .av-grid { transform: none; }
   .av-grid-lit { display: none; }
-  .fl-land { transform: none; }
   .roll-w > span { transform: none !important; }
 }
 

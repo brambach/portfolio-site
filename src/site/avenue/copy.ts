@@ -36,14 +36,20 @@ export const AVENUE = {
 /** The work the home shows big, in order. The rest is in the list under it. */
 export const FEATURED = ['ai-teammate', 'psyche', 'dervo', 'trace'] as const;
 
-/** The big numbers, each from a project's own page. */
+/** The big numbers, each from a project's own page, with the story behind it in a line from that page. */
 export const NUMBERS = [
-  { n: 1000, plus: true, k: 'merged pull requests in 23 days on the AI teammate', href: '/projects/ai-teammate' },
-  { n: 8400, plus: true, k: 'passing tests on it, up from 626', href: '/projects/ai-teammate' },
-  { n: 3, unit: 'days', k: 'from kickoff to its first production deploy', href: '/projects/ai-teammate' },
-  { n: 53793, k: 'minds alive at once in one Psyche world', href: '/projects/psyche' },
-  { n: 1500, plus: true, k: 'agent tasks run through Dervo in beta', href: '/projects/dervo' },
-  { n: 20, k: 'trails dryline makes a call on every morning', href: '/projects/dryline' },
+  { n: 1000, plus: true, k: 'merged pull requests in 23 days on the AI teammate', href: '/projects/ai-teammate',
+    note: 'I ran many AI coding agents in parallel, and CI made sure a fix couldn’t change the test that grades it.' },
+  { n: 8400, plus: true, k: 'passing tests on it, up from 626', href: '/projects/ai-teammate',
+    note: 'Every fix came with a new test, and that test had to fail before the fix went in.' },
+  { n: 3, unit: 'days', k: 'from kickoff to its first production deploy', href: '/projects/ai-teammate',
+    note: 'I inherited a Slack bot that had never been deployed. Pilot businesses were due to start in week two.' },
+  { n: 53793, k: 'minds alive at once in one Psyche world', href: '/projects/psyche',
+    note: 'Towns nobody is watching run on plain rules and a free offline mock, so growing the realm cost $0.' },
+  { n: 1500, plus: true, k: 'agent tasks run through Dervo in beta', href: '/projects/dervo',
+    note: 'The beta opened to a waitlist in September 2026, and 18 beta testers signed on.' },
+  { n: 20, k: 'trails dryline makes a call on every morning', href: '/projects/dryline',
+    note: 'Each reason links to its source, and every muddy trail gets the day it should dry out.' },
 ];
 
 /** The off the clock line, split into the things themselves, each with a small drawing. */

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NAME } from '../cobalt/copy';
 import { homeHref } from '../routes';
 import { Arrow, Roll, TopBar, useAvenuePage } from './Chrome';
-import Flap from './Flap';
+import Odo from './Odo';
 import { mountGrid } from './grid';
 import { testing } from './feel';
 import './fonts';
@@ -30,7 +30,7 @@ export default function NotFound() {
       <div className="av-grid" aria-hidden="true"><div className="av-grid-move" ref={grid} /></div>
       <div className="av-wrap av-hero-in">
         <p className="av-hero-meta av-mono"><span>Not found</span></p>
-        <p className="nf-num"><Flap value="404" go={go} /><span className="av-vh">404</span></p>
+        <p className="nf-num"><Odo value="404" go={go} /><span className="av-vh">404</span></p>
         <h1 className="nf-h">Nothing here.</h1>
         <p className="av-lead">This address doesn’t go anywhere. It might be an old link, or a typo.</p>
         <p className="nf-ways">

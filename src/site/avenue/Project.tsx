@@ -8,7 +8,7 @@ import { chapter, nextOf, type ChapterData } from './chapters';
 import { AVENUE } from './copy';
 import { clamp, onScroll, reduced, testing } from './feel';
 import Picture from './Pic';
-import Flap from './Flap';
+import Odo from './Odo';
 import { LOGOS } from './logos';
 import { Bullet, Contact, Scrub, useArrive } from './sections';
 import { useScrollTone } from './tone';
@@ -88,7 +88,7 @@ function Stats({ stats }: { stats: NonNullable<ChapterData['stats']> }) {
     {stats.map((s, i) => {
       const shown = s.n.toLocaleString('en-US');
       return <li key={s.k} style={{ ['--i' as string]: i }}>
-        <span className="big">{s.pre && <span className="pre">{s.pre}</span>}<Flap value={shown} go={inView} delay={i * 120} />{s.plus && <span className="plus">+</span>}{s.unit && <span className="unit">{s.unit}</span>}</span>
+        <span className="big">{s.pre && <span className="pre">{s.pre}</span>}<Odo value={shown} go={inView} delay={i * 120} />{s.plus && <span className="plus">+</span>}{s.unit && <span className="unit">{s.unit}</span>}</span>
         <span className="av-vh">{s.pre}{shown}{s.plus ? '+' : ''}{s.unit ? ` ${s.unit}` : ''}</span>
         <span className="k">{s.k}</span>
       </li>;

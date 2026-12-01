@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BANNED } from '../../banned-names';
 import { siteRoute } from '../routes';
@@ -75,14 +75,29 @@ describe('The avenue home', () => {
     expect(more.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(['/projects/easeprint', '/projects/dryline', '/projects/comehome', '/projects/arro']);
   });
 
-  it('puts the real numbers on the board for screen readers, each linking to where it comes from', () => {
+  it('puts the real numbers on the board for screen readers, each opening the story behind it', () => {
     render(<Home />);
     const board = within(screen.getByRole('region', { name: COPY.AVENUE.numbers }));
-    const cells = board.getAllByRole('link');
+    const cells = board.getAllByRole('button');
     expect(cells).toHaveLength(COPY.NUMBERS.length);
     expect(cells[0]).toHaveTextContent('1,000+');
     expect(cells[3]).toHaveTextContent('53,793');
-    expect(cells.map(c => c.getAttribute('href'))).toEqual(COPY.NUMBERS.map(n => n.href));
+    expect(cells[0]).toHaveAccessibleDescription(COPY.NUMBERS[0].k);
+    expect(cells.every(c => c.getAttribute('aria-expanded') === 'false')).toBe(true);
+
+    // A tap opens one story at a time, each linking to the page it comes from.
+    fireEvent.click(cells[3]);
+    expect(cells[3]).toHaveAttribute('aria-expanded', 'true');
+    const note = document.getElementById(cells[3].getAttribute('aria-controls')!)!;
+    expect(note).toHaveTextContent(COPY.NUMBERS[3].note);
+    expect(note).not.toHaveAttribute('inert');
+    expect(within(note).getByRole('link', { name: /Read the story: Psyche/ })).toHaveAttribute('href', '/projects/psyche');
+    fireEvent.click(cells[5]);
+    expect(cells[3]).toHaveAttribute('aria-expanded', 'false');
+    expect(cells[5]).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(cells[5]);
+    expect(cells[5]).toHaveAttribute('aria-expanded', 'false');
+    for (const [i, n] of COPY.NUMBERS.entries()) expect(document.getElementById(`av-note-${i}`)!.querySelector('a')).toHaveAttribute('href', n.href);
   });
 
   it('has the about and the contact', () => {
@@ -165,7 +180,7 @@ describe('The avenue words', () => {
   });
 
   it('name no city in the code either, so the nod stays in the drawing', () => {
-    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Flap.tsx', 'sections.tsx', 'Project.tsx', 'Spreads.tsx', 'demos/Teammate.tsx', 'demos/Psyche.tsx', 'demos/Dervo.tsx', 'demos/Trace.tsx', 'Tune.tsx', 'Cover.tsx', 'sandbox/Sandbox.tsx', 'sandbox/curves.ts']) {
+    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Odo.tsx', 'sections.tsx', 'Project.tsx', 'Spreads.tsx', 'demos/Teammate.tsx', 'demos/Psyche.tsx', 'demos/Dervo.tsx', 'demos/Trace.tsx', 'Tune.tsx', 'Cover.tsx', 'sandbox/Sandbox.tsx', 'sandbox/curves.ts']) {
       const src = readFileSync(path.join(__dirname, f), 'utf8');
       expect(src, f).not.toMatch(CITY);
     }

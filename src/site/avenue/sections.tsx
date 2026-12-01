@@ -3,10 +3,10 @@ import { A } from '../cobalt/parts';
 import { Arrow, Logos, Roll } from './Chrome';
 import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF } from './copy';
 import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
-import Flap from './Flap';
+import Odo from './Odo';
 import Pic from './Pic';
 import { tick as sound } from './tick';
-import { nn, WORK } from './work';
+import { nn, WORK, workById } from './work';
 
 /* The home's sections under the name. Each one moves as it arrives and holds still under reduced motion. */
 
@@ -54,20 +54,36 @@ export const Bullet = ({ n }: { n: number }) => <span className="av-bullet" aria
 
 /* --- the numbers, on a station board --------------------------------------------------------------------------- */
 
+/** The big numbers. Each one turns onto its value when the board comes into view, and the story behind it takes the
+ *  label's place on hover on a computer or on a tap on a phone, with a link to the page it comes from. One story shows
+ *  at a time. */
 export function Board() {
   const [ref, inView] = useArrive<HTMLElement>(0.3);
+  const [open, setOpen] = useState<number | null>(null);
+  const over = useRef(-1), wait = useRef(0);
+  useEffect(() => () => clearTimeout(wait.current), []);
   return <section className={inView ? 'av-board in' : 'av-board'} ref={ref} data-tone="dark" aria-labelledby="av-num">
     <div className="av-wrap">
       <div className="av-sec"><h2 id="av-num" className="av-label">{AVENUE.numbers}</h2></div>
       <ul className="av-board-grid">
         {NUMBERS.map((x, i) => {
-          const shown = x.n.toLocaleString('en-US');
-          return <li key={x.k} style={{ ['--i' as string]: i }}>
-            <a href={x.href} className="cell">
-              <span className="big"><Flap value={shown} go={inView} delay={i * 140} />{x.plus && <span className="plus">+</span>}{x.unit && <span className="unit">{x.unit}</span>}</span>
+          const shown = x.n.toLocaleString('en-US'), on = open === i, name = workById(x.href.split('/').pop()!)?.name;
+          return <li key={x.k} className={on ? 'on' : undefined} style={{ ['--i' as string]: i }}
+            // A pointer resting on a number opens its story; one passing over on its way somewhere else doesn't.
+            onPointerEnter={e => { if (e.pointerType !== 'mouse') return; over.current = i; clearTimeout(wait.current); wait.current = window.setTimeout(() => setOpen(i), 80); }}
+            onPointerLeave={e => { if (e.pointerType !== 'mouse') return; over.current = -1; clearTimeout(wait.current); setOpen(o => (o === i ? null : o)); }}
+            onBlur={e => { if (over.current !== i && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(o => (o === i ? null : o)); }}
+            onKeyDown={e => { if (e.key === 'Escape' && on) { setOpen(null); e.currentTarget.querySelector('button')?.focus(); } }}>
+            <button type="button" className="cell" aria-expanded={on} aria-controls={`av-note-${i}`} aria-describedby={`av-k-${i}`}
+              onClick={() => setOpen(o => (o === i && over.current !== i ? null : i))}>
+              <span className="big"><Odo value={shown} go={inView} delay={i * 90} />{x.plus && <span className="plus">+</span>}{x.unit && <span className="unit">{x.unit}</span>}</span>
               <span className="av-vh">{shown}{x.plus ? '+' : ''}{x.unit ? ` ${x.unit}` : ''}</span>
-              <span className="k">{x.k}</span>
-            </a>
+              <i className="mk" aria-hidden="true" />
+            </button>
+            <div className="txt">
+              <p className="k" id={`av-k-${i}`}>{x.k}</p>
+              <p className="note" id={`av-note-${i}`} inert={!on}>{x.note} <a href={x.href} aria-label={name ? `${AVENUE.read}: ${name}` : undefined}>{AVENUE.read}<Arrow dir="e" /></a></p>
+            </div>
           </li>;
         })}
       </ul>
