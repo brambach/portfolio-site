@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { offset, settleTime, springCss, SPRINGS } from './spring';
+import { describe, expect, it, vi } from 'vitest';
+import { Motion, offset, settleTime, springCss, SPRINGS } from './spring';
 import { setSound, soundOn } from './tick';
 
 describe('The springs', () => {
@@ -24,6 +24,24 @@ describe('The springs', () => {
   it('carry speed into a new move', () => {
     // Moving at 2 units a second at the rest point, a spring keeps going past it before it comes back.
     expect(offset(SPRINGS.settle, 0, 2, 0.05)).toBeGreaterThan(0);
+  });
+
+  it('never run backwards when a frame is stamped before the move began', () => {
+    // A test DOM stamps frames on its own clock, well behind performance.now(). The move has to start on that frame
+    // and still come to rest, rather than run backwards in time and grow without end.
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { frames.push(cb); return frames.length; });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    const seen: number[] = [];
+    let done = false;
+    const m = new Motion(0, 'snappy', v => seen.push(v));
+    m.to(1, { onDone: () => { done = true; } });
+    let clock = performance.now() - 5000;
+    for (let i = 0; i < 120 && frames.length; i++) { clock += 1000 / 60; frames.shift()!(clock); }
+    vi.restoreAllMocks();
+    expect(Math.max(...seen.map(Math.abs))).toBeLessThan(1.05);
+    expect(done).toBe(true);
+    expect(m.value).toBe(1);
   });
 
   it('write out as a CSS easing that starts at 0 and ends at 1', () => {

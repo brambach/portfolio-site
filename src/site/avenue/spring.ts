@@ -90,7 +90,7 @@ export class Motion {
   /** The speed it's moving at right now, in units a second. */
   velocity(now = performance.now()) {
     if (!this.raf) return 0;
-    const t = (now - this.t0) / 1000, e = 1 / 1000;
+    const t = Math.max(0, (now - this.t0) / 1000), e = 1 / 1000;
     return (offset(this.s, this.x0, this.v0, t + e) - offset(this.s, this.x0, this.v0, Math.max(0, t - e))) / (t > e ? 2 * e : t + e);
   }
 
@@ -123,6 +123,10 @@ export class Motion {
   private finish() { const d = this.done; this.done = null; d?.(); }
 
   private step = (now: number) => {
+    // A frame can be stamped a moment before the move began (a move started from another frame's callback), and a
+    // test DOM stamps frames on a clock of its own. The move starts on that frame then, since a spring run backwards
+    // in time grows without end.
+    if (now < this.t0) this.t0 = now;
     const t = (now - this.t0) / 1000;
     const x = offset(this.s, this.x0, this.v0, t);
     const range = Math.abs(this.x0) + Math.abs(this.v0) * 0.05;

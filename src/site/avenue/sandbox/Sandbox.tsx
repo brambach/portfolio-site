@@ -181,7 +181,7 @@ export default function Sandbox({ open, onClose }: { open: boolean; onClose: () 
   const springPath = line(t => springAt(s, t), span), curvePath = line(t => bz(t / (shown.ms / 1000)), shown.ms / 1000);
   const stepT = span <= 1.2 ? 0.1 : span <= 3 ? 0.25 : 0.5;
   const grid: number[] = [];
-  for (let t = stepT; t < span - 1e-6; t += stepT) grid.push(t);
+  for (let t = stepT; t < span - 1e-6 && grid.length < 60; t += stepT) grid.push(t);
   // Where the thing is on every frame at 60 a second: bunched where it's slow, spread where it's quick.
   const frames: number[] = [];
   for (let i = 0, n = Math.min(360, Math.ceil(T * 60)); i <= n; i++) frames.push(Y(f(Math.min(T, i / 60))));
@@ -205,7 +205,7 @@ export default function Sandbox({ open, onClose }: { open: boolean; onClose: () 
     svg.current?.classList.add('run');
     const t0 = performance.now();
     const step = (now: number) => {
-      const g = geo.current!, t = (now - t0) / 1000, tt = Math.min(t, g.T);
+      const g = geo.current!, t = Math.max(0, now - t0) / 1000, tt = Math.min(t, g.T);
       put(tt, g.f(tt));
       if (t < g.T + 0.4) { raf.current = requestAnimationFrame(step); return; }
       playing.current = false;

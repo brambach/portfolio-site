@@ -27,7 +27,7 @@ function glideTo(y: number) {
   const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const to = clamp(y, 0, max), x0 = window.scrollY - to, t0 = performance.now();
   const step = (now: number) => {
-    const x = offset(SPRINGS.glide, x0, 0, (now - t0) / 1000);
+    const x = offset(SPRINGS.glide, x0, 0, Math.max(0, now - t0) / 1000);
     if (Math.abs(x) < 0.5) { window.scrollTo(0, to); glide = 0; draw(); return; }
     window.scrollTo(0, to + x);
     draw();
