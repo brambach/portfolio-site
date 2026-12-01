@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { A } from '../cobalt/parts';
+import Command from './Command';
 import { LOGOS } from './logos';
 import { AVENUE, EMAIL, NAME, SOCIAL } from './copy';
 import { clamp, finePointer, glideLinks, onScroll, reduced, testing } from './feel';
@@ -149,6 +150,7 @@ export function TopBar({ home }: { home?: boolean }) {
       {home
         ? AVENUE.nav.map(n => <a key={n.href} href={n.href}><Roll text={n.label} /></a>)
         : <a href="/#work" className="av-back"><Arrow dir="w" /><Roll text={AVENUE.back} /></a>}
+      <Command home={home} />
       <SoundSwitch />
     </nav>
     {!home && <Progress />}

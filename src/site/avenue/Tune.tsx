@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { onScroll } from './feel';
+import { onScroll, reduced, scrollToY } from './feel';
 import { offset, springCss, type Spring } from './spring';
 import { tick } from './tick';
 
@@ -77,6 +77,32 @@ export default function Tune() {
       requestAnimationFrame(() => requestAnimationFrame(() => { place(); setOpen(true); }));
     });
   };
+
+  // The command bar asks for it too. If the line is off screen, the page glides to it first and it opens once the
+  // page is still, so it opens from the pill where the pill can be seen.
+  useEffect(() => {
+    let raf = 0;
+    const ask = () => {
+      const b = btn.current;
+      if (!b || openRef.current) return;
+      const r = b.getBoundingClientRect();
+      if (r.top > 120 && r.bottom < innerHeight - 80) { show(); return; }
+      scrollToY(Math.max(0, r.top + scrollY - innerHeight * 0.62));
+      let last = -1, same = 0, frames = 0;
+      const wait = () => {
+        const y = scrollY;
+        same = Math.abs(y - last) < 0.5 ? same + 1 : 0;
+        last = y;
+        if (same >= 3 || ++frames > 120 || reduced()) { raf = 0; show(); return; }
+        raf = requestAnimationFrame(wait);
+      };
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(wait);
+    };
+    addEventListener('av:sandbox', ask);
+    return () => { removeEventListener('av:sandbox', ask); cancelAnimationFrame(raf); };
+    // show reads only refs and stable setters, so the first one serves.
+  }, []);
 
   // Focus goes in once it's open: to the kind of motion that's showing.
   useEffect(() => {

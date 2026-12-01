@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -51,6 +51,45 @@ describe('The avenue home', () => {
     act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     expect(tune).toHaveAttribute('aria-expanded', 'false');
     expect(document.activeElement).toBe(tune);
+  });
+
+  it('opens the command bar on Ctrl K or its key, runs a row, and gives focus back when it closes', async () => {
+    await import('./palette/Palette');
+    const write = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
+    render(<Home />);
+    const key = screen.getByRole('button', { name: /^Command bar/ });
+    expect(key).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(key.getAttribute('aria-keyshortcuts')).toMatch(/^(Meta|Control)\+K$/);
+    act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })); });
+    const bar = await screen.findByRole('dialog', { name: 'Command bar' }, { timeout: 5000 });
+    await vi.waitFor(() => expect(key).toHaveAttribute('aria-expanded', 'true'), { timeout: 5000 });
+
+    // Everything it offers: the things to do, the links elsewhere, and every project.
+    const names = within(bar).getAllByRole('option').map(o => o.querySelector('.lb')!.textContent);
+    expect(names).toEqual(['Open the motion sandbox', 'Copy email', 'View resume', 'Turn sound on', 'X', 'LinkedIn', 'GitHub', ...WORK.map(w => w.name)]);
+    const href = (name: string) => within(bar).getAllByRole('option').find(o => o.querySelector('.lb')!.textContent === name)!.getAttribute('href');
+    expect(href('View resume')).toBe('/resume.pdf');
+    expect(href('dryline')).toBe('/projects/dryline');
+    expect(href('receipts')).toBe('#more-receipts');
+    expect(document.getElementById('more-receipts')).not.toBeNull();
+    expect(existsSync(path.resolve(__dirname, '../../../public/resume.pdf'))).toBe(true);
+
+    // Typing narrows it to the best match, and Enter runs it.
+    const field = within(bar).getByRole('combobox');
+    fireEvent.change(field, { target: { value: 'mail' } });
+    const left = within(bar).getAllByRole('option');
+    expect(left[0]).toHaveTextContent('Copy email');
+    expect(field).toHaveAttribute('aria-activedescendant', left[0].id);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await vi.waitFor(() => expect(write).toHaveBeenCalledWith(COPY.EMAIL));
+    await vi.waitFor(() => expect(within(bar).getAllByRole('option')[0]).toHaveTextContent('Copied'));
+    fireEvent.change(field, { target: { value: 'zzqx' } });
+    expect(within(bar).queryAllByRole('option')).toHaveLength(0);
+
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(key).toHaveAttribute('aria-expanded', 'false');
+    expect(document.activeElement).toBe(key);
   });
 
   it('shows the four big projects first, each linking to its own page', () => {
@@ -189,7 +228,7 @@ describe('The avenue words', () => {
   });
 
   it('name no city in the code either, so the nod stays in the drawing', () => {
-    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Odo.tsx', 'sections.tsx', 'Project.tsx', 'Spreads.tsx', 'demos/Teammate.tsx', 'demos/Psyche.tsx', 'demos/Dervo.tsx', 'demos/Trace.tsx', 'Tune.tsx', 'Cover.tsx', 'sandbox/Sandbox.tsx', 'sandbox/curves.ts']) {
+    for (const f of ['grid.ts', 'Home.tsx', 'copy.ts', 'Odo.tsx', 'sections.tsx', 'Project.tsx', 'Spreads.tsx', 'demos/Teammate.tsx', 'demos/Psyche.tsx', 'demos/Dervo.tsx', 'demos/Trace.tsx', 'Tune.tsx', 'Cover.tsx', 'sandbox/Sandbox.tsx', 'sandbox/curves.ts', 'Sketch.tsx', 'Command.tsx', 'palette/Palette.tsx']) {
       const src = readFileSync(path.join(__dirname, f), 'utf8');
       expect(src, f).not.toMatch(CITY);
     }

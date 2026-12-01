@@ -133,7 +133,7 @@ export function More() {
               <span className="st av-mono">{w.status}</span>
               <span className="go" aria-hidden="true">{w.href ? <Arrow dir="e" /> : null}</span>
             </>;
-            return <li key={w.id} data-i={i} style={{ ['--i' as string]: i }} onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(i); }}
+            return <li key={w.id} id={`more-${w.id}`} data-i={i} style={{ ['--i' as string]: i }} onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(i); }}
               onFocus={() => setHover(i)} onBlur={() => setHover(h => (h === i ? null : h))}>
               {w.href ? <a href={w.href} className="row">{body}</a> : <div className="row">{body}</div>}
             </li>;
