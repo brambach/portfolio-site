@@ -72,8 +72,11 @@
 .av-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); margin-bottom: clamp(36px, 6vh, 80px); }
 
 /* --- the bar ---------------------------------------------------------------------------------------------------- */
-.av-bar { view-transition-name: av-bar; position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: calc(var(--bar) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) 0 max(var(--pad), env(safe-area-inset-left, 0px)); display: flex; align-items: center; justify-content: space-between; color: var(--fgc); }
+.av-bar { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: calc(var(--bar) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) 0 max(var(--pad), env(safe-area-inset-left, 0px)); display: flex; align-items: center; justify-content: space-between; color: var(--fgc); }
 .av-bar > * { position: relative; }
+/* The bar stays put while the page changes under it (navigate.ts). It's named only then: a named element can't blur
+   what passes under it. */
+:root[data-nav] .av-bar { view-transition-name: av-bar; }
 .av-bar::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bgc) 90%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity .7s var(--soft); }
 .av.docked .av-bar::before, .av-pg.scrolled .av-bar::before { opacity: 1; }
 @media (max-width: 760px) { .av-home .av-bar::before { opacity: var(--sc, 0); transition: none; } }
@@ -154,7 +157,8 @@
 .av-line { --d: .62s; }
 .av-hero-side { --d: .76s; }
 .av-home:not(.again) :is(.av-hero-meta, .av-line, .av-hero-side, .av-cover li) { animation: av-move 1.5s var(--ease) both var(--d), av-show 1.2s var(--soft) both var(--d); }
-.av-home:not(.again) .av-bar { animation: av-fade 1.2s var(--soft) both .5s; }
+/* backwards, not both: an opacity animation left holding the end keeps the bar from blurring what passes under it. */
+.av-home:not(.again) .av-bar { animation: av-fade 1.2s var(--soft) backwards .5s; }
 .av-home.again .av-name .ch { animation: none; transform: none; }
 /* A rise is two moves on two curves: the travel on --ease, the coming into focus on --soft. */
 @keyframes av-move { from { transform: translate3d(0, 22px, 0); } }
