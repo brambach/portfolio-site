@@ -5,6 +5,7 @@ import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF } from './co
 import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
 import Flap from './Flap';
 import Pic from './Pic';
+import { tick as sound } from './tick';
 import { nn, WORK, workById, type Work } from './work';
 
 /* The home's sections under the name. Each one moves as it arrives and holds still under reduced motion. */
@@ -210,15 +211,34 @@ const ICON: Record<(typeof OFF)[number]['k'], ReactNode> = {
   board: <><path d="M5.5 18.5L18.5 5.5" strokeWidth="3.2" /><path d="M8 13.5l2.5 2.5M13.5 8l2.5 2.5" /></>,
 };
 
+/** The portrait: black and white while it's coming up the screen, warming into color as it settles into view. The same
+ *  on a phone and a computer, and set from the scroll, so it never changes on its own. */
+function Portrait() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || testing()) return;
+    let last = '';
+    return onScroll((_, vh) => {
+      const r = el.getBoundingClientRect();
+      const c = soft((vh * 0.95 - r.top) / Math.max(1, vh * 0.5)).toFixed(3);
+      if (c === last) return;
+      last = c;
+      return () => { el.style.setProperty('--c', c); };
+    });
+  }, []);
+  return <figure className="av-portrait" ref={ref}>
+    <img src="/home/headshot.webp" alt={`${NAME}, smiling, in a dark green polo`} width={480} height={480} loading="lazy" decoding="async" />
+  </figure>;
+}
+
 export function About() {
   const [ref, inView] = useArrive<HTMLElement>(0.15);
   return <section id="about" className={inView ? 'av-about in' : 'av-about'} ref={ref} data-tone="light" aria-labelledby="av-about">
     <div className="av-wrap av-about-grid">
       <div className="av-sec"><h2 id="av-about" className="av-label">{ABOUT.title}</h2></div>
       <Scrub text={ABOUT.body[0]} className="av-about-lead" />
-      <figure className="av-portrait">
-        <img src="/home/headshot.webp" alt={`${NAME}, smiling, in a dark green polo`} width={480} height={480} loading="lazy" decoding="async" />
-      </figure>
+      <Portrait />
       <div className="av-about-text">
         {ABOUT.body.slice(1).map(p => <p key={p}>{p}</p>)}
         <div className="av-off">
@@ -282,9 +302,17 @@ function Wordmark() {
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const [ref, inView] = useArrive<HTMLElement>(0.2);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { window.location.href = `mailto:${EMAIL}`; }
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      sound('detent');
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1900);
+    } catch { window.location.href = `mailto:${EMAIL}`; }
   };
   return <footer id="contact" className={inView ? 'av-contact in' : 'av-contact'} ref={ref} data-tone="dark" aria-labelledby="av-hello">
     <div className="av-wrap">
@@ -296,6 +324,7 @@ export function Contact() {
             ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span className="av-vh">{AVENUE.copied}</span></>
             : <><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></svg><span className="av-vh">{AVENUE.copy}</span></>}
         </button>
+        <span className={copied ? 'av-copied on' : 'av-copied'} aria-hidden="true">{AVENUE.copied}</span>
       </div>
       <div className="av-foot-row">
         <Logos label="More ways to reach me" />

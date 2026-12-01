@@ -1,9 +1,9 @@
-import type Lenis from 'lenis';
+import { offset, SPRINGS } from './spring';
 
-/* How the avenue look feels under the hand. Weighted wheel scrolling on a computer (the phone keeps its own), set up
-   once the first time an avenue page mounts and kept while the visitor moves between pages, so nothing jumps on a page
-   change. Off on touch screens, under reduced motion and in tests. Also the one scroll loop every scroll-driven part
-   of the page hangs off, so they all read the same scroll position in the same frame. */
+/* How the avenue look feels under the hand. Scrolling is the browser's own, on every device: nothing sits between the
+   wheel or the finger and the page. A link to a spot on the page, or a part that sends the page somewhere, glides
+   there on a spring, and any wheel, touch or key from the visitor stops the glide on the spot. Also the one scroll
+   loop every scroll-driven part of the page hangs off, so they all read the same scroll position in the same frame. */
 
 export const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const finePointer = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -16,30 +16,50 @@ export const inout = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 *
 /** Zero speed at both ends and no kink anywhere: for anything that follows the scroll from one state to another. */
 export const soft = (t: number) => { const x = clamp(t); return x * x * x * (x * (x * 6 - 15) + 10); };
 
-let lenis: Lenis | null = null;
-let loading = false;
+/* The glide: the page's scroll on the glide spring (spring.ts). It moves the page and draws every scroll part in the
+   same frame, so nothing trails the page. */
+let glide = 0;
+const stopGlide = () => { if (glide) { cancelAnimationFrame(glide); glide = 0; } };
+const STOPS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
-/** Smooth, weighted wheel scrolling on a computer. Touch keeps the phone's own scrolling. */
-export function smooth() {
-  if (lenis || loading || testing() || reduced() || !finePointer()) return;
-  loading = true;
-  void import('lenis').then(({ default: L }) => {
-    lenis = new L({ lerp: 0.085, smoothWheel: true, syncTouch: false, autoRaf: true, anchors: { offset: 0 } });
-    // Lenis moves the page inside its own frame, so everything that follows the scroll moves in that same frame. Left to
-    // the next frame, each part would trail the page by one frame and shiver against it.
-    lenis.on('scroll', () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } run(); });
-  }).catch(() => { loading = false; });
+function glideTo(y: number) {
+  stopGlide();
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const to = clamp(y, 0, max), x0 = window.scrollY - to, t0 = performance.now();
+  const step = (now: number) => {
+    const x = offset(SPRINGS.glide, x0, 0, (now - t0) / 1000);
+    if (Math.abs(x) < 0.5) { window.scrollTo(0, to); glide = 0; draw(); return; }
+    window.scrollTo(0, to + x);
+    draw();
+    glide = requestAnimationFrame(step);
+  };
+  glide = requestAnimationFrame(step);
 }
 
-/** Scroll to a spot on the page, weighted when it can be. */
+/** Scroll to a spot on the page: a glide, or a jump when asked or under reduced motion. */
 export function scrollToY(y: number, immediate = false) {
-  if (lenis) lenis.scrollTo(y, { immediate, force: true, duration: 1.4 });
-  else window.scrollTo({ top: y, behavior: immediate || reduced() ? 'auto' : 'smooth' });
+  if (immediate || reduced() || testing()) { stopGlide(); window.scrollTo(0, y); return; }
+  glideTo(y);
 }
 
-/** After a page swap: take the scroll where the page put it, without gliding there. */
-export function resync() {
-  lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+let gliding = false;
+/** Links to a spot on the same page glide there instead of jumping. The skip link keeps the browser's own jump, so
+ *  focus goes with it. */
+export function glideLinks() {
+  if (gliding || typeof window === 'undefined') return;
+  gliding = true;
+  STOPS.forEach(e => addEventListener(e, stopGlide, { passive: true }));
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.('a');
+    if (!a || !a.closest('.av')) return;
+    const href = a.getAttribute('href') ?? '';
+    if (!href.startsWith('#') || href === '#main') return;
+    const target = href === '#top' ? document.body : document.getElementById(href.slice(1));
+    if (!target) return;
+    e.preventDefault();
+    scrollToY(href === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY);
+  });
 }
 
 /* One loop for everything that follows the scroll. Each part registers a function that's handed the scroll position
@@ -57,6 +77,8 @@ function run() {
   writes.forEach(w => w());
 }
 function tick() { if (!raf && parts.size) raf = requestAnimationFrame(run); }
+/** Draws every part now, in this frame, instead of on the next. */
+function draw() { if (raf) { cancelAnimationFrame(raf); raf = 0; } run(); }
 let listening = false;
 
 /** Calls `part` on every scroll and resize, in one frame with every other part. A part measures, and returns a function
@@ -68,7 +90,7 @@ export function onScroll(part: Part) {
     addEventListener('scroll', tick, { passive: true });
     addEventListener('resize', tick);
     // A page swap (navigate.ts) has put the new page in and scrolled it: draw every part now, in this frame.
-    addEventListener('site:settle', () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } run(); });
+    addEventListener('site:settle', draw);
   }
   tick();
   return () => { parts.delete(part); };

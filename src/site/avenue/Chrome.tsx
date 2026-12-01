@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { A } from '../cobalt/parts';
 import { LOGOS } from './logos';
 import { AVENUE, EMAIL, NAME, SOCIAL } from './copy';
-import { clamp, finePointer, onScroll, reduced, resync, smooth, testing } from './feel';
+import { clamp, finePointer, glideLinks, onScroll, reduced, testing } from './feel';
+import { writeSprings } from './spring';
+import { onSound, setSound, soundOn } from './tick';
 import { PAPER } from './tone';
 
 /* What every avenue page shares: the paper in the browser bar, the weighted scroll, the bar along the top, the logos
@@ -17,8 +19,8 @@ export function useAvenuePage(title?: string) {
     root.style.background = PAPER;
     if (title) document.title = title;
     root.classList.add('av-root');
-    smooth();
-    resync();
+    writeSprings(root);
+    glideLinks();
     return () => {
       if (meta && before) meta.content = before;
       if (title) document.title = was;
@@ -124,6 +126,16 @@ function Progress() {
   return <i className="av-progress" ref={ref} aria-hidden="true" />;
 }
 
+/** The switch for the small sounds (tick.ts): a few hairlines that lie flat while it's off and stand up into a little
+ *  level when it's on. Off until a visitor turns it on. */
+export function SoundSwitch() {
+  const [on, setOn] = useState(soundOn);
+  useEffect(() => onSound(setOn), []);
+  return <button type="button" className={on ? 'av-sound on' : 'av-sound'} aria-pressed={on} aria-label="Sound" title={on ? 'Sound on' : 'Sound off'} onClick={() => setSound(!on)} data-magnet="">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">{[0, 1, 2, 3].map(i => <rect key={i} className={`b b${i}`} x={3.5 + i * 3.6} y="9" width="1.6" height="2" rx=".8" />)}</svg>
+  </button>;
+}
+
 /** The bar along the top. On the home the name docks into it as the page scrolls (Home.tsx) and the links jump within
  *  the page; on a project page the name is already there, the link leads back to the work, and a hairline along its
  *  foot fills as the page is read. */
@@ -137,6 +149,7 @@ export function TopBar({ home }: { home?: boolean }) {
       {home
         ? AVENUE.nav.map(n => <a key={n.href} href={n.href}><Roll text={n.label} /></a>)
         : <a href="/#work" className="av-back"><Arrow dir="w" /><Roll text={AVENUE.back} /></a>}
+      <SoundSwitch />
     </nav>
     {!home && <Progress />}
   </header><Pointer /></>;
