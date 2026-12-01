@@ -78,7 +78,7 @@
    what passes under it. */
 :root[data-nav] .av-bar { view-transition-name: av-bar; }
 .av-bar::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bgc) 90%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity .7s var(--soft); }
-.av.docked .av-bar::before, .av-pg.scrolled .av-bar::before { opacity: 1; }
+.av.docked .av-bar::before, .av.under .av-bar::before, .av-pg.scrolled .av-bar::before { opacity: 1; }
 @media (max-width: 760px) { .av-home .av-bar::before { opacity: var(--sc, 0); transition: none; } }
 @media (min-width: 1680px) { .av-bar { padding-inline: calc((100vw - 1680px) / 2 + var(--pad)); } }
 .av-mark { display: inline-flex; align-items: center; height: 44px; }

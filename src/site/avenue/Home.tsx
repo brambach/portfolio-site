@@ -137,6 +137,7 @@ export default function Home() {
     // instead of every one on the page.
     const bar = r.querySelector<HTMLElement>('.av-bar'), gm = grid.current;
     const cover = r.querySelector<HTMLElement>('.av-cover'), foot = r.querySelector<HTMLElement>('.av-hero-foot');
+    const list = cover?.querySelector<HTMLElement>('ol');
     const stop = onScroll(y => {
       const { T, B, L, s1, Bm, Lm, wide, H } = geo;
       const D = Math.max(1, B - Bm), p = clamp(y / D);
@@ -154,6 +155,8 @@ export default function Home() {
       }
       // The words under the name settle back as the hero leaves.
       const hero = clamp(y / Math.max(1, H));
+      // The list up front can reach the bar before the name docks; the bar's glass comes in under it then too.
+      const under = !!list && list.getBoundingClientRect().top < (bar?.offsetHeight ?? 64) + 2 && hero < 0.45;
       return () => {
         put('origin', origin, v => { h.style.transformOrigin = v; });
         put('tf', tf, v => { h.style.transform = v; });
@@ -161,6 +164,7 @@ export default function Home() {
         put('dock', dock.toFixed(3), v => bar?.style.setProperty('--dock', v));
         r.classList.toggle('docked', dock > 0.5);
         r.classList.toggle('scrolled', y > 8);
+        r.classList.toggle('under', under);
         // On a phone the bar's glass comes in over the first few lines of scroll, as the name starts under it.
         put('sc', clamp(y / 64).toFixed(3), v => bar?.style.setProperty('--sc', v));
         put('hero', hero.toFixed(4), () => {
