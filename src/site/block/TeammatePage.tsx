@@ -102,7 +102,9 @@ const ICONS = [
   <path d="M4 12l16-8-6 16-3-7z" />,
 ];
 
-export default function TeammatePage() {
+/** `embedded` when it's the body of another page, which has its own main. */
+export default function TeammatePage({ embedded = false }: { embedded?: boolean }) {
+  const Col = embedded ? 'div' : 'main';
   const root = useRef<HTMLDivElement>(null);
   useEntrance(root, 'Inter Tight Variable');
   usePage(T.title);
@@ -112,7 +114,7 @@ export default function TeammatePage() {
     <div className="wrap project">
       <CaseTop />
 
-      <main className="t-col">
+      <Col className="t-col">
         <section className="t-hero" aria-labelledby="t-title" data-enter>
           <p className="t-label">{T.eyebrow}</p>
           <h1 id="t-title">{T.h1}</h1>
@@ -241,7 +243,7 @@ export default function TeammatePage() {
             {T.learned.items.map(([h, p]) => <div key={h} className="t-reveal"><h3>{h}</h3><p>{p}</p></div>)}
           </div>
         </section>
-      </main>
+      </Col>
 
       <footer className="t-foot">
         <a href="/#work" className="back"><ArrowLeft />All work</a>

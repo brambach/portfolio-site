@@ -127,7 +127,8 @@ a {
   transition: color var(--dur-utility) ease-out;
 }
 
-a:hover {
+/* Not inside the avenue look, which inks its links itself (src/site/avenue/avenue.css). */
+a:hover:where(:not(.av *)) {
   color: var(--color-claydeep);
 }
 

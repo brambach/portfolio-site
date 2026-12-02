@@ -7,6 +7,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/inter-tight';
 import '../motion.css';
 import '../cobalt/cobalt.css';
+import Picture from '../avenue/Pic';
 import './teammate.css';
 import './psyche.css';
 
@@ -17,7 +18,7 @@ type Pic = { src: string; w: number; h: number; alt: string; caption?: string };
 
 function Shot({ pic, lazy = true, wide = false }: { pic: Pic; lazy?: boolean; wide?: boolean }) {
   return <figure className={wide ? 'ps-fig t-wide t-vis' : 'ps-fig'}>
-    <img src={pic.src} alt={pic.alt} width={pic.w} height={pic.h} loading={lazy ? 'lazy' : undefined} decoding="async" />
+    <Picture src={pic.src} alt={pic.alt} width={pic.w} height={pic.h} sizes={wide ? '(max-width: 980px) 100vw, 980px' : '(max-width: 720px) 100vw, 720px'} loading={lazy ? 'lazy' : undefined} decoding="async" />
     {pic.caption && <figcaption>{pic.caption}</figcaption>}
   </figure>;
 }
@@ -45,7 +46,9 @@ function Axis({ ticks }: { ticks: [string, number][] }) {
   return <div className="ps-axis" aria-hidden="true">{ticks.map(([t, at]) => <span key={t} style={{ left: `${at}%` }}>{t}</span>)}</div>;
 }
 
-export default function PsychePage() {
+/** `embedded` when it's the body of another page, which has its own main. */
+export default function PsychePage({ embedded = false }: { embedded?: boolean }) {
+  const Col = embedded ? 'div' : 'main';
   const root = useRef<HTMLDivElement>(null);
   useEntrance(root, 'Inter Tight Variable');
   usePage(P.title);
@@ -56,7 +59,7 @@ export default function PsychePage() {
     <div className="wrap project">
       <CaseTop />
 
-      <main className="t-col">
+      <Col className="t-col">
         <section className="t-hero" aria-labelledby="ps-title" data-enter>
           <p className="t-label">{P.eyebrow}</p>
           <h1 id="ps-title">{P.h1}</h1>
@@ -71,7 +74,7 @@ export default function PsychePage() {
               <span className="t-k">{s.k}</span>
             </li>)}
           </ul>
-          <Shot pic={P.pics.coast} lazy={false} wide />
+          <Shot pic={P.pics.coast} lazy={embedded} wide />
           <A href={P.source.href} className="ps-source">{P.source.label}<ArrowRight size={12} /></A>
         </section>
 
@@ -240,7 +243,7 @@ export default function PsychePage() {
             <div><h3 className="t-label">{P.limits.nextLabel}</h3><ol>{P.limits.next.map(l => <li key={l}>{l}</li>)}</ol></div>
           </div>
         </section>
-      </main>
+      </Col>
 
       <footer className="t-foot">
         <a href="/#work" className="back"><ArrowLeft />All work</a>

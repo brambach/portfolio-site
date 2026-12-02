@@ -101,7 +101,8 @@ it('renders readable wrapped recovery actions in the unavailable scene section',
   scene.fail = true;
   render(<Entrance/>);
   const region=await screen.findByRole('region',{name:'Scene unavailable'});
-  expect(region).toHaveFocus();
+  // Focus moves in an effect after the section is drawn, which can be a beat later on a busy runner.
+  await waitFor(()=>expect(region).toHaveFocus());
   const actions=screen.getByRole('group',{name:'Scene recovery actions'});
   expect(region).toContainElement(actions);
   const controls=[

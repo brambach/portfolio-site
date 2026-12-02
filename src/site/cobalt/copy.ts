@@ -48,7 +48,7 @@ export const ABOUT = {
   title: 'About',
   body: [
     'I like the part of software most people skip, like the second pass on a curve or the empty state. Most of what I build is for people running coding agents, because that\'s where I spend my own days.',
-    'By day I build HR and payroll integrations as a remote employee. Alongside that I founded Dervo, a Mac app for running Claude Code and Codex side by side.',
+    'I spent the last 18 months building HR and payroll integrations. Most recently I spent three weeks at a stealth AI startup, taking its AI teammate from a forked prototype to production. Alongside that I founded Dervo, a Mac app for running Claude Code and Codex side by side.',
     'I do my best work on a small team where one person owns a product from the API at the bottom to the words on the buttons.',
   ],
   off: 'off the clock: dawn miles, clay tennis, coffee, the green 911, a little snowboarding',

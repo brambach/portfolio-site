@@ -134,7 +134,7 @@
 .ps .ps-track { position: relative; height: 18px; }
 .ps .ps-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--t-line); }
 .ps .ps-track .ps-mk { position: absolute; top: 50%; transform: translate(-50%, -50%); }
-.ps .ps-axis { position: relative; height: 16px; font-family: var(--mono); font-size: 10.5px; color: var(--t-faint); }
+.ps .ps-axis { position: relative; height: 16px; font-family: var(--mono); font-size: 10.5px; color: var(--t-muted); }
 .ps .ps-axis span { position: absolute; transform: translateX(-50%); }
 .ps .ps-axis span:first-child { transform: none; }
 .ps .ps-axis span:last-child { transform: translateX(-100%); }
