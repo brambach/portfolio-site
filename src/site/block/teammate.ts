@@ -125,7 +125,7 @@ export const TEAMMATE = {
     label: 'What I learned',
     h2: 'Three things I’d do again',
     items: [
-      ['Fix the system, not the symptom.', 'When I saw the approval logic patched about ten times in one week, I stopped and rebuilt it. After that, every fix named its root cause before any code was written.'],
+      ['Rebuild it when the patches pile up.', 'When I saw the approval logic patched about ten times in one week, I stopped and rebuilt it. After that, every fix named its root cause before any code was written.'],
       ['Feature flags are debt from day one.', 'Switches made shipping fast, then hid what was actually on. I removed about 130 of them on a schedule.'],
       ['For an agent that acts, the approval is the product.', 'Being asked twice is a failure, not a safe default.'],
     ],
