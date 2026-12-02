@@ -5,7 +5,7 @@
 .sc {
   --paper: #ffffff;
   --ink: #111110;
-  --mute: rgba(17, 17, 16, .55);
+  --mute: rgba(17, 17, 16, .62);
   --hair: rgba(17, 17, 16, .13);
   --ease: cubic-bezier(.2, .7, 0, 1);
   --read: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
