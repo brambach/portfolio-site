@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react';
+import { LOOK } from '../look';
 import { clamp, nudge, onScroll, soft } from './feel';
 
 /* Paper and ink, following the scroll. Each section says which it is (data-tone); where two sections of different tones
@@ -9,6 +10,14 @@ import { clamp, nudge, onScroll, soft } from './feel';
 
 export const PAPER = '#f4f3ef';
 export const INK = '#0d0d0d';
+
+/* Each tone is a pair: the page and the words on it. The avenue's are paper and ink, swapped. The living world
+   (src/site/world) is night all the way down: a dusk violet for the light sections and the lake's own night for the
+   dark ones, with moonlit words on both. */
+const WORLD = LOOK === 'world';
+export const TONES = WORLD
+  ? { light: { bg: '#110d22', fg: '#ebe6fa' }, dark: { bg: '#0b0817', fg: '#f3effd' } }
+  : { light: { bg: PAPER, fg: INK }, dark: { bg: INK, fg: PAPER } };
 
 type Lab = [number, number, number];
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -39,7 +48,7 @@ function toHex([L, a, b]: Lab) {
   return '#' + rgb.map(v => Math.round(clamp(gam(clamp(v))) * 255).toString(16).padStart(2, '0')).join('');
 }
 
-const P = toLab(PAPER), I = toLab(INK);
+const P = toLab(TONES.light.bg), I = toLab(TONES.dark.bg), PF = toLab(TONES.light.fg), IF = toLab(TONES.dark.fg);
 const mix = (a: Lab, b: Lab, t: number): Lab => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const css = ([L, a, b]: Lab) => `oklab(${L.toFixed(4)} ${a.toFixed(4)} ${b.toFixed(4)})`;
 const oklab = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('color', 'oklab(0.5 0 0)');
@@ -61,7 +70,7 @@ export function paintPage(t: number) {
 /** Sets the page's two colors for a tone between paper (0) and ink (1). The words turn a little faster than the paper
  *  under them, so the moment they're the same gray is as short as it can be. */
 function paint(r: HTMLElement, t: number) {
-  const bg = mix(P, I, t), fg = mix(I, P, soft((t - 0.5) * 1.5 + 0.5));
+  const bg = mix(P, I, t), fg = mix(PF, IF, soft((t - 0.5) * 1.5 + 0.5));
   r.style.setProperty('--bgc', oklab ? css(bg) : toHex(bg));
   r.style.setProperty('--fgc', oklab ? css(fg) : toHex(fg));
   r.dataset.tone = t > 0.5 ? 'dark' : 'light';
@@ -97,8 +106,8 @@ export function useScrollTone(root: RefObject<HTMLElement | null>) {
       if (on === s.classList.contains('av-pin')) return;
       s.classList.toggle('av-pin', on);
       if (on) {
-        s.style.setProperty('--bgc', dark(s) ? INK : PAPER);
-        s.style.setProperty('--fgc', dark(s) ? PAPER : INK);
+        s.style.setProperty('--bgc', dark(s) ? TONES.dark.bg : TONES.light.bg);
+        s.style.setProperty('--fgc', dark(s) ? TONES.dark.fg : TONES.light.fg);
       } else {
         s.style.removeProperty('--bgc');
         s.style.removeProperty('--fgc');

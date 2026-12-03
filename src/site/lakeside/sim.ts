@@ -11,7 +11,7 @@ import { groundAt, lakeAt, type Layout } from './layout';
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export const KIND = { petal: 1, pollen: 2, firefly: 3, butterfly: 4, leafA: 5, leafB: 6, leafC: 7 } as const;
+export const KIND = { petal: 1, pollen: 2, firefly: 3, butterfly: 4, leafA: 5, leafB: 6, leafC: 7, flake: 8 } as const;
 
 type P = {
   kind: number; x: number; y: number; vx: number; vy: number; r: number;
@@ -38,6 +38,15 @@ export class Sim {
   fish = { on: false, t: 0, x: 0, y: 0, dir: 1, next: rnd(FISH_EVERY[0] * 0.5, FISH_EVERY[1] * 0.6) };
   bird = { on: false, t: 0, y: 0, dir: 1, dur: 7, next: rnd(3, BIRD_EVERY[1] * 0.6) };
   ripples: { x: number; y: number; age: number; k: number }[] = [];
+  /** The holiday: through winter the night comes down and the lights come on (lights and night, 0 to 1). */
+  holiday = false; lights = 0; night = 0;
+  /** Where a visitor has asked the year to go (a fraction of a year), or null to let it run. */
+  target: number | null = null;
+  private yv = 0;
+  /** How fast the year runs: 1 is one year every YEAR_SECONDS, 0 holds it still. */
+  pace = 1;
+  /** A shooting star, from a tap on the night sky. */
+  shoot = { on: false, x: 0, y: 0, t: 0 };
   private ambient = rnd(2, 4);
   private spawn: Record<string, number> = {};
 
@@ -67,10 +76,42 @@ export class Sim {
     this.ps = this.ps.filter(p => p.on === 'air' && Math.abs(p.x) < L.aspect / 2 + 0.05);
   }
 
+  /** Where the year is, as a fraction (0 the start of spring). */
+  get at() { return (((this.year / YEAR_SECONDS) % 1) + 1) % 1; }
+
+  /** Lights and night for the year as it stands. */
+  private wantLights() {
+    if (!this.holiday) return 0;
+    const w = Math.min(1, Math.max(0, (this.weight('winter') - 0.3) / 0.55));
+    return smooth(w);
+  }
+
+  /** Jumps whatever eases (snow on the ground, the lights) straight to where it's heading: for a still frame. */
+  settle() {
+    this.seasons();
+    this.dress.snow = this.dress.fall;
+    this.lights = this.wantLights();
+    this.night = this.lights;
+  }
+
   step(dt: number) {
     this.t += dt;
-    this.year += dt;
+    if (this.target !== null) {
+      // Toward where the visitor is dragging, the short way round the year, on a spring that settles without a bounce.
+      const Y = YEAR_SECONDS, d = ((((this.target * Y - this.year) % Y) + Y * 1.5) % Y) - Y / 2;
+      const w = 7;
+      this.yv += (w * w * d - 2 * w * this.yv) * dt;
+      this.year += this.yv * dt;
+    } else {
+      this.yv *= Math.exp(-dt * 4);
+      // In the holiday the year lingers in winter, so there's time to sit with the lights.
+      const linger = this.holiday ? 1 - 0.6 * this.weight('winter') : 1;
+      this.year += dt * this.pace * linger + this.yv * dt;
+    }
     this.seasons();
+    const glow = this.wantLights();
+    this.lights += (glow - this.lights) * Math.min(1, dt * (this.target !== null ? 4 : 1.2));
+    this.night += (this.lights - this.night) * Math.min(1, dt * 1.6);
     const L = this.L;
 
     // The breeze: a slow swell with the odd gust, never still, never strong.
@@ -90,7 +131,9 @@ export class Sim {
 
     // Snow on the ground builds through winter and melts in spring.
     const d = this.dress;
-    d.snow = Math.min(1, Math.max(0, d.snow + dt * (d.fall > 0.3 ? 0.07 * d.fall : -0.09)));
+    const quick = this.target !== null ? 5 : 1;
+    d.snow = Math.min(1, Math.max(0, d.snow + dt * quick * (d.fall > 0.3 ? 0.07 * d.fall : -0.09)));
+    if (this.shoot.on && (this.shoot.t += dt) > 1) this.shoot.on = false;
 
     this.particles(dt);
     this.events(dt);
@@ -222,6 +265,38 @@ export class Sim {
     if (b.on && (b.t += dt) > b.dur) b.on = false;
   }
 
+  /** A tap on the scene at x, y (scene units). The lake gets a ring, the willow shakes off whatever the season has
+   *  in it, and the night sky sends a shooting star. Says what was touched. */
+  tap(x: number, y: number): 'water' | 'tree' | 'sky' | 'grass' {
+    const L = this.L, g = groundAt(x, L);
+    if (y < L.hz && y > g && lakeAt(x, L)) { this.ripple(x, y, 1.1); return 'water'; }
+    const [cx, cy, cw, ch] = L.crown;
+    const inCrown = ((x - cx) / (cw * 1.1)) ** 2 + ((y - cy + ch * 0.6) / (ch * 2.2)) ** 2 < 1 && y > g;
+    if (inCrown) {
+      const s = this.season;
+      for (let i = 0; i < 7; i++) {
+        const px = x + rnd(-0.05, 0.05), py = y + rnd(-0.03, 0.03);
+        if (s === 'summer') this.add(KIND.firefly, px, py, { r: 0.0032, life: rnd(4, 7), hx: px, hy: py });
+        else if (s === 'winter') this.add(KIND.flake, px, py, { r: rnd(0.0028, 0.004), life: 20, ...this.landing(px), vy: -rnd(0.05, 0.08) });
+        else if (s === 'spring') this.add(KIND.petal, px, py, { r: 0.0035, life: 30, ...this.landing(px), vy: -rnd(0.02, 0.035) });
+        else this.add(KIND.leafA + Math.floor(Math.random() * 3), px, py, { r: rnd(0.0035, 0.005), life: 40, ...this.landing(px), vy: -rnd(0.03, 0.05) });
+      }
+      this.swingV += (Math.random() < 0.5 ? -1 : 1) * 0.25;
+      return 'tree';
+    }
+    if (y > L.hz + 0.08) {
+      if (this.night > 0.4 && !this.shoot.on) Object.assign(this.shoot, { on: true, x, y, t: 0 });
+      return 'sky';
+    }
+    return 'grass';
+  }
+
+  /** The shooting star now: x, y, age, on. */
+  shootNow(): [number, number, number, number] {
+    const s = this.shoot;
+    return s.on ? [s.x, s.y, s.t, 1] : [0, 0, 0, 0];
+  }
+
   /** The fish now: x, y, angle, alpha. */
   fishNow(): [number, number, number, number] {
     const f = this.fish;
@@ -250,7 +325,7 @@ export class Sim {
     const what = s === 'spring' ? `petals ${count([KIND.petal])}`
       : s === 'summer' ? `fireflies ${count([KIND.firefly])}`
       : s === 'autumn' ? `leaves ${count([KIND.leafA, KIND.leafB, KIND.leafC])}`
-      : `snow ${Math.round(this.dress.snow * 100)}%`;
+      : this.lights > 0.5 ? `lights on · snow ${Math.round(this.dress.snow * 100)}%` : `snow ${Math.round(this.dress.snow * 100)}%`;
     const deg = (this.swing * 180) / Math.PI;
     return `${s} · ${what} · swing ${deg >= 0 ? '+' : '−'}${Math.abs(deg).toFixed(1)}°`;
   }

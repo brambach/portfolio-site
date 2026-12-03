@@ -9,9 +9,38 @@ import { Sim, type Rgb } from './sim';
    until it's torn down. It draws nothing while the tab is hidden or the scene is off screen, and under reduced motion
    it draws one still frame (again on resize) and stops. */
 
-export type Mounted = { destroy: () => void; showHud: (on: boolean) => void };
+/** What the scene is showing, a few times a second, for a page that wants to wear the same colours. */
+export type Tint = { season: string; at: number; light: Rgb; accent: Rgb; sky: Rgb; low: Rgb; night: number; lights: number };
 
-type Opts = { canvas: HTMLCanvasElement; box: HTMLElement; hud?: HTMLElement | null; still: boolean; onReady?: () => void; perf?: boolean };
+export type Mounted = {
+  destroy: () => void;
+  showHud: (on: boolean) => void;
+  /** Drag the year to a fraction (0 the start of spring), or let go with null and it runs on from there. */
+  scrub: (at: number | null) => void;
+  /** The holiday lights through winter, on or off. */
+  holiday: (on: boolean) => void;
+  /** The pointer over the scene, in CSS pixels from the box's top left, or off. */
+  point: (x: number, y: number, on: boolean) => void;
+  /** A tap or click on the scene, in CSS pixels from the box's top left. Says what it touched. */
+  tap: (x: number, y: number) => string;
+  /** 0 awake to 1 dimmed at rest, for a scene the page is scrolling away from. */
+  sleep: (v: number) => void;
+  /** Where the year is now, as a fraction. */
+  at: () => number;
+};
+
+type Opts = {
+  canvas: HTMLCanvasElement; box: HTMLElement; hud?: HTMLElement | null; still: boolean; onReady?: () => void; perf?: boolean;
+  /** Where the year starts, as a fraction, if not the usual. */
+  start?: number;
+  /** Raise the world up its box (0 to about 0.25), for words over the lower part. A function of the box's aspect. */
+  lift?: (aspect: number) => number;
+  /** Lights through winter. */
+  holiday?: boolean;
+  /** How fast the year turns (1 is the usual, 0 holds it). */
+  pace?: number;
+  onTint?: (t: Tint) => void;
+};
 
 /** Seconds the still frame is run for before it's drawn, so it has leaves in the air. */
 const WARM = 20;
@@ -36,7 +65,7 @@ function program(gl: WebGLRenderingContext, frag: string) {
   return { p, u: (name: string) => (u.has(name) ? u.get(name)! : (u.set(name, gl.getUniformLocation(p, name)), u.get(name)!)) };
 }
 
-export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts): Mounted | null {
+export function mountLakeside({ canvas, box, hud, still, onReady, perf, start, holiday = false, pace = 1, onTint, lift }: Opts): Mounted | null {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   let scene: ReturnType<typeof program>, dots: ReturnType<typeof program>;
@@ -53,7 +82,16 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
   let L = layout(1.6);
   // ?year=0.5 starts the year somewhere else (0 spring, 0.25 summer, 0.5 autumn, 0.75 winter), to look at a season.
   const asked = parseFloat(new URLSearchParams(location.search).get('year') ?? '');
-  const sim = new Sim(L, (Number.isFinite(asked) ? asked : still ? STILL_AT : YEAR_START) - (still ? WARM / YEAR_SECONDS : 0));
+  const from = Number.isFinite(asked) ? asked : start ?? (still ? STILL_AT : YEAR_START);
+  const sim = new Sim(L, from - (still ? WARM / YEAR_SECONDS : 0));
+  sim.holiday = holiday;
+  sim.pace = pace;
+  // Opened somewhere in particular: arrive with the season already settled in (snow on the ground, lights on).
+  if (start !== undefined) sim.settle();
+  let sleepy = 0;
+  const ptr = { u: 0.5, v: 0.5, on: false, k: 0 };
+  const pulses: { u: number; v: number; age: number }[] = [];
+  const pulsePack = new Float32Array(9);
   const pack = new Float32Array(MAX_PARTICLES * 4), rip = new Float32Array(16);
   const back = hex(BACKDROP);
 
@@ -77,7 +115,7 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    L = layout(cols / rows);
+    L = layout(cols / rows, lift?.(cols / rows) ?? 0);
     sim.setLayout(L);
     return true;
   };
@@ -95,13 +133,17 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
     gl.uniform1f(s.u('uAspect'), cols / rows);
     gl.uniform1f(s.u('uTime'), sim.t % 2000);
     gl.uniform4f(s.u('uTree'), L.tx, L.base, L.s, L.hz);
+    gl.uniform1f(s.u('uFloor'), L.floor);
     gl.uniform2f(s.u('uSun'), L.sun[0], L.sun[1]);
     gl.uniform4f(s.u('uCrown'), ...L.crown);
     gl.uniform3f(s.u('uPivot'), L.pivot[0], L.pivot[1], L.rope);
     gl.uniform1f(s.u('uSwing'), sim.swing);
     gl.uniform2f(s.u('uWind'), sim.windPhase % 6283.18, sim.windStrength);
     gl.uniform4f(s.u('uDress'), sim.dress.leaf, sim.dress.bloom, sim.dress.fall, sim.dress.snow);
-    gl.uniform1f(s.u('uRays'), raysIn * (1 - 0.35 * sim.weight('winter')));
+    gl.uniform1f(s.u('uRays'), raysIn * (1 - 0.35 * sim.weight('winter')) * (1 - sim.night));
+    gl.uniform1f(s.u('uNight'), sim.night);
+    gl.uniform1f(s.u('uLights'), sim.lights);
+    gl.uniform4f(s.u('uShoot'), ...sim.shootNow());
     v3(s, 'uSkyTop', c.skyTop); v3(s, 'uSkyMid', c.skyMid); v3(s, 'uSkyLow', c.skyLow); v3(s, 'uFar', c.far);
     v3(s, 'uWater', c.water); v3(s, 'uLeafA', c.leafA); v3(s, 'uLeafB', c.leafB); v3(s, 'uGrassA', c.grassA);
     v3(s, 'uGrassB', c.grassB); v3(s, 'uLight', c.light); v3(s, 'uBark', c.bark); v3(s, 'uAccent', c.accent);
@@ -130,6 +172,11 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
     gl.uniform2f(d.u('uRadius'), DOT_RADIUS.min, DOT_RADIUS.max);
     gl.uniform3f(d.u('uLook'), BLOOM, EXPOSURE, INTRO.sweep);
     gl.uniform2f(d.u('uIn'), INTRO.delay, INTRO.dot);
+    gl.uniform3f(d.u('uPtr'), ptr.u, ptr.v, ptr.k);
+    pulsePack.fill(-1);
+    pulses.forEach((p, i) => pulsePack.set([p.u, p.v, p.age], i * 3));
+    gl.uniform3fv(d.u('uPulse'), pulsePack);
+    gl.uniform1f(d.u('uSleep'), sleepy);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -146,7 +193,17 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
     // A moment in early autumn, as if the scene had been running a while: leaves in the air and on the water.
     for (let i = 0; i < WARM * 30; i++) sim.step(1 / 30);
     sim.fish.on = false; sim.bird.on = false;
+    sim.settle();
   }
+
+  // The colours the scene is wearing, for the page around it.
+  let tintAt = -1e9;
+  const tint = (now: number) => {
+    if (!onTint || now - tintAt < 180) return;
+    tintAt = now;
+    const c = sim.colors;
+    onTint({ season: sim.season, at: sim.at, light: c.light, accent: c.accent, sky: c.skyMid, low: c.skyLow, night: sim.night, lights: sim.lights });
+  };
 
   let raf = 0, last = 0, visible = true, onscreen = true, ready = false, dead = false;
   const frame = (now: number) => {
@@ -157,11 +214,15 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
     last = now;
     sim.step(dt);
     intro += dt;
+    ptr.k += ((ptr.on ? 1 : 0) - ptr.k) * Math.min(1, dt * 6);
+    for (const p of pulses) p.age += dt;
+    while (pulses.length && pulses[0].age > 2.6) pulses.shift();
     const full = INTRO.delay + INTRO.sweep + INTRO.dot + 0.2;
     raysIn = Math.min(1, Math.max(0, (intro - full + INTRO.rays * 0.6) / INTRO.rays));
     raysIn = raysIn * raysIn * (3 - 2 * raysIn);
     draw();
     writeHud(now);
+    tint(now);
     schedule();
   };
   const schedule = () => { if (!raf && !dead && !still && visible && onscreen && ready) raf = requestAnimationFrame(frame); };
@@ -189,8 +250,17 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
     if (dead) return;
     ready = true;
     onReady?.();
-    if (still) { draw(); hud && (hud.textContent = sim.hud()); } else schedule();
+    if (still) { draw(); hud && (hud.textContent = sim.hud()); tint(performance.now()); } else schedule();
   });
+
+  /** A still scene changes only when asked: draw it again now. */
+  const redraw = () => { if (!still || !ready || dead) return; sim.settle(); draw(); hud && (hud.textContent = sim.hud()); tintAt = -1e9; tint(performance.now()); };
+  /** From CSS pixels in the box to the grid's uv and the scene's units. */
+  const where = (x: number, y: number) => {
+    const r = box.getBoundingClientRect(), dpr = canvas.width / Math.max(1, r.width);
+    const u = x / Math.max(1, r.width), v = ((r.height - y) * dpr) / pitch / rows;
+    return { u, v, sx: (u - 0.5) * (cols / rows), sy: v };
+  };
 
   return {
     destroy() {
@@ -204,5 +274,18 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
       gl.deleteProgram(scene.p); gl.deleteProgram(dots.p);
     },
     showHud(on) { hudOn = on; if (on && hud) { hudAt = 0; hud.textContent = sim.hud(); } },
+    scrub(at) {
+      if (still) { if (at !== null) { sim.year = at * YEAR_SECONDS; redraw(); } return; }
+      sim.target = at;
+    },
+    holiday(on) { sim.holiday = on; redraw(); },
+    point(x, y, on) { const w = where(x, y); ptr.u = w.u; ptr.v = w.v; ptr.on = on && !still; },
+    tap(x, y) {
+      const w = where(x, y);
+      if (!still) { if (pulses.length >= 3) pulses.shift(); pulses.push({ u: w.u, v: w.v, age: 0 }); }
+      return sim.tap(w.sx, w.sy);
+    },
+    sleep(v) { sleepy = v; },
+    at: () => sim.at,
   };
 }

@@ -1,7 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { A } from '../cobalt/parts';
 import { DERVO } from '../cobalt/copy';
+import { LOOK } from '../look';
 import { markSeen, seenBefore } from '../navigate';
+import DotDigits from '../world/DotDigits';
+import DotPic from '../world/DotPic';
+import Lamp from '../world/Lamp';
+import { keptTint, wear } from '../world/tint';
 import type { Pic } from '../stories';
 import { Arrow, Roll, TopBar, useAvenuePage } from './Chrome';
 import { chapter, nextOf, type ChapterData } from './chapters';
@@ -16,6 +21,12 @@ import { nn, WORK } from './work';
 import './fonts';
 import './avenue.css';
 import './project.css';
+import '../world/world.css';
+
+/** In the living world (LOOK 'world') the page is set in the lake's night, lit in the light the visit last saw there,
+ *  and the cover comes up out of dots. */
+const WORLD = LOOK === 'world';
+const Fig = WORLD ? DotDigits : Odo;
 
 /* A project's page in the avenue look. It opens like the title page of a feature: the project's number and what it is,
    the name rising out of a mask letter by letter, the line in the serif italic, and the cover picture the home handed
@@ -64,9 +75,13 @@ function Cover({ c }: { c: ChapterData }) {
       return () => { im.style.transform = t; };
     });
   }, []);
+  // A cover that flew in from the home (navigate.ts) is already the picture; one opened straight comes up out of dots.
+  const [flew] = useState(() => typeof document !== 'undefined' && document.documentElement.dataset.nav === 'handover');
   return <div className="pg-cover av-wrap" ref={box}>
     <div className="pg-cover-in" data-handover={c.id === 'jared' ? 'ai-teammate' : c.id}>
-      <Picture imgRef={img} src={c.cover.src} alt={c.cover.alt} sizes="(max-width: 1680px) 100vw, 1680px" decoding="async" fetchPriority="high" />
+      {WORLD && !flew
+        ? <DotPic imgRef={img} src={c.cover.src} alt={c.cover.alt} sizes="(max-width: 1680px) 100vw, 1680px" mode="cover" pitch={8} loading="eager" fetchPriority="high" />
+        : <Picture imgRef={img} src={c.cover.src} alt={c.cover.alt} sizes="(max-width: 1680px) 100vw, 1680px" decoding="async" fetchPriority="high" />}
     </div>
   </div>;
 }
@@ -88,7 +103,7 @@ function Stats({ stats }: { stats: NonNullable<ChapterData['stats']> }) {
     {stats.map((s, i) => {
       const shown = s.n.toLocaleString('en-US');
       return <li key={s.k} style={{ ['--i' as string]: i }}>
-        <span className="big">{s.pre && <span className="pre">{s.pre}</span>}<Odo value={shown} go={inView} delay={i * 120} />{s.plus && <span className="plus">+</span>}{s.unit && <span className="unit">{s.unit}</span>}</span>
+        <span className="big">{s.pre && <span className="pre">{s.pre}</span>}<Fig value={shown} go={inView} delay={i * 120} />{s.plus && <span className="plus">+</span>}{s.unit && <span className="unit">{s.unit}</span>}</span>
         <span className="av-vh">{s.pre}{shown}{s.plus ? '+' : ''}{s.unit ? ` ${s.unit}` : ''}</span>
         <span className="k">{s.k}</span>
       </li>;
@@ -126,10 +141,12 @@ export default function Project({ id }: { id: string }) {
   }, []);
   // Paper all the way down, then ink for the hello at the end, turned by the scroll like the home's.
   useScrollTone(root);
+  useEffect(() => { if (WORLD && root.current) wear(root.current, keptTint()); }, []);
 
   const second = c.body === 'dervo' ? c.pics[0] : c.pics[1];
-  return <div className={`av av-pg${again ? ' again' : ''}${c.body ? ` pg-${c.body}` : ''}`} ref={root} data-tone="light">
+  return <div className={`av av-pg${WORLD ? ' wd' : ''}${again ? ' again' : ''}${c.body ? ` pg-${c.body}` : ''}`} ref={root} data-tone="light">
     <TopBar />
+    {WORLD && <Lamp />}
     <main id="main" data-tone="light">
     <header className="pg-hero av-wrap" id="top">
       <p className="pg-meta av-mono"><Bullet n={c.n} /><span>{c.kind}</span><span>{c.status}</span><span>{c.year}</span></p>

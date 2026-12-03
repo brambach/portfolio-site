@@ -43,7 +43,7 @@ describe('what each page tells search engines and link previews', () => {
     expect(arro.match(/<title>/g)).toHaveLength(1);
     expect(arro).toContain('<title>arro, bryce rambach</title>');
     // Arro's page is a product page in the black and white look and the avenue, with its own picture.
-    expect(arro).toContain(`content="https://brycerambach.com/og/${LOOK === 'block' || LOOK === 'avenue' ? 'arro-block' : 'arro'}.jpg?`);
+    expect(arro).toContain(`content="https://brycerambach.com/og/${LOOK === 'block' || LOOK === 'avenue' || LOOK === 'world' ? 'arro-block' : 'arro'}.jpg?`);
     expect(arro).not.toContain('__notFound = true');
     const missing = withMeta(html, NOT_FOUND_META);
     expect(missing.indexOf('window.__notFound = true')).toBeLessThan(missing.indexOf('Paint the page'));

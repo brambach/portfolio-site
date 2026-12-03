@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { A } from '../cobalt/parts';
+import { LOOK } from '../look';
+import DotDigits from '../world/DotDigits';
+import DotPic from '../world/DotPic';
 import { Arrow, Logos, Roll } from './Chrome';
 import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF } from './copy';
 import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
@@ -8,7 +11,11 @@ import Sketch from './Sketch';
 import { tick as sound } from './tick';
 import { nn, WORK, workById } from './work';
 
-/* The home's sections under the name. Each one moves as it arrives and holds still under reduced motion. */
+/* The home's sections under the name. Each one moves as it arrives and holds still under reduced motion. In the living
+   world (LOOK 'world') the numbers are lit on dots and the portrait comes up out of dots. */
+
+const WORLD = LOOK === 'world';
+const Figure = WORLD ? DotDigits : Odo;
 
 /** Adds "in" the first time an element is mostly on screen. */
 export function useArrive<T extends HTMLElement>(threshold = 0.25) {
@@ -76,7 +83,7 @@ export function Board() {
             onKeyDown={e => { if (e.key === 'Escape' && on) { setOpen(null); e.currentTarget.querySelector('button')?.focus(); } }}>
             <button type="button" className="cell" aria-expanded={on} aria-controls={`av-note-${i}`} aria-describedby={`av-k-${i}`}
               onClick={() => setOpen(o => (o === i && over.current !== i ? null : i))}>
-              <span className="big"><Odo value={shown} go={inView} delay={i * 90} />{x.plus && <span className="plus">+</span>}{x.unit && <span className="unit">{x.unit}</span>}</span>
+              <span className="big"><Figure value={shown} go={inView} delay={i * 90} />{x.plus && <span className="plus">+</span>}{x.unit && <span className="unit">{x.unit}</span>}</span>
               <span className="av-vh">{shown}{x.plus ? '+' : ''}{x.unit ? ` ${x.unit}` : ''}</span>
               <i className="mk" aria-hidden="true" />
             </button>
@@ -171,7 +178,9 @@ function Portrait() {
     });
   }, []);
   return <figure className="av-portrait" ref={ref}>
-    <img src="/home/headshot.webp" alt={`${NAME}, smiling, in a dark green polo`} width={480} height={480} loading="lazy" decoding="async" />
+    {WORLD
+      ? <DotPic src="/home/headshot.webp" alt={`${NAME}, smiling, in a dark green polo`} sizes="(max-width: 760px) 100vw, 25vw" mode="manual" pitch={6} />
+      : <img src="/home/headshot.webp" alt={`${NAME}, smiling, in a dark green polo`} width={480} height={480} loading="lazy" decoding="async" />}
   </figure>;
 }
 
@@ -243,7 +252,7 @@ function Wordmark() {
   </div>;
 }
 
-export function Contact() {
+export function Contact({ scene }: { scene?: ReactNode } = {}) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -257,7 +266,8 @@ export function Contact() {
       timer.current = window.setTimeout(() => setCopied(false), 1900);
     } catch { window.location.href = `mailto:${EMAIL}`; }
   };
-  return <footer id="contact" className={inView ? 'av-contact in' : 'av-contact'} ref={ref} data-tone="dark" aria-labelledby="av-hello">
+  return <footer id="contact" className={`av-contact${scene ? ' has-scene' : ''}${inView ? ' in' : ''}`} ref={ref} data-tone="dark" aria-labelledby="av-hello">
+    {scene && <div className="av-contact-scene">{scene}</div>}
     <div className="av-wrap">
       <div className="av-sec"><h2 id="av-hello" className="av-label">{AVENUE.hello}</h2></div>
       <div className="av-mailrow">

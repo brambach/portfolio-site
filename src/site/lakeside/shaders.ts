@@ -52,13 +52,22 @@ uniform vec4 uP[MAXP];   // x, y, radius, kind + alpha
 uniform vec4 uFish;      // x, y, angle, alpha
 uniform vec4 uBird;      // x, y, wing, alpha
 uniform vec4 uRip[4];    // x, y, age, strength
+uniform float uFloor;    // the top of the grass bank along the bottom
+uniform float uNight;    // 0 is day, 1 a deep winter night: the sun goes down to a moon and the stars come out
+uniform float uLights;   // the holiday lights: in the willow, on the swing's ropes and in the windows across the lake
+uniform vec4 uShoot;     // a shooting star: where it started, its age, and whether it's on
 
 float PX;                // one dot, in scene units
+vec3 S;                  // the moon and the stars, which the willow hides
+vec3 E;                  // light that shines on its own (bulbs, windows, stars' glints), added after the night dims the rest
+const vec3 WARM = vec3(1.0, 0.72, 0.42);
+// A shape's coverage of this dot, from a distance to its edge: soft over about a dot so nothing has a hard line.
+float cover(float d) { return 1.0 - smoothstep(-PX * 0.5, PX * 0.7, d); }
 
 float ground(float x) {
   float w = 0.42 * uTree.z + 0.2;
   float d = (x - uTree.x) / w;
-  return 0.11 + (uTree.y - 0.11) * exp(-d * d) + 0.006 * vnoise(vec2(x * 9.0, 0.5));
+  return uFloor + (uTree.y - uFloor) * exp(-d * d) + 0.006 * vnoise(vec2(x * 9.0, 0.5));
 }
 
 vec3 sky(vec2 p) {
@@ -68,7 +77,12 @@ vec3 sky(vec2 p) {
   c = mix(c, uSkyTop, smoothstep(0.32, 1.0, sy));
   vec2 d = (p - uSun) * vec2(1.0, 1.15);
   float r = length(d);
-  c += uLight * (0.5 * exp(-r * r * 160.0) + 0.1 * exp(-r * 5.0));
+  c += uLight * (0.5 * exp(-r * r * 160.0) + 0.1 * exp(-r * 5.0)) * (1.0 - 0.85 * uNight);
+  // At night the sun is a small moon, and the sky fills with stars that each keep their own slow twinkle.
+  S += vec3(0.86, 0.88, 1.0) * uNight * (1.1 * (1.0 - smoothstep(0.013, 0.02, r)) + 0.16 * exp(-r * 12.0));
+  float sh = h21(floor(p * uGrid.y) + 71.0);
+  float star = step(0.988, sh) * smoothstep(hz + 0.05, hz + 0.3, p.y) * (0.55 + 0.45 * sin(uTime * (0.4 + sh * 2.5) + sh * 90.0));
+  S += vec3(0.92, 0.93, 1.0) * star * uNight * 0.75;
   float cl = fbm(vec2(p.x * 1.5 + uTime * 0.006, p.y * 6.0 - uTime * 0.002));
   float band = smoothstep(hz + 0.05, hz + 0.32, p.y) * (1.0 - smoothstep(0.82, 1.0, p.y));
   c = mix(c, mix(uSkyMid, uLight, 0.35), smoothstep(0.56, 0.8, cl) * band * 0.28);
@@ -87,15 +101,46 @@ vec3 shoreColor(vec2 p, float top) {
   return c;
 }
 
+// A few small houses on the far shore, a lit window in each when the lights are on. WIN is how much of this dot is a
+// window, for the caller to light.
+float WIN;
+float houses(vec2 p) {
+  WIN = 0.0;
+  float a = 0.0, hw = uAspect * 0.5;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float x0 = mix(uTree.x + 0.5 * uTree.z, hw - 0.07, (fi + 0.5) / 3.0) + (h21(vec2(fi, 4.0)) - 0.5) * 0.05;
+    float w = 0.015 + 0.007 * h21(vec2(fi, 9.0));
+    float hgt = 0.012 + 0.006 * h21(vec2(fi, 2.0));
+    vec2 q = p - vec2(x0, farShore(x0) - 0.003);
+    float body = max(abs(q.x) - w, max(-q.y, q.y - hgt));
+    float roof = max(hgt - q.y, (q.y - hgt) - (w * 1.3 - abs(q.x)) * 0.75);
+    a = max(a, cover(min(body, roof)));
+    vec2 wq = q - vec2(w * 0.4 * (mod(fi, 2.0) * 2.0 - 1.0), hgt * 0.45);
+    float win = max(abs(wq.x) - w * 0.3, abs(wq.y) - hgt * 0.25);
+    WIN = max(WIN, cover(win) * (0.8 + 0.2 * sin(uTime * (0.6 + fi * 0.37) + fi * 2.0)));
+  }
+  return a;
+}
+
 vec3 water(vec2 p, vec2 cell) {
   float hz = uTree.w;
   float dep = clamp((hz - p.y) / max(0.05, hz - 0.1), 0.0, 1.0);
   float wob = vnoise(vec2(p.x * 6.0, p.y * 60.0 / (0.15 + dep) - uTime * 0.35));
   float rx = p.x + (wob - 0.5) * 0.014 * dep;
   float ry = hz + (hz - p.y) * 1.7 + (wob - 0.5) * 0.012;
+  vec3 s0 = S;
   vec3 r = sky(vec2(rx, ry));
+  // The moon and the stars in the water: fainter, and gone toward the near bank.
+  S = s0 + (S - s0) * 0.4 * (1.0 - dep);
   float st = farShore(rx);
   if (ry < st) r = uFar * 0.7;
+  // The houses upside down in the water, and their windows as long warm streaks when the lights are on.
+  float hr = houses(vec2(rx, ry));
+  r = mix(r, uFar * 0.45, hr);
+  float wr = WIN;
+  houses(vec2(rx, hz + (hz - p.y) * 0.55));
+  E += WARM * max(wr, WIN * 0.6) * uLights * (0.55 - 0.3 * dep) * (0.7 + 0.3 * vnoise(vec2(p.x * 40.0, p.y * 90.0 - uTime * 0.6)));
   vec3 c = mix(r * 0.85, uWater, 0.5 + 0.25 * dep);
   c *= 0.92 - 0.42 * dep;
   float lines = smoothstep(0.62, 0.9, vnoise(vec2(p.x * 5.0 + uTime * 0.05, p.y * 100.0 / (0.2 + dep))));
@@ -124,8 +169,6 @@ float sdSeg(vec2 p, vec2 a, vec2 b, out float t) {
   return length(pa - ba * t);
 }
 
-// A shape's coverage of this dot, from a distance to its edge: soft over about a dot so nothing has a hard line.
-float cover(float d) { return 1.0 - smoothstep(-PX * 0.5, PX * 0.7, d); }
 
 vec4 limb(vec2 p, vec2 a, vec2 b, float w0, float w1) {
   float t;
@@ -192,6 +235,29 @@ vec3 willow(vec2 p, vec3 c, vec2 cell) {
     lc = mix(lc, vec3(0.8, 0.79, 0.94), frost * 0.75);
     c = mix(c, lc, a);
   }
+  // The holiday lights: four strings draped across the willow's curtain, swaying with it. Each bulb is about one dot,
+  // most a warm white, a few in old colors, each on its own slow twinkle.
+  if (uLights > 0.0) {
+    for (int k = 0; k < 4; k++) {
+      float fk = float(k);
+      float yk = cc.y - (0.03 + 0.105 * fk) * s;
+      float xw = cr.x * (1.0 - 0.1 * fk);
+      float hangK = max(0.0, cc.y + 0.04 * s - yk) / (0.45 * s);
+      float bx = p.x - sway * uWind.y * 0.075 * s * pow(hangK, 1.6);
+      float t = (bx - (cc.x - xw)) / (2.0 * xw);
+      if (t < -0.05 || t > 1.05) continue;
+      float n = 10.0 - fk;
+      float idx = floor(t * n + 0.5), tb = idx / n;
+      if (tb < 0.0 || tb > 1.0) continue;
+      float sag = (0.045 + 0.012 * fk) * s;
+      vec2 b = vec2(cc.x - xw + tb * 2.0 * xw, yk - sag * 4.0 * tb * (1.0 - tb) + 0.012 * s * sin(fk * 2.1));
+      float d = length(vec2(bx, p.y) - b);
+      float h = h21(vec2(idx, fk + 11.0));
+      vec3 bc = h < 0.62 ? vec3(1.0, 0.82, 0.58) : h < 0.76 ? vec3(1.0, 0.36, 0.3) : h < 0.88 ? vec3(0.5, 0.95, 0.6) : vec3(0.55, 0.7, 1.0);
+      float tw = 0.62 + 0.38 * sin(uTime * (0.9 + h * 1.6) + h * 40.0);
+      E += bc * (cover(d - 0.0032) * 1.5 + exp(-d * d / 0.00016) * 0.32) * tw * uLights;
+    }
+  }
   return c;
 }
 
@@ -205,6 +271,15 @@ vec3 swing(vec2 p, vec3 c) {
   float ropes = min(abs(l.x - sep), abs(l.x + sep));
   float ra = cover(ropes - 0.0018) * step(-L, l.y) * step(l.y, 0.0) * 0.85;
   c = mix(c, mix(uLight, uBark, 0.35) * 0.8, ra);
+  // Bulbs wound down the ropes.
+  if (uLights > 0.0) {
+    float j = floor(-l.y / 0.03 + 0.5), by = -j * 0.03;
+    if (j >= 1.0 && by > -L + 0.01) {
+      float d = length(vec2(abs(l.x) - sep, l.y - by));
+      float tw = 0.7 + 0.3 * sin(uTime * 1.7 + j * 1.9);
+      E += mix(WARM, vec3(1.0, 0.9, 0.75), 0.4) * (cover(d - 0.0028) * 1.3 + exp(-d * d / 0.00009) * 0.25) * tw * uLights;
+    }
+  }
   float seat = max(abs(l.x) - 0.036 * s, abs(l.y + L) - 0.0055);
   float sa = cover(seat);
   vec3 wood = mix(vec3(0.42, 0.26, 0.2), uLight * 0.9, smoothstep(-0.006, 0.006, l.y + L));
@@ -292,7 +367,8 @@ vec3 particles(vec2 p, vec3 c) {
     }
     else if (kind < 5.5) pc = vec3(1.0, 0.7, 0.29);                   // leaves
     else if (kind < 6.5) pc = vec3(0.88, 0.38, 0.23);
-    else pc = vec3(0.95, 0.8, 0.36);
+    else if (kind < 7.5) pc = vec3(0.95, 0.8, 0.36);
+    else pc = vec3(0.95, 0.95, 1.0);                                  // snow shaken off the willow
     c = mix(c, pc, cover(length(d) - r) * a);
   }
   return c;
@@ -328,9 +404,16 @@ void main() {
   vec2 p = vec2((uv.x - 0.5) * uAspect, uv.y);
   PX = 1.0 / uGrid.y;
   float hz = uTree.w;
+  E = vec3(0.0); S = vec3(0.0);
   vec3 c = sky(p);
   float st = farShore(p.x);
   if (p.y < st && p.y >= hz) c = shoreColor(p, st);
+  if (p.y >= hz - 0.002) {
+    float ha = houses(p);
+    vec3 roof = mix(uFar * 0.5, vec3(0.75, 0.74, 0.9), uDress.w * 0.8);
+    c = mix(c, mix(uFar * 0.42, roof, smoothstep(0.0, 0.004, p.y - farShore(p.x) - 0.012)), ha);
+    E += WARM * WIN * uLights * 1.25;
+  }
   float g = ground(p.x);
   if (p.y < hz) c = water(p, cell);
   c = critters(p, c);
@@ -342,6 +425,23 @@ void main() {
   c = rays(p, c, shade, g);
   c = particles(p, c);
   c = snowfall(p, c);
+  // The night: everything the sun lit sinks toward a deep blue violet, then the lights that shine on their own go on
+  // top, with a warm pool on the snow under the willow.
+  vec3 nk = p.y < g + 0.004 ? vec3(0.34, 0.34, 0.56) : p.y < hz ? vec3(0.2, 0.21, 0.4) : vec3(0.1, 0.1, 0.25);
+  float tree = clamp(shade * 4.0, 0.0, 1.0);
+  nk = mix(nk, vec3(0.26, 0.22, 0.34), tree);
+  c *= mix(vec3(1.0), nk, uNight);
+  // The lights warm the willow they hang in, so the tree reads against the night.
+  vec2 dc = (p - uCrown.xy) / vec2(uCrown.z * 1.25, uCrown.w * 2.4);
+  E += WARM * 0.16 * tree * uLights * exp(-dot(dc, dc) * 1.2);
+  if (p.y < g) E += WARM * 0.16 * uLights * exp(-sq((p.x - uCrown.x) / (uCrown.z * 1.1))) * smoothstep(0.08, 0.0, g - p.y);
+  if (uShoot.w > 0.0) {
+    vec2 dir = normalize(vec2(-1.0, -0.42)), head = uShoot.xy + dir * uShoot.z * 0.7;
+    float t;
+    float d = sdSeg(p, head - dir * 0.12, head, t);
+    E += vec3(0.95, 0.95, 1.0) * cover(d - 0.0016) * t * t * uShoot.w * smoothstep(0.9, 0.5, uShoot.z);
+  }
+  c += E + S * (1.0 - clamp(shade * 4.0, 0.0, 1.0));
   // A soft vignette so the corners sink into the backdrop.
   vec2 v = (uv - 0.5) * vec2(1.0, 1.1);
   c *= 1.0 - 0.55 * pow(dot(v, v) * 1.6, 1.4);
@@ -362,12 +462,26 @@ uniform vec3 uBack;
 uniform vec2 uRadius;    // smallest and largest dot, as a fraction of the pitch
 uniform vec3 uLook;      // bloom, exposure, wave sweep seconds
 uniform vec2 uIn;        // wave delay, each dot's arrival seconds
+uniform vec3 uPtr;       // the pointer, in grid uv, and how much light it carries
+uniform vec3 uPulse[3];  // taps: where, in grid uv, and how long ago (below zero is none)
+uniform float uSleep;    // 0 awake, 1 the scene has scrolled away and dims to rest
 
 void main() {
   vec2 fc = gl_FragCoord.xy;
   vec2 cell = floor(fc / uPitch);
   vec2 uv = (cell + 0.5) / uGrid;
   vec3 c = texture2D(uScene, uv).rgb * uLook.y;
+  // The pointer carries a little light with it, and a tap sends a ring of light out through the dots.
+  vec2 asp = vec2(uGrid.x / uGrid.y, 1.0);
+  float lift = 0.0;
+  if (uPtr.z > 0.0) { vec2 dp = (uv - uPtr.xy) * asp; lift = exp(-dot(dp, dp) / 0.012) * uPtr.z; }
+  for (int i = 0; i < 3; i++) {
+    vec3 P = uPulse[i];
+    if (P.z < 0.0 || P.z > 2.6) continue;
+    float d = length((uv - P.xy) * asp);
+    lift += exp(-sq((d - P.z * 0.5) / 0.03)) * exp(-P.z * 1.5) * 1.4;
+  }
+  c = c * (1.0 + lift * 0.85) + vec3(1.0, 0.86, 0.66) * lift * 0.045;
   // The wave: every dot waits its turn by its distance from the light, plus a little of its own, then rises.
   float aspect = uGrid.x / uGrid.y;
   float far = length((uv - uFrom) * vec2(aspect, 1.0)) / length(vec2(max(uFrom.x, 1.0 - uFrom.x) * aspect, max(uFrom.y, 1.0 - uFrom.y)));
@@ -375,7 +489,7 @@ void main() {
   float k = clamp((uIntro - wait) / uIn.y, 0.0, 1.0);
   k = 1.0 - pow(1.0 - k, 3.0);
   float lum = dot(c, vec3(0.299, 0.587, 0.114));
-  float r = mix(uRadius.x, uRadius.y, sqrt(clamp(lum * 1.2, 0.0, 1.0))) * (0.55 + 0.45 * k);
+  float r = mix(uRadius.x, uRadius.y, sqrt(clamp(lum * 1.2, 0.0, 1.0))) * (0.55 + 0.45 * k) * (1.0 - 0.3 * uSleep);
   vec2 local = fc - (cell + 0.5) * uPitch;
   float d = length(local) / uPitch;
   float aa = 0.8 / uPitch;
@@ -389,7 +503,7 @@ void main() {
           + texture2D(uScene, uv + vec2(0.0, o2.y)).rgb + texture2D(uScene, uv - vec2(0.0, o2.y)).rgb;
   vec3 glow = (g * 0.16 + g2 * 0.09) * uLook.x * smoothstep(0.0, 1.0, k);
   float led = 0.9 + 0.1 * h21(cell + 5.0);
-  vec3 col = uBack + glow + c * led * (dotA + halo);
+  vec3 col = uBack + (glow + c * led * (dotA + halo)) * (1.0 - 0.65 * uSleep);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
