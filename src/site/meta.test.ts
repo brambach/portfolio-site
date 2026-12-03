@@ -24,10 +24,12 @@ describe('what each page tells search engines and link previews', () => {
       expect(page.description.length, page.file).toBeGreaterThan(40);
       const file = path.join(root, 'public', page.image.split('?')[0]);
       expect(existsSync(file), file).toBe(true);
-      const jpg = readFileSync(file);
-      // A JPEG's size is in its start-of-frame marker.
-      const sof = jpg.findIndex((b, i) => b === 0xff && (jpg[i + 1] === 0xc0 || jpg[i + 1] === 0xc2));
-      expect([jpg.readUInt16BE(sof + 7), jpg.readUInt16BE(sof + 5)], page.image).toEqual([1200, 630]);
+      const pic = readFileSync(file);
+      // A PNG's size is in its header; a JPEG's is in its start-of-frame marker.
+      const png = pic.readUInt32BE(0) === 0x89504e47;
+      const sof = png ? -1 : pic.findIndex((b, i) => b === 0xff && (pic[i + 1] === 0xc0 || pic[i + 1] === 0xc2));
+      const size = png ? [pic.readUInt32BE(16), pic.readUInt32BE(20)] : [pic.readUInt16BE(sof + 7), pic.readUInt16BE(sof + 5)];
+      expect(size, page.image).toEqual([1200, 630]);
     }
   });
 

@@ -41,8 +41,9 @@ export const HOME_META: PageMeta = {
   description: HOME_DESCRIPTION,
   // The card wears the same look as the home page, so switching LOOK switches it too.
   ...(LOOK === 'world' ? {
-    image: `/og/home-world.jpg?v=${V}`,
-    imageAlt: 'Bryce Rambach’s name lit in small dots over a willow by a lake in autumn, drawn in glowing dots, with “I build AI systems and software that actually feel good to use.” under it',
+    // A new name rather than a new ?v, so X and Slack drop the card they kept (scripts/og-home.cjs makes it).
+    image: '/og-lakeside-v2.png',
+    imageAlt: 'Bryce Rambach’s name lit in small warm dots over a willow by a lake on a winter night, holiday lights strung in its branches and stars over the water, with “Founder, Velenic” above it and “I build AI systems and software that actually feel good to use.” under it',
   } : LOOK === 'avenue' ? {
     image: `/og/home-avenue.jpg?v=${V}`,
     imageAlt: 'Bryce Rambach’s home page: his name in tall black letters across warm paper, over a fine street grid with one diagonal street, and “I fuss over the pixels, the motion and the code.” under it',
