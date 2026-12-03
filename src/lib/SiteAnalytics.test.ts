@@ -12,7 +12,7 @@ describe('visitor analytics',()=>{
 
 it('classifies only Bryce contact and profile links without collecting their query strings',async()=>{
  const {engagementLink}=await import('./SiteAnalytics');
- expect(engagementLink('mailto:bryce.rambach@gmail.com?subject=private')).toBe('contact_clicked');
+ expect(engagementLink('mailto:bryce@velenic.com?subject=private')).toBe('contact_clicked');
  expect(engagementLink('https://x.com/brycerambach')).toBe('social_clicked');
  expect(engagementLink('https://github.com/brambach/trace')).toBeNull();
  expect(engagementLink('https://x.com.evil.test/brycerambach')).toBeNull();

@@ -1,0 +1,44 @@
+/* The lakeside's box. The backdrop matches BACKDROP in config.ts, so the box and the first frame are the same colour. */
+.lk {
+  --lk-back: #0b0817;
+  position: relative; overflow: hidden; contain: strict;
+  background: var(--lk-back);
+}
+.lk canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* No WebGL: the scene's colours as a still, soft gradient. */
+.lk[data-state="off"] canvas { display: none; }
+.lk[data-state="off"] {
+  background:
+    radial-gradient(60% 40% at 78% 26%, rgba(255, 196, 140, .28), transparent 70%),
+    linear-gradient(180deg, #23185f 0%, #6c4ed8 38%, #c98fb0 50%, #1f4f86 51%, #12284a 74%, #1b4a3e 75%, #0b0817 100%);
+}
+
+/* The readout: small, quiet, in a corner. Tap it (or press H) to tuck it away; tucked, it's a faint mark you can tap
+   to bring it back. */
+.lk-hud {
+  position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: 12px; z-index: 1;
+  padding: 6px 8px; margin: 0; border: 0; background: none; cursor: pointer;
+  font: 500 10.5px/1.2 "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: .04em; font-variant-numeric: tabular-nums; text-transform: lowercase;
+  color: rgba(236, 228, 255, .52); white-space: nowrap;
+  opacity: 0; transition: opacity .9s ease 2.2s, color .2s;
+}
+.lk[data-state="on"] .lk-hud { opacity: 1; }
+.lk-hud:hover, .lk-hud:focus-visible { color: rgba(236, 228, 255, .85); }
+.lk-hud:focus-visible { outline: 1px solid rgba(236, 228, 255, .5); outline-offset: 2px; border-radius: 3px; }
+.lk-hud[data-on="false"] span { display: none; }
+.lk-hud[data-on="false"]::before { content: ""; display: block; width: 14px; height: 1px; margin: 6px 0; background: currentColor; }
+@media (prefers-reduced-motion: reduce) { .lk-hud { transition: none; } }
+
+/* The preview page at /lakeside. */
+.lk-page { position: relative; min-height: 100svh; background: #0b0817; color: #f3eefe; }
+.lk-hero { position: absolute; inset: 0; height: 100svh; }
+.lk-title {
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: clamp(20px, 5vw, 56px) clamp(20px, 5vw, 56px) clamp(44px, 6vw, 72px);
+  pointer-events: none; font-family: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  animation: lk-title-in 1.1s cubic-bezier(.2, .7, .2, 1) 1.5s both;
+}
+.lk-title h1 { margin: 0; font-size: clamp(34px, 6.2vw, 92px); font-weight: 600; letter-spacing: -.045em; line-height: .95; text-shadow: 0 1px 2px rgba(11, 8, 23, .35), 0 2px 30px rgba(11, 8, 23, .55); }
+.lk-title p { margin: 14px 0 0; max-width: 30ch; font-size: clamp(15px, 1.4vw, 19px); line-height: 1.4; color: rgba(243, 238, 254, .82); text-shadow: 0 1px 12px rgba(11, 8, 23, .6); }
+@keyframes lk-title-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lk-title { animation: none; } }

@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from 'react';
-import { COMIC, HOME_PAGE, LOOK } from './look';
+import { AVENUE_PAGES, COMIC, HOME_PAGE, LOOK } from './look';
 import { hasChapter } from './avenue/ids';
 import { useSiteRoute } from './navigate';
 import type { Route, StoryId, WorkId } from './routes';
@@ -21,7 +21,7 @@ function page<P extends object>(load: () => Promise<{ default: ComponentType<P> 
 }
 
 const pages = {
-  home: page(() => LOOK === 'avenue' ? import('./avenue/Home') : LOOK === 'block' ? HOME_PAGE === 'scribble' ? import('./scribble/Home') : import('./block/Home') : LOOK === 'snow' ? import('./snow/Home') : LOOK === 'harvest' ? import('./harvest/Home') : LOOK === 'patch' ? import('./patch/Home') : import('./cobalt/Home')),
+  home: page(() => LOOK === 'world' ? import('./world/Home') : LOOK === 'avenue' ? import('./avenue/Home') : LOOK === 'block' ? HOME_PAGE === 'scribble' ? import('./scribble/Home') : import('./block/Home') : LOOK === 'snow' ? import('./snow/Home') : LOOK === 'harvest' ? import('./harvest/Home') : LOOK === 'patch' ? import('./patch/Home') : import('./cobalt/Home')),
   dervo: page(() => COMIC ? import('./patch/DervoPage') : import('./cobalt/DervoPage')),
   story: page<{ id: StoryId }>(() => COMIC ? import('./patch/StoryPage') : import('./cobalt/StoryPage')),
   work: page<{ id: WorkId }>(() => import('./WorkPage')),
@@ -29,11 +29,11 @@ const pages = {
   teammate: page(() => import('./block/TeammatePage')),
   psyche: page(() => import('./block/PsychePage')),
   project: page<{ id: string }>(() => import('./avenue/Project')),
-  missing: page(() => LOOK === 'avenue' ? import('./avenue/NotFound') : LOOK === 'block' ? import('./block/NotFound') : import('./NotFound')),
+  missing: page(() => AVENUE_PAGES ? import('./avenue/NotFound') : LOOK === 'block' ? import('./block/NotFound') : import('./NotFound')),
 };
 
 /** In the avenue look, every project with its own page wears the avenue's project page (avenue/chapters.ts). */
-const avenueId = (r: Route) => LOOK === 'avenue' && (r.name === 'story' || r.name === 'case' || r.name === 'project') && hasChapter(r.id) ? r.id : null;
+const avenueId = (r: Route) => AVENUE_PAGES && (r.name === 'story' || r.name === 'case' || r.name === 'project') && hasChapter(r.id) ? r.id : null;
 
 const pageOf = (r: Route) => avenueId(r) ? pages.project : r.name === 'home' ? pages.home : r.name === 'story' ? pages.story : r.name === 'case' ? r.id === 'psyche' ? pages.psyche : pages.teammate : r.name === 'project' ? r.id === 'dervo' ? pages.dervo : r.id === 'arro' && LOOK === 'block' ? pages.arro : pages.work : pages.missing;
 

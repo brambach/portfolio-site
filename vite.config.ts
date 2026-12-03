@@ -7,14 +7,14 @@ import path from 'path';
 import { defineConfig } from 'vitest/config';
 import {loadEnv, type Plugin} from 'vite';
 import { PAGES, sitemap, withMeta } from './src/site/meta';
-import { LOOK, LOOKS } from './src/site/look';
+import { AVENUE_PAGES, LOOK, LOOKS } from './src/site/look';
 import { workById } from './src/site/avenue/work';
 import PICS from './src/site/avenue/pics.json';
 
 /** A project page's cover, asked for by the page itself so it comes down with the app instead of after it: it's the
  *  biggest thing on the first screen. The same cuts and sizes the cover asks for (avenue/Pic.tsx, Project.tsx). */
 const coverPreload = (path: string | null) => {
-  const id = LOOK === 'avenue' && path?.match(/^\/projects\/([\w-]+)$/)?.[1];
+  const id = AVENUE_PAGES && path?.match(/^\/projects\/([\w-]+)$/)?.[1];
   const img = id ? workById(id)?.img : undefined;
   const cut = img ? (PICS as Record<string, { widths: number[] }>)[img] : undefined;
   if (!img || !cut) return '';
@@ -51,7 +51,7 @@ const sitePages = (): Plugin => ({
     };
     const chunks = withCss(home).map(f => JSON.stringify(`/${f}`));
     // The avenue's project page, for the project pages (the other looks' pages bring their own).
-    const project = LOOK === 'avenue' ? Object.values(bundle).find(c => c.type === 'chunk' && c.facadeModuleId?.endsWith('src/site/avenue/Project.tsx')) : undefined;
+    const project = AVENUE_PAGES ? Object.values(bundle).find(c => c.type === 'chunk' && c.facadeModuleId?.endsWith('src/site/avenue/Project.tsx')) : undefined;
     const projectChunks = project && project.type === 'chunk' ? withCss(project).map(f => JSON.stringify(`/${f}`)) : [];
     for (const hole of ['[/* home-fonts */]', '[/* page-fonts */]', '[/* home-chunks */]', '[/* project-chunks */]', "/* home-paper */'#f6f3ec'", '/* look-404 */false']) {
       if (!html.includes(hole)) throw new Error(`site-pages: no ${hole} in index.html`);
@@ -59,7 +59,7 @@ const sitePages = (): Plugin => ({
     for (const page of PAGES) {
       const source = withMeta(html, page).replace('</head>', `${coverPreload(page.path)}</head>`).replace('[/* home-fonts */]', `[${fonts.join(', ')}]`).replace('[/* page-fonts */]', `[${pageFonts.join(', ')}]`)
         .replace('[/* home-chunks */]', `[${chunks.join(', ')}]`).replace('[/* project-chunks */]', `[${projectChunks.join(', ')}]`).replace("/* home-paper */'#f6f3ec'", JSON.stringify(look.paper))
-        .replace('/* look-404 */false', String(LOOK === 'block' || LOOK === 'avenue'));
+        .replace('/* look-404 */false', String(LOOK === 'block' || AVENUE_PAGES));
       if (page.file === 'index.html') index.source = source;
       else this.emitFile({ type: 'asset', fileName: page.file, source });
     }

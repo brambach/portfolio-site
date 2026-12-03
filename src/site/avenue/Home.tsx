@@ -8,7 +8,7 @@ import { mountGrid, type Grid } from './grid';
 import { About, Board, Contact, More } from './sections';
 import Spreads from './Spreads';
 import { useScrollTone } from './tone';
-import Tune from './Tune';
+import Tune, { TUNE } from './Tune';
 import './fonts';
 import './avenue.css';
 
@@ -20,11 +20,11 @@ import './avenue.css';
    again for the list and the about (each section says which with data-tone, and tone.ts turns the page with the
    scroll), and every section moves once as it arrives (sections.tsx). */
 
-/** The line, with the motion set in the serif italic. It opens the motion sandbox (Tune.tsx). */
+/** The line, with "feel good to use" set in the serif italic. It opens the motion sandbox (Tune.tsx). */
 function Line({ text }: { text: string }) {
-  const at = text.indexOf('the motion');
+  const at = text.indexOf(TUNE);
   if (at < 0) return <>{text}</>;
-  return <>{text.slice(0, at)}<Tune />{text.slice(at + 'the motion'.length)}</>;
+  return <>{text.slice(0, at)}<Tune />{text.slice(at + TUNE.length)}</>;
 }
 
 /** A word letter by letter. Each letter knows its place from the middle of the whole name (`at` is where the word

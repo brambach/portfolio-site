@@ -65,7 +65,7 @@ describe('The cobalt home', () => {
     expect(container.querySelector('#work')).not.toBeNull();
     expect(container.querySelector('#about')).not.toBeNull();
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: 'bryce.rambach@gmail.com' })).toHaveAttribute('href', 'mailto:bryce.rambach@gmail.com');
+    expect(within(footer).getByRole('link', { name: 'bryce@velenic.com' })).toHaveAttribute('href', 'mailto:bryce@velenic.com');
     const away = within(within(footer).getByRole('navigation', { name: 'elsewhere' })).getAllByRole('link');
     expect(away.map(a => a.getAttribute('href'))).toEqual(['https://github.com/brambach', 'https://x.com/brycerambach', 'https://www.linkedin.com/in/bryce-rambach/']);
     expect(within(footer).getByRole('link', { name: 'the road' })).toHaveAttribute('href', '/work');

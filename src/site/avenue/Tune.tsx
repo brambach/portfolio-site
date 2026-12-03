@@ -30,9 +30,12 @@ const ICON_PATH = (() => {
   return d;
 })();
 
+/** The words in the home's line that open the sandbox, set in the serif italic. */
+export const TUNE = 'feel good to use';
+
 const phone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
 
-export default function Tune() {
+export default function Tune({ label = TUNE }: { label?: string } = {}) {
   const btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [ready, setReady] = useState(false), [open, setOpen] = useState(false);
@@ -168,7 +171,7 @@ export default function Tune() {
     <button type="button" ref={btn} className={open ? 'av-tune on' : 'av-tune'} aria-haspopup="dialog" aria-expanded={open} aria-controls={ready ? 'av-sandbox' : undefined}
       aria-describedby="av-tune-d" onClick={() => (open ? hide(true) : show())} onPointerEnter={warm} onFocus={warm} onTouchStart={warm}
       style={{ ['--tune-e' as string]: ICON_CSS.easing, ['--tune-t' as string]: `${ICON_CSS.ms}ms` }}>
-      <em>the motion</em><span className="av-tune-pill" aria-hidden="true">
+      <em>{label}</em><span className="av-tune-pill" aria-hidden="true">
         <svg viewBox="0 0 100 56" preserveAspectRatio="none" focusable="false"><path className="g" d="M9 40.3H91M9 16.8H91" /><path d={ICON_PATH} /></svg>
         <i className="x"><i className="y" /></i>
       </span>
