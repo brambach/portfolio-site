@@ -29,6 +29,9 @@ export type Mounted = {
   at: () => number;
 };
 
+/** What the dial needs: the year, by hand, and the holiday lights. */
+export type YearControl = Pick<Mounted, 'scrub' | 'holiday' | 'at'>;
+
 type Opts = {
   canvas: HTMLCanvasElement; box: HTMLElement; hud?: HTMLElement | null; still: boolean; onReady?: () => void; perf?: boolean;
   /** Where the year starts, as a fraction, if not the usual. */
@@ -47,7 +50,7 @@ const WARM = 20;
 
 const hex = (h: string): Rgb => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 
-function program(gl: WebGLRenderingContext, frag: string) {
+export function program(gl: WebGLRenderingContext, frag: string) {
   const make = (type: number, src: string) => {
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);

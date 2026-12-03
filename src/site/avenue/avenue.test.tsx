@@ -127,9 +127,10 @@ describe('The avenue home', () => {
     const board = within(screen.getByRole('region', { name: COPY.AVENUE.numbers }));
     const cells = board.getAllByRole('button');
     expect(cells).toHaveLength(COPY.NUMBERS.length);
-    expect(cells[0]).toHaveTextContent('1,000+');
-    expect(cells[3]).toHaveTextContent('53,793');
-    expect(cells[0]).toHaveAccessibleDescription(COPY.NUMBERS[0].k);
+    // Each button says its number as it reads on the board, then what it counts.
+    expect(cells[0]).toHaveAccessibleName(`1,000+, ${COPY.NUMBERS[0].k}`);
+    expect(cells[2]).toHaveAccessibleName(`3 days, ${COPY.NUMBERS[2].k}`);
+    expect(cells[3]).toHaveAccessibleName(`53,793, ${COPY.NUMBERS[3].k}`);
     expect(cells.every(c => c.getAttribute('aria-expanded') === 'false')).toBe(true);
 
     // A tap opens one story at a time, each linking to the page it comes from.

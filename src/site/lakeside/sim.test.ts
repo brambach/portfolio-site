@@ -14,6 +14,14 @@ describe('lakeside sim', () => {
     expect(seen).toEqual(['spring', 'summer', 'autumn', 'winter', 'spring']);
   });
 
+  it('starts before the start of the year (reduced motion winds it back to warm up) without breaking', () => {
+    const sim = new Sim(layout(1.6), 0.1 - 20 / YEAR_SECONDS);
+    expect(sim.season).toBe('winter');
+    expect(sim.colors.skyMid.every(Number.isFinite)).toBe(true);
+    for (let i = 0; i < 20 * 30; i++) sim.step(1 / 30);
+    expect(sim.season).toBe('spring');
+  });
+
   it('blends the seasons smoothly, never in a jump', () => {
     const sim = new Sim(layout(1.6), 0);
     let last = sim.colors.skyMid.slice();

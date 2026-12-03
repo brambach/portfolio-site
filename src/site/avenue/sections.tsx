@@ -15,6 +15,7 @@ import { nn, WORK, workById } from './work';
    world (LOOK 'world') the numbers are lit on dots and the portrait comes up out of dots. */
 
 const WORLD = LOOK === 'world';
+const LATER = 'The same willow and lake later in the evening, drawn in glowing dots.';
 const Figure = WORLD ? DotDigits : Odo;
 
 /** Adds "in" the first time an element is mostly on screen. */
@@ -33,7 +34,7 @@ export function useArrive<T extends HTMLElement>(threshold = 0.25) {
 
 /** Words that ink in one by one as the page scrolls through them. Each word comes up gradually across the two before it
  *  finish, so the ink runs along the line like a wave instead of ticking word by word, and stops when the scroll does. */
-export function Scrub({ text, className, as: Tag = 'p' }: { text: string; className?: string; as?: 'p' | 'blockquote' }) {
+export function Scrub({ text, className, as: Tag = 'p', quiet }: { text: string; className?: string; as?: 'p' | 'blockquote'; quiet?: string }) {
   const ref = useRef<HTMLElement>(null);
   const words = text.split(' ');
   useEffect(() => {
@@ -51,7 +52,7 @@ export function Scrub({ text, className, as: Tag = 'p' }: { text: string; classN
       return () => el.style.setProperty('--k', String(k));
     });
   }, [text]);
-  return <Tag ref={ref as never} className={className}>
+  return <Tag ref={ref as never} className={className} data-quiet={quiet}>
     {words.map((w, i) => <span key={i} className="w" style={{ ['--i' as string]: i }}>{w}{i < words.length - 1 ? ' ' : ''}</span>)}
   </Tag>;
 }
@@ -71,24 +72,25 @@ export function Board() {
   useEffect(() => () => clearTimeout(wait.current), []);
   return <section className={inView ? 'av-board in' : 'av-board'} ref={ref} data-tone="dark" aria-labelledby="av-num">
     <div className="av-wrap">
-      <div className="av-sec"><h2 id="av-num" className="av-label">{AVENUE.numbers}</h2></div>
+      <div className="av-sec" data-rule=""><h2 data-quiet="0.7" id="av-num" className="av-label">{AVENUE.numbers}</h2></div>
       <ul className="av-board-grid">
         {NUMBERS.map((x, i) => {
           const shown = x.n.toLocaleString('en-US'), on = open === i, name = workById(x.href.split('/').pop()!)?.name;
-          return <li key={x.k} className={on ? 'on' : undefined} style={{ ['--i' as string]: i }}
+          // What the button says out loud: the number as it reads on the board, then what it counts.
+          const said = `${shown}${x.plus ? '+' : ''}${x.unit ? ` ${x.unit}` : ''}`;
+          return <li key={x.k} className={on ? 'on' : undefined} style={{ ['--i' as string]: i }} data-rule="" data-glow="" data-quiet="0.6"
             // A pointer resting on a number opens its story; one passing over on its way somewhere else doesn't.
             onPointerEnter={e => { if (e.pointerType !== 'mouse') return; over.current = i; clearTimeout(wait.current); wait.current = window.setTimeout(() => setOpen(i), 80); }}
             onPointerLeave={e => { if (e.pointerType !== 'mouse') return; over.current = -1; clearTimeout(wait.current); setOpen(o => (o === i ? null : o)); }}
             onBlur={e => { if (over.current !== i && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(o => (o === i ? null : o)); }}
             onKeyDown={e => { if (e.key === 'Escape' && on) { setOpen(null); e.currentTarget.querySelector('button')?.focus(); } }}>
-            <button type="button" className="cell" aria-expanded={on} aria-controls={`av-note-${i}`} aria-describedby={`av-k-${i}`}
+            <button type="button" className="cell" aria-expanded={on} aria-controls={`av-note-${i}`} aria-label={`${said}, ${x.k}`}
               onClick={() => setOpen(o => (o === i && over.current !== i ? null : i))}>
-              <span className="big"><Figure value={shown} go={inView} delay={i * 90} />{x.plus && <span className="plus">+</span>}{x.unit && <span className="unit">{x.unit}</span>}</span>
-              <span className="av-vh">{shown}{x.plus ? '+' : ''}{x.unit ? ` ${x.unit}` : ''}</span>
+              <span className="big" aria-hidden="true"><Figure value={shown} go={inView} delay={i * 90} />{x.plus && <span className="plus">+</span>}{x.unit && <span className="unit">{x.unit}</span>}</span>
               <i className="mk" aria-hidden="true" />
             </button>
             <div className="txt">
-              <p className="k" id={`av-k-${i}`}>{x.k}</p>
+              <p className="k" id={`av-k-${i}`} aria-hidden="true">{x.k}</p>
               <p className="note" id={`av-note-${i}`} inert={!on}>{x.note} <a href={x.href} aria-label={name ? `${AVENUE.read}: ${name}` : undefined}>{AVENUE.read}<Arrow dir="e" /></a></p>
             </div>
           </li>;
@@ -127,9 +129,9 @@ export function More() {
 
   return <section className={inView ? 'av-more in' : 'av-more'} ref={ref} data-tone="light" aria-labelledby="av-more">
     <div className="av-wrap">
-      <div className="av-sec"><h2 id="av-more" className="av-label">{AVENUE.more}</h2><span className="av-label">{nn(rest.length - 1)}</span></div>
+      <div className="av-sec" data-rule=""><h2 data-quiet="0.7" id="av-more" className="av-label">{AVENUE.more}</h2><span className="av-label">{nn(rest.length - 1)}</span></div>
       <div className="av-more-box" onPointerLeave={() => setHover(null)}>
-        <ul className="av-rows" ref={list}>
+        <ul className="av-rows" ref={list} data-rule="" data-quiet="0.55">
           {rest.map((w, i) => {
             const body = <>
               <span className="n av-mono">{nn(i + FEATURED.length)}</span>
@@ -140,7 +142,7 @@ export function More() {
               <span className="st av-mono">{w.status}</span>
               <span className="go" aria-hidden="true">{w.href ? <Arrow dir="e" /> : null}</span>
             </>;
-            return <li key={w.id} id={`more-${w.id}`} data-i={i} style={{ ['--i' as string]: i }} onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(i); }}
+            return <li key={w.id} id={`more-${w.id}`} data-i={i} style={{ ['--i' as string]: i }} data-rule="" data-glow="" onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(i); }}
               onFocus={() => setHover(i)} onBlur={() => setHover(h => (h === i ? null : h))}>
               {w.href ? <a href={w.href} className="row">{body}</a> : <div className="row">{body}</div>}
             </li>;
@@ -177,7 +179,7 @@ function Portrait() {
       return () => { el.style.setProperty('--c', c); };
     });
   }, []);
-  return <figure className="av-portrait" ref={ref}>
+  return <figure className="av-portrait" ref={ref} data-quiet="0.92">
     {WORLD
       ? <DotPic src="/home/headshot.webp" alt={`${NAME}, smiling, in a dark green polo`} sizes="(max-width: 760px) 100vw, 25vw" mode="manual" pitch={6} />
       : <img src="/home/headshot.webp" alt={`${NAME}, smiling, in a dark green polo`} width={480} height={480} loading="lazy" decoding="async" />}
@@ -195,10 +197,10 @@ export function About() {
   const [ref, inView] = useArrive<HTMLElement>(0.15);
   return <section id="about" className={inView ? 'av-about in' : 'av-about'} ref={ref} data-tone="light" aria-labelledby="av-about">
     <div className="av-wrap av-about-grid">
-      <div className="av-sec"><h2 id="av-about" className="av-label">{ABOUT.title}</h2></div>
-      <Scrub text={ABOUT.body[0]} className="av-about-lead" />
+      <div className="av-sec" data-rule=""><h2 data-quiet="0.7" id="av-about" className="av-label">{ABOUT.title}</h2></div>
+      <Scrub text={ABOUT.body[0]} className="av-about-lead" quiet="0.55" />
       <Portrait />
-      <div className="av-about-text">
+      <div className="av-about-text" data-quiet="0.72">
         {ABOUT.body.slice(1).map((p, i) => <p key={p}>{i === 0 ? withVelenic(p) : p}</p>)}
         <div className="av-off">
           <p className="av-label">{AVENUE.off}</p>
@@ -259,7 +261,9 @@ function Wordmark() {
   </div>;
 }
 
-export function Contact({ scene }: { scene?: ReactNode } = {}) {
+/** The footer. With `scene`, a lakeside of its own behind it; with `field`, the page's field draws the lake there
+ *  (world/Field.tsx), so the footer only leaves room for it. */
+export function Contact({ scene, field = false }: { scene?: ReactNode; field?: boolean } = {}) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -273,12 +277,13 @@ export function Contact({ scene }: { scene?: ReactNode } = {}) {
       timer.current = window.setTimeout(() => setCopied(false), 1900);
     } catch { window.location.href = `mailto:${EMAIL}`; }
   };
-  return <footer id="contact" className={`av-contact${scene ? ' has-scene' : ''}${inView ? ' in' : ''}`} ref={ref} data-tone="dark" aria-labelledby="av-hello">
+  return <footer id="contact" className={`av-contact${scene ? ' has-scene' : ''}${field ? ' has-field' : ''}${inView ? ' in' : ''}`} ref={ref} data-tone="dark" aria-labelledby="av-hello">
     {scene && <div className="av-contact-scene">{scene}</div>}
+    {field && <div className="wd-later" role="img" aria-label={LATER} />}
     <div className="av-wrap">
-      <div className="av-sec"><h2 id="av-hello" className="av-label">{AVENUE.hello}</h2></div>
+      <div className="av-sec" data-rule=""><h2 data-quiet="0.7" id="av-hello" className="av-label">{AVENUE.hello}</h2></div>
       <div className="av-mailrow">
-        <a className="av-mail" href={`mailto:${EMAIL}`}><span>{EMAIL.split('@')[0]}<wbr />@{EMAIL.split('@')[1]}</span></a>
+        <a className="av-mail" href={`mailto:${EMAIL}`} data-quiet="0.5"><span>{EMAIL.split('@')[0]}<wbr />@{EMAIL.split('@')[1]}</span></a>
         <button type="button" className={copied ? 'av-copy done' : 'av-copy'} onClick={copy} aria-live="polite" title={AVENUE.copy} data-magnet="">
           {copied
             ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span className="av-vh">{AVENUE.copied}</span></>
@@ -287,8 +292,8 @@ export function Contact({ scene }: { scene?: ReactNode } = {}) {
         <span className={copied ? 'av-copied on' : 'av-copied'} aria-hidden="true">{AVENUE.copied}</span>
       </div>
       <div className="av-foot-row">
-        <Logos label="More ways to reach me" />
-        <div className="av-fine">
+        <Logos label="More ways to reach me" quiet="0.75" />
+        <div className="av-fine" data-quiet="0.78">
           <p>{FOOTER.quests.label}: {FOOTER.quests.links.map((l, i) => <span key={l.href}>{i > 0 && ' · '}<A href={l.href}>{l.label}</A></span>)}</p>
           <p>{AVENUE.sign}</p>
           <a href="#top" className="av-totop"><Arrow dir="n" /><Roll text={AVENUE.top} /></a>

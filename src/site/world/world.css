@@ -27,6 +27,21 @@
 .av.wd :focus-visible { outline-color: var(--glow); }
 .wd main, .wd .av-contact, .wd .pg-foot { position: relative; z-index: 1; }
 
+/* --- the field: one panel of dots behind the whole home page (Field.tsx) ------------------------------------------ */
+/* The canvas is a band a little taller than the screen, moved down the page as it scrolls (lakeside/field.ts). This
+   box clips it to the page, so it never makes the page any longer. */
+.wd-home { position: relative; }
+.wd-field { position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
+.wd-field canvas { position: absolute; left: 0; top: 0; display: block; will-change: transform; opacity: 0; transition: opacity .5s var(--soft); }
+.wd-home[data-field="on"] .wd-field canvas { opacity: 1; }
+.wd-home[data-field="off"] .wd-field { display: none; }
+/* With the field on, the page is the panel: no wallpaper of its own. */
+.wd-home:not([data-field="off"]) { background-image: none; background-color: var(--night); }
+/* The page's rules keep their place in the layout and are drawn by the field, as rows of its own dots. */
+.wd-home[data-field="on"] [data-rule] { border-color: transparent !important; }
+.wd-home[data-field="on"] .av-sec { background: none; border-top: 1px solid transparent; }
+.wd-home[data-field="on"] .av-board .av-sec { border-top: 0; }
+
 /* The pointer's lamp over the panel (Lamp.tsx). */
 .wd-lamp {
   position: absolute; left: 0; top: 0; z-index: 0; width: 340px; height: 340px; pointer-events: none;
@@ -54,16 +69,23 @@
 .wd .av-cmd .k { color: color-mix(in srgb, var(--fgc) 70%, transparent); }
 
 /* --- the hero --------------------------------------------------------------------------------------------------- */
-.wd-hero { position: relative; height: 100svh; min-height: 600px; display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; background: var(--night); }
+.wd-hero { position: relative; height: 100svh; min-height: 600px; display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; }
+/* Where the hero's world is, for a tap and for a screen reader; the field draws it. */
+.wd-world { position: absolute; inset: 0; z-index: 0; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* No WebGL: the scene's colours as a still, soft gradient, and the dusk under the words. */
+.wd-home[data-field="off"] .wd-hero {
+  background:
+    radial-gradient(60% 40% at 78% 26%, rgba(255, 196, 140, .28), transparent 70%),
+    linear-gradient(180deg, #23185f 0%, #6c4ed8 38%, #c98fb0 50%, #1f4f86 51%, #12284a 74%, #1b4a3e 75%, #0b0817 100%);
+}
 /* Two classes, so it holds over .lk (lakeside.css), whichever sheet lands last. */
 .lk.wd-scene { position: absolute; inset: 0; --lk-back: #0b0817; }
 .wd-scene-img { position: absolute; inset: 0; }
-.wd-world { z-index: 0; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 /* The words sit on a dusk that rises from the foot of the screen, so they read over any season. */
-.wd-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 66%; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgba(11, 8, 23, .94) 0%, rgba(11, 8, 23, .78) 36%, rgba(11, 8, 23, .34) 72%, transparent); }
+.wd-home[data-field="off"] .wd-hero::after, .wd:not(.wd-home) .wd-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 66%; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgba(11, 8, 23, .94) 0%, rgba(11, 8, 23, .78) 36%, rgba(11, 8, 23, .34) 72%, transparent); }
 .wd-hero-in { position: relative; z-index: 2; padding-bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px)); pointer-events: none; will-change: transform, opacity; }
 .wd-hero-in :is(a, button, [role="slider"]) { pointer-events: auto; }
-.wd-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; color: color-mix(in srgb, var(--fgc) 72%, transparent); }
+.wd-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; color: color-mix(in srgb, var(--fgc) 90%, transparent); text-shadow: 0 1px 2px rgba(11, 8, 23, .7), 0 0 18px rgba(11, 8, 23, .85); }
 .wd-meta .open { color: var(--glow); }
 
 .wd-name { margin: clamp(10px, 1.6vw, 22px) 0 0 -.045em; font-weight: 650; font-size: clamp(60px, 12.4vw, 212px); line-height: .84; letter-spacing: -.058em; white-space: nowrap; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--glow) 32%, transparent)); }
@@ -88,8 +110,8 @@
 @keyframes wd-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
 
 /* The readout, small in the top corner under the bar. */
-.wd-hud { position: absolute; z-index: 1; right: max(var(--pad), env(safe-area-inset-right, 0px)); top: calc(var(--bar) + env(safe-area-inset-top, 0px) + 6px); font-size: 10.5px; letter-spacing: .05em; color: rgba(236, 228, 255, .5); white-space: nowrap; text-transform: lowercase; pointer-events: none; opacity: 0; transition: opacity .9s var(--soft) 2.4s; }
-.lk[data-state="on"] .wd-hud { opacity: 1; }
+.wd-hud { position: absolute; z-index: 1; right: max(var(--pad), env(safe-area-inset-right, 0px)); top: calc(var(--bar) + env(safe-area-inset-top, 0px) + 6px); font-size: 10.5px; letter-spacing: .05em; color: rgba(240, 234, 255, .84); text-shadow: 0 1px 2px rgba(11, 8, 23, .8), 0 0 14px rgba(11, 8, 23, .9); white-space: nowrap; text-transform: lowercase; pointer-events: none; opacity: 0; transition: opacity .9s var(--soft) 2.4s; }
+.lk[data-state="on"] .wd-hud, .wd-home[data-field="on"] .wd-hud { opacity: 1; }
 
 /* The dial. */
 .wd-dial { width: min(100%, 360px); animation: wd-rise 1.2s var(--ease) both 2.1s; }
@@ -143,8 +165,12 @@
 .wd .av-portrait .wd-dp-pic { --r: calc(var(--c, 1) * 175%); --my: 42%; transition: none; }
 .wd .av-off svg { color: var(--glow); }
 
-/* Hello: the lake again, later that night, behind the email. */
-.wd .av-contact.has-scene { padding-top: calc(var(--sp) * 1.4); }
+/* Hello: the lake again, later in the evening, behind the email. The field draws it; the footer only makes room. */
+.wd .av-contact.has-scene, .wd .av-contact.has-field { padding-top: calc(var(--sp) * 1.4); }
+.wd-later { position: absolute; inset: 0; z-index: 0; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.wd .av-contact.has-field > :not(.wd-later) { position: relative; z-index: 1; }
+.wd .av-contact.has-field .av-wrap { pointer-events: none; }
+.wd .av-contact.has-field .av-wrap :is(a, button) { pointer-events: auto; }
 .av-contact-scene { position: absolute; inset: 0; z-index: 0; }
 .av-contact-scene .wd-scene { position: absolute; inset: 0; }
 .av-contact-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, var(--night) 0%, rgba(11, 8, 23, .55) 22%, rgba(11, 8, 23, .2) 52%, rgba(11, 8, 23, .55) 78%, rgba(11, 8, 23, .9) 100%); }
@@ -155,6 +181,23 @@
 .wd .av-mail span { background-image: linear-gradient(var(--glow), var(--glow)); }
 .wd .av-copy:hover, .wd .av-copy.done, .wd .av-copied { background: var(--glow); color: var(--night); border-color: var(--glow); }
 .wd .av-word { --p: 7px; filter: none; }
+
+/* --- the sections, on the field ----------------------------------------------------------------------------------- */
+/* With the field on, nothing in the middle of the page is a box of its own. Every rule is a row of the panel's dots
+   (data-rule, drawn by the field), the dots go quiet under the words (data-quiet), and whatever is under the pointer
+   or the focus lights its rules in the season's light (data-glow). The demos sit on a quiet pool of the panel inside
+   a frame of dots; the little drawings and the numbers are lit on the panel itself. */
+.wd-home[data-field="on"] .av-sp-plate { background: transparent; box-shadow: none; border: 1px solid transparent; }
+.wd-home[data-field="on"] .av-sp-plate::before { display: none; }
+.wd-home[data-field="on"] .av-sp-poster { background: transparent; }
+.wd-home[data-field="on"] .av-rows .th { background: transparent; box-shadow: none; }
+.wd-home[data-field="on"] .av-board-grid li:hover, .wd-home[data-field="on"] .av-board-grid li.on { background: transparent; }
+.wd-home[data-field="on"] .av-board-grid li:has(.cell:focus-visible) { outline-color: color-mix(in srgb, var(--glow) 70%, transparent); }
+.wd-home[data-field="on"] .av-off li { border-color: transparent; padding-inline: 0 18px; }
+.wd-home[data-field="on"] .av-off ul { gap: 6px 4px; }
+/* The demos' smallest labels, now on the panel's dots instead of a flat plate: one step brighter, and the step
+   number cut out of the cursor line that runs through it, to keep 4.5:1. */
+.wd-home[data-field="on"] .ps-node b { color: rgba(244, 243, 239, .78); padding: 0 2px; border-radius: 2px; background: var(--night); }
 
 /* --- a project's page ------------------------------------------------------------------------------------------- */
 .wd .pg-name { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--glow) 28%, transparent)); }

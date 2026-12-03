@@ -3,7 +3,7 @@ import { SEASONS, type Season } from '../lakeside/config';
 import { soundOn, tick } from '../avenue/tick';
 import { keepHoliday, SEASON_AT } from './holiday';
 import { Glyph } from './glyphs';
-import type { Control } from './Scene';
+import type { YearControl as Control } from '../lakeside/engine';
 
 /* The year, as a row of dots you can drag. The lit dot is where the year is; it walks along on its own as the seasons
    turn, and a finger or the pointer can take it anywhere, with the lake following on a spring. Under it, a glyph for
