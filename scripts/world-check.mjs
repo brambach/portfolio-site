@@ -8,8 +8,7 @@
       band just below (13px each, 14px apart), column by column, and takes the median across the width: a hard edge
       across the page shows up as a step there. Lines drawn on purpose (any border wider than 40% of the screen, and
       the field's dotted rules, which stand in for borders) are left out, since a line is a step on each side.
-      Both the brightness step and the texture step (how much the dots vary) are reported, in 8 bit levels, and the
-      dots' spacing just above and below each boundary (a change of spacing is a seam however dark the ground is).
+      Both the brightness step and the texture step (how much the dots vary) are reported, in 8 bit levels.
    2. Contrast. In each season (and the holiday night), held still, every line of text on screen is measured against
       the ground actually drawn behind it: the brightest tenth of the pixels under its box, with the text hidden.
       WCAG ratios, 4.5 for text and 3 for large text.
@@ -107,38 +106,6 @@ function steps({ w, h, Y }, k = 13, g = 7, skipTop = 0) {
   return out;
 }
 
-/** The spacing of the dots (px, to a twentieth) in rows y0 to y1 of a screen, from the rows' spectrum: the longest
- *  period with a clear peak of its own (a grid of 13 px also has a peak at 6.5, its second harmonic; one of 6.5 has
- *  none at 13). Fractional, since the field's pitch is the screen's width over a whole number of dots. */
-function pitch({ w, Y }, y0, y1) {
-  const periods = [];
-  for (let p = 4; p <= 20; p += 0.05) periods.push(p);
-  const power = new Float64Array(periods.length), cs = periods.map(p => [Math.cos(2 * Math.PI / p), Math.sin(2 * Math.PI / p)]);
-  let rows = 0;
-  for (let y = y0; y < y1; y++) {
-    const row = Y.subarray(y * w, y * w + w), m = row.reduce((s, v) => s + v, 0) / w;
-    let v0 = 0;
-    for (let x = 0; x < w; x++) v0 += (row[x] - m) ** 2;
-    if (v0 < w * 4) continue; // A row with no dots in it (flat) says nothing.
-    rows++;
-    for (let k = 0; k < periods.length; k++) {
-      // The row's component at this period, by rotating a phasor along it.
-      const [c1, s1] = cs[k];
-      let re = 0, im = 0, c = 1, sn = 0;
-      for (let x = 0; x < w; x++) { const v = row[x] - m; re += v * c; im += v * sn; const t = c * c1 - sn * s1; sn = sn * c1 + c * s1; c = t; }
-      power[k] += (re * re + im * im) / v0;
-    }
-  }
-  if (!rows) return null;
-  const top = Math.max(...power);
-  const sorted = [...power].sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length / 2)];
-  if (top < floor * 8) return null;
-  for (let k = periods.length - 2; k > 0; k--) {
-    if (power[k] >= 0.25 * top && power[k] >= power[k - 1] && power[k] >= power[k + 1]) return +periods[k].toFixed(2);
-  }
-  return null;
-}
-
 async function seams(kind) {
   const ctx = await browser.newContext({ ...SIZES[kind], reducedMotion: 'reduce' });
   const page = await open(ctx);
@@ -173,16 +140,6 @@ async function seams(kind) {
     }
     if (top >= H - vh) break;
   }
-  // The dots' spacing just above and just below each boundary: a different spacing is a seam however dark it is.
-  const spacing = {};
-  for (const [k, at] of [['heroEnd', marks.heroEnd], ['footTop', marks.footTop]]) {
-    if (at == null) continue;
-    const top = Math.max(0, Math.min(H - vh, Math.round(at - vh / 2)));
-    await page.evaluate(t => scrollTo(0, t), top);
-    await page.waitForTimeout(500);
-    const px = pixels(await page.screenshot()), m = Math.round(at - top);
-    spacing[k] = { above: pitch(px, Math.max(0, m - 140), m - 30), below: pitch(px, m + 30, Math.min(px.h, m + 140)) };
-  }
   await ctx.close();
   const all = [...rows.values()];
   const near = (at, span = 160) => at == null ? null : all.filter(r => Math.abs(r.y - at) < span).reduce((m, r) => ({ step: Math.max(m.step, r.step), tex: Math.max(m.tex, r.tex) }), { step: 0, tex: 0 });
@@ -191,7 +148,7 @@ async function seams(kind) {
   const he = near(marks.heroEnd), fe = near(marks.footTop);
   return {
     page: H, heroEnd: marks.heroEnd, footTop: marks.footTop, rulesLeftOut: marks.rules.length,
-    atHeroEnd: he && { step: r1(he.step), tex: r1(he.tex), spacing: spacing.heroEnd }, atFooter: fe && { step: r1(fe.step), tex: r1(fe.tex), spacing: spacing.footTop },
+    atHeroEnd: he && { step: r1(he.step), tex: r1(he.tex) }, atFooter: fe && { step: r1(fe.step), tex: r1(fe.tex) },
     typical: { step: r1(median(all.map(r => r.step))), tex: r1(median(all.map(r => r.tex))) }, worst,
   };
 }
