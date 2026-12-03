@@ -54,7 +54,7 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
   // ?year=0.5 starts the year somewhere else (0 spring, 0.25 summer, 0.5 autumn, 0.75 winter), to look at a season.
   const asked = parseFloat(new URLSearchParams(location.search).get('year') ?? '');
   const sim = new Sim(L, (Number.isFinite(asked) ? asked : still ? STILL_AT : YEAR_START) - (still ? WARM / YEAR_SECONDS : 0));
-  const pack = new Float32Array(MAX_PARTICLES * 4);
+  const pack = new Float32Array(MAX_PARTICLES * 4), rip = new Float32Array(16);
   const back = hex(BACKDROP);
 
   const resize = () => {
@@ -109,7 +109,7 @@ export function mountLakeside({ canvas, box, hud, still, onReady, perf }: Opts):
     gl.uniform4fv(s.u('uP'), pack);
     gl.uniform4f(s.u('uFish'), ...sim.fishNow());
     gl.uniform4f(s.u('uBird'), ...sim.birdNow());
-    const rip = new Float32Array(16);
+    rip.fill(0);
     sim.ripples.forEach((r, i) => rip.set([r.x, r.y, r.age, r.k], i * 4));
     gl.uniform4fv(s.u('uRip'), rip);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
