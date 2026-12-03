@@ -195,8 +195,9 @@
 .wd-home[data-field="on"] .av-board-grid li:has(.cell:focus-visible) { outline-color: color-mix(in srgb, var(--glow) 70%, transparent); }
 .wd-home[data-field="on"] .av-off li { border-color: transparent; padding-inline: 0 18px; }
 .wd-home[data-field="on"] .av-off ul { gap: 6px 4px; }
-/* The demos' smallest labels, now on the panel's dots instead of a flat plate, one step brighter to keep 4.5:1. */
-.wd-home[data-field="on"] .ps-node b { color: rgba(244, 243, 239, .78); }
+/* The demos' smallest labels, now on the panel's dots instead of a flat plate: one step brighter, and the step
+   number cut out of the cursor line that runs through it, to keep 4.5:1. */
+.wd-home[data-field="on"] .ps-node b { color: rgba(244, 243, 239, .78); padding: 0 2px; border-radius: 2px; background: var(--night); }
 
 /* --- a project's page ------------------------------------------------------------------------------------------- */
 .wd .pg-name { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--glow) 28%, transparent)); }

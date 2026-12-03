@@ -29,6 +29,9 @@ const SIZES = { computer: { viewport: { width: 1440, height: 900 }, deviceScaleF
 const SEASONS = { spring: 'year=0.1&glow=0', summer: 'year=0.35&glow=0', autumn: 'year=0.6&glow=0', winter: 'year=0.85&glow=0', holiday: 'year=0.82&glow=1' };
 const url = q => URL0 + (URL0.includes('?') ? '&' : '?') + q;
 
+/** A new page that gives up after 45 s on any one step, so a stuck page fails its part instead of the whole run. */
+async function open(ctx) { const p = await ctx.newPage(); p.setDefaultTimeout(45000); return p; }
+
 const browser = await chromium.launch({
   ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
@@ -104,26 +107,41 @@ function steps({ w, h, Y }, k = 13, g = 7, skipTop = 0) {
   return out;
 }
 
-/** The spacing of the dots (px) in rows y0 to y1 of a screen: the lag where the rows best repeat themselves. */
+/** The spacing of the dots (px, to a twentieth) in rows y0 to y1 of a screen, from the rows' spectrum: the longest
+ *  period with a clear peak of its own (a grid of 13 px also has a peak at 6.5, its second harmonic; one of 6.5 has
+ *  none at 13). Fractional, since the field's pitch is the screen's width over a whole number of dots. */
 function pitch({ w, Y }, y0, y1) {
-  const score = new Float64Array(41);
+  const periods = [];
+  for (let p = 4; p <= 20; p += 0.05) periods.push(p);
+  const power = new Float64Array(periods.length), cs = periods.map(p => [Math.cos(2 * Math.PI / p), Math.sin(2 * Math.PI / p)]);
+  let rows = 0;
   for (let y = y0; y < y1; y++) {
     const row = Y.subarray(y * w, y * w + w), m = row.reduce((s, v) => s + v, 0) / w;
     let v0 = 0;
     for (let x = 0; x < w; x++) v0 += (row[x] - m) ** 2;
     if (v0 < w * 4) continue; // A row with no dots in it (flat) says nothing.
-    for (let lag = 3; lag <= 40; lag++) { let c = 0; for (let x = 0; x + lag < w; x++) c += (row[x] - m) * (row[x + lag] - m); score[lag] += c / v0; }
+    rows++;
+    for (let k = 0; k < periods.length; k++) {
+      // The row's component at this period, by rotating a phasor along it.
+      const [c1, s1] = cs[k];
+      let re = 0, im = 0, c = 1, sn = 0;
+      for (let x = 0; x < w; x++) { const v = row[x] - m; re += v * c; im += v * sn; const t = c * c1 - sn * s1; sn = sn * c1 + c * s1; c = t; }
+      power[k] += (re * re + im * im) / v0;
+    }
   }
-  const best = Math.max(...score.slice(3));
-  if (best < 0.15 * (y1 - y0)) return null;
-  // The first lag nearly as good as the best, so a multiple of the spacing isn't taken for it.
-  for (let lag = 3; lag <= 40; lag++) if (score[lag] >= 0.85 * best && score[lag] >= score[lag - 1] && score[lag] >= score[lag + 1]) return lag;
+  if (!rows) return null;
+  const top = Math.max(...power);
+  const sorted = [...power].sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length / 2)];
+  if (top < floor * 8) return null;
+  for (let k = periods.length - 2; k > 0; k--) {
+    if (power[k] >= 0.25 * top && power[k] >= power[k - 1] && power[k] >= power[k + 1]) return +periods[k].toFixed(2);
+  }
   return null;
 }
 
 async function seams(kind) {
   const ctx = await browser.newContext({ ...SIZES[kind], reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
+  const page = await open(ctx);
   await page.goto(url(`${SEASONS.summer}&hold`), { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
   const H = await page.evaluate(() => document.documentElement.scrollHeight), vh = await page.evaluate(() => innerHeight);
@@ -180,7 +198,7 @@ async function seams(kind) {
 
 async function contrast(kind, season) {
   const ctx = await browser.newContext({ ...SIZES[kind], reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
+  const page = await open(ctx);
   await page.goto(url(`${SEASONS[season]}&hold`), { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
   const H = await page.evaluate(() => document.documentElement.scrollHeight), vh = await page.evaluate(() => innerHeight);
@@ -260,7 +278,7 @@ async function contrast(kind, season) {
  *  in the hero, halfway down the page and behind the footer. */
 async function motion(kind) {
   const ctx = await browser.newContext({ ...SIZES[kind] });
-  const page = await ctx.newPage();
+  const page = await open(ctx);
   await page.goto(url(SEASONS.summer), { waitUntil: 'networkidle' });
   await page.waitForTimeout(3500);
   const H = await page.evaluate(() => document.documentElement.scrollHeight), vh = await page.evaluate(() => innerHeight);
@@ -282,7 +300,7 @@ async function motion(kind) {
 
 async function cost() {
   const ctx = await browser.newContext({ ...SIZES.computer });
-  const page = await ctx.newPage();
+  const page = await open(ctx);
   const cdp = await ctx.newCDPSession(page);
   await page.goto(url(`${SEASONS.autumn}&perf`), { waitUntil: 'networkidle' });
   await page.waitForTimeout(3000);
@@ -314,21 +332,24 @@ async function cost() {
 const report = { url: URL0, seams: {}, contrast: {}, motion: {}, cost: null };
 // ONLY=seams,motion runs just those parts.
 const only = new Set((process.env.ONLY ?? 'seams,contrast,motion,cost').split(','));
+/** Runs one part; if it fails, says so in the report and goes on. */
+const part = async (f, ...a) => { try { return await f(...a); } catch (e) { return { failed: String(e.message).split('\n')[0] }; } };
 if (only.has('seams')) for (const kind of Object.keys(SIZES)) {
-  report.seams[kind] = await seams(kind);
+  report.seams[kind] = await part(seams, kind);
   console.log(`seams, ${kind}:`, JSON.stringify(report.seams[kind]));
 }
 if (only.has('contrast')) for (const kind of Object.keys(SIZES)) for (const season of Object.keys(SEASONS)) {
-  report.contrast[`${kind} ${season}`] = await contrast(kind, season);
+  report.contrast[`${kind} ${season}`] = await part(contrast, kind, season);
   const c = report.contrast[`${kind} ${season}`];
+  if (c.failed) { console.log(`contrast, ${kind} ${season}: failed, ${c.failed}`); continue; }
   console.log(`contrast, ${kind} ${season}: ${c.lines} lines, ${c.failing} under the bar; worst ${c.worst.slice(0, 3).map(w => `${w.name} ${w.ratio}/${w.need}`).join(', ')}`);
 }
 if (only.has('motion')) for (const kind of Object.keys(SIZES)) {
-  report.motion[kind] = await motion(kind);
+  report.motion[kind] = await part(motion, kind);
   console.log(`moving in a second (% of screen), ${kind}:`, JSON.stringify(report.motion[kind]));
 }
 if (only.has('cost')) {
-  report.cost = await cost();
+  report.cost = await part(cost);
   console.log('cost:', JSON.stringify(report.cost));
 }
 await browser.close();

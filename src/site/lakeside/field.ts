@@ -466,14 +466,16 @@ export function mountField(o: Opts): Field | null {
   const pause = () => { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; };
 
   // If the frames come too far apart for a few seconds straight, draw fewer pixels: first three quarters as many
-  // across, then half. The dots stay the same size; they're drawn a little softer.
-  let slowSince = 0;
+  // across, then half. The dots stay the same size; they're drawn a little softer. A steady 30 a second is a cap
+  // (a phone or laptop in low power mode, a pane in the background), not the field running late, so only fewer
+  // than 25 a second counts.
+  let slowSince = 0, pinned = false;
   const adapt = () => {
-    if (still || quality <= 0.5 || dpr <= 1) return;
+    if (still || pinned || quality <= 0.5 || dpr <= 1) return;
     const g = stats.gap;
     if (g.length < 90) return;
     const recent = g.slice(-90).sort((a, b) => a - b)[45];
-    if (recent > 22 && document.visibilityState === 'visible') {
+    if (recent > 40 && document.visibilityState === 'visible') {
       if (!slowSince) slowSince = now;
       if (now - slowSince > 2500) { quality = quality > 0.75 ? 0.75 : 0.5; stats.quality = quality; slowSince = 0; stats.gap.length = 0; measure(); if (perf) console.info('field: fewer pixels', quality); }
     } else slowSince = 0;
@@ -529,6 +531,8 @@ export function mountField(o: Opts): Field | null {
   if (perf) (window as unknown as { __field?: unknown }).__field = {
     stats: () => ({ ...stats, gap: [...stats.gap], gpuAvg: stats.gpuN ? stats.gpu / stats.gpuN : null, cpuAvg: stats.cpu / Math.max(1, stats.frames), timer: !!timer, cols, rows, dpr, quality }),
     reset: () => { stats.frames = 0; stats.cpu = 0; stats.gpu = 0; stats.gpuN = 0; stats.gpuMax = 0; stats.gap.length = 0; stats.skipped = 0; },
+    /** Holds the resolution at q (1, 0.75 or 0.5) for measuring. */
+    pin: (q: number) => { pinned = true; quality = q; stats.quality = q; measure(); },
   };
 
   return {
