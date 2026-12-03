@@ -102,7 +102,7 @@ export const PSYCHE = {
     h2: 'Classic studies, run on the same minds.',
     body: 'Forty generated villagers went through four classic experiments. About 1,600 children were raised over three generations by the same code that raises children in a town, then measured the way developmental psychologists measure them.',
     labs: [['Milgram', '8 conditions'], ['Asch', 'group sizes 1 to 15'], ['Darley & Latané', 'seizure and smoke'], ['Six-day prison', 'Stanford vs BBC']],
-    kpis: [{ n: 3.3, dec: 1, k: 'points, average gap to the human results across lab conditions' }, { text: '60/60', k: 'condition pairs land in the same order as in humans' }, { text: '16/16', k: 'developmental findings come out the right way on both seed sets' }],
+    kpis: [{ n: 3.3, dec: 1, k: 'points, average distance from the human results across lab conditions' }, { text: '60/60', k: 'condition pairs come out in the same order as in humans' }, { text: '16/16', k: 'developmental findings come out the right way on both seed sets' }],
     chartLabel: 'The nursery vs published benchmarks',
     legend: ['Humans', 'Psyche', 'Held-aside seeds'],
     pct: [
@@ -116,7 +116,7 @@ export const PSYCHE = {
       ['Parent security and infant security', 'Verhage et al. 2016', 0.31, 0.37, 0.33],
       ['Security at one and later', 'Fraley 2002', 0.39, 0.39, 0.39],
     ] as [string, string, number, number, number][],
-    note: 'What this does and doesn\'t prove. The lab\'s situation weights were hand-tuned against human results, so matching the numbers is calibration. What was not tuned: the ordering across conditions, the reuse of the same forty minds across all four studies, and the trait correlates. The nursery was tuned on three seeds; the held-aside seeds ran after tuning stopped and are the fairer test (4.1 point mean gap).',
+    note: 'What this does and doesn\'t prove. The lab\'s situation weights were hand-tuned against human results, so matching the numbers is calibration. What was not tuned: the ordering across conditions, the reuse of the same forty minds across all four studies, and the trait correlates. The nursery was tuned on three seeds; the held-aside seeds ran after tuning stopped and are the fairer test (4.1 points off on average).',
   },
   tracks: {
     label: 'How I worked',

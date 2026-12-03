@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { markSeen, seenBefore } from '../navigate';
 import { Logos, TopBar, useAvenuePage } from '../avenue/Chrome';
-import { AVENUE, HERO, NAME } from '../avenue/copy';
+import { AVENUE, HERO, NAME, VELENIC } from '../avenue/copy';
+import { A } from '../cobalt/parts';
 import { clamp, onScroll, reduced, testing } from '../avenue/feel';
 import { About, Board, Contact, More } from '../avenue/sections';
 import Spreads from '../avenue/Spreads';
 import { useScrollTone } from '../avenue/tone';
-import Tune from '../avenue/Tune';
+import Tune, { TUNE } from '../avenue/Tune';
 import Dial from './Dial';
 import { holidayNow, openingYear } from './holiday';
 import Lamp from './Lamp';
@@ -29,11 +30,11 @@ import './world.css';
    (DotDigits.tsx) and the pictures come up out of dots (DotPic.tsx). At the end of the page the lake comes back, later
    that night. */
 
-/** The line, with the motion set in the serif italic. It opens the motion sandbox (Tune.tsx). */
+/** The line, with "feel good to use" set in the serif italic. It opens the motion sandbox (Tune.tsx). */
 function Line({ text }: { text: string }) {
-  const at = text.indexOf('the motion');
+  const at = text.indexOf(TUNE);
   if (at < 0) return <>{text}</>;
-  return <>{text.slice(0, at)}<Tune />{text.slice(at + 'the motion'.length)}</>;
+  return <>{text.slice(0, at)}<Tune />{text.slice(at + TUNE.length)}</>;
 }
 
 /** The name, letter by letter. Each letter arrives after the wave of dots passes it, which runs out from the sun in the
@@ -114,6 +115,7 @@ export default function Home() {
           <div className="wd-hero-foot">
             <div className="wd-hero-words">
               <p className="wd-line"><Line text={HERO.line} /></p>
+              <p className="wd-now">{HERO.now[0]} <A href={VELENIC.href} className="wd-velenic">{VELENIC.name}</A>{HERO.now[1]}</p>
               <Logos className="av-logos wd-logos" />
             </div>
             <Dial control={control} holiday={holiday} onHoliday={setHoliday} />

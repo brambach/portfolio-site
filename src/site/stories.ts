@@ -73,7 +73,7 @@ export const STORIES: Record<StoryId, Story> = {
     line: 'Stop saying the same thing to your agent.',
     lead: 'Trace finds the corrections you keep repeating to your coding agent and writes them into CLAUDE.md. It reads your Claude Code and Codex sessions on your own machine, drafts one line for each habit, and keeps counting to see if the fix held.',
     live: { href: 'https://trace.brycerambach.com/fixes', label: 'Try the demo' },
-    hero: { src: '/projects/trace/fixes.jpg', alt: 'Trace fixes: "4 habits worth writing down." above "How to run tests", three times the agent was told to use pnpm vitest run, and the CLAUDE.md line drafted from them', caption: 'trace · fixes · made up sessions', w: 1600, h: 1125, phone: { src: '/projects/trace/fixes-phone.jpg', w: 780, h: 1500 } },
+    hero: { src: '/projects/trace/fixes.jpg', alt: 'Trace fixes: four habits it found, starting with "How to run tests", three times the agent was told to use pnpm vitest run, and the CLAUDE.md line drafted from them', caption: 'trace · fixes · made up sessions', w: 1600, h: 1125, phone: { src: '/projects/trace/fixes-phone.jpg', w: 780, h: 1500 } },
     facts: [
       { label: 'what it reads', value: 'Claude Code and Codex session files, on your machine' },
       { label: 'writes', value: 'One CLAUDE.md line per habit, as a local edit or a PR' },
@@ -97,7 +97,7 @@ export const STORIES: Record<StoryId, Story> = {
       ],
     },
     description: 'Trace finds the corrections you keep repeating to your coding agent and writes them into CLAUDE.md. It reads Claude Code and Codex sessions locally, quotes what you said, and checks if each fix held.',
-    og: { src: '/og/trace.jpg', alt: 'Trace fixes: "4 habits worth writing down." with the corrections behind the first one' },
+    og: { src: '/og/trace.jpg', alt: 'Trace fixes: four habits it found, with the corrections behind the first one' },
   },
   easeprint: {
     id: 'easeprint',

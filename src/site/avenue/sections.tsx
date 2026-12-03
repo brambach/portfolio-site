@@ -4,7 +4,7 @@ import { LOOK } from '../look';
 import DotDigits from '../world/DotDigits';
 import DotPic from '../world/DotPic';
 import { Arrow, Logos, Roll } from './Chrome';
-import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF } from './copy';
+import { ABOUT, AVENUE, EMAIL, FEATURED, FOOTER, NAME, NUMBERS, OFF, VELENIC } from './copy';
 import { clamp, finePointer, onScroll, reduced, soft, testing } from './feel';
 import Odo from './Odo';
 import Sketch from './Sketch';
@@ -184,6 +184,13 @@ function Portrait() {
   </figure>;
 }
 
+/** A paragraph with its first "Velenic" linked to velenic.com. */
+function withVelenic(text: string) {
+  const at = text.indexOf(VELENIC.name);
+  if (at < 0) return text;
+  return <>{text.slice(0, at)}<A href={VELENIC.href} className="av-velenic">{VELENIC.name}</A>{text.slice(at + VELENIC.name.length)}</>;
+}
+
 export function About() {
   const [ref, inView] = useArrive<HTMLElement>(0.15);
   return <section id="about" className={inView ? 'av-about in' : 'av-about'} ref={ref} data-tone="light" aria-labelledby="av-about">
@@ -192,7 +199,7 @@ export function About() {
       <Scrub text={ABOUT.body[0]} className="av-about-lead" />
       <Portrait />
       <div className="av-about-text">
-        {ABOUT.body.slice(1).map(p => <p key={p}>{p}</p>)}
+        {ABOUT.body.slice(1).map((p, i) => <p key={p}>{i === 0 ? withVelenic(p) : p}</p>)}
         <div className="av-off">
           <p className="av-label">{AVENUE.off}</p>
           <ul>

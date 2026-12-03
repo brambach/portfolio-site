@@ -23,7 +23,7 @@ describe('The avenue home', () => {
     render(<Home />);
     expect(screen.getByRole('heading', { level: 1, name: 'Bryce Rambach' })).toBeInTheDocument();
     expect(screen.getAllByText(COPY.AVENUE.role).length).toBeGreaterThan(0);
-    expect(screen.getByText(/I fuss over the pixels,/)).toHaveTextContent(COPY.HERO.line);
+    expect(screen.getAllByText(/I build AI systems and software/)[0]).toHaveTextContent(COPY.HERO.line);
     expect(screen.getByRole('img', { name: COPY.AVENUE.art })).toBeInTheDocument();
     const mail = screen.getAllByRole('link').filter(a => a.getAttribute('href') === `mailto:${COPY.EMAIL}`);
     expect(mail.length).toBeGreaterThan(1);
@@ -41,7 +41,7 @@ describe('The avenue home', () => {
     // Its own chunk: loaded up front here, so a busy run isn't timing the import.
     await import('./sandbox/Sandbox');
     render(<Home />);
-    const tune = screen.getByRole('button', { name: 'the motion' });
+    const tune = screen.getByRole('button', { name: 'feel good to use' });
     expect(tune).toHaveAttribute('aria-haspopup', 'dialog');
     expect(tune).toHaveAttribute('aria-expanded', 'false');
     act(() => tune.click());
@@ -67,13 +67,12 @@ describe('The avenue home', () => {
 
     // Everything it offers: the things to do, the links elsewhere, and every project.
     const names = within(bar).getAllByRole('option').map(o => o.querySelector('.lb')!.textContent);
-    expect(names).toEqual(['Open the motion sandbox', 'Copy email', 'View resume', 'Turn sound on', 'X', 'LinkedIn', 'GitHub', ...WORK.map(w => w.name)]);
+    expect(names).toEqual(['Open the motion sandbox', 'Copy email', 'Turn sound on', 'Velenic', 'X', 'LinkedIn', 'GitHub', ...WORK.map(w => w.name)]);
     const href = (name: string) => within(bar).getAllByRole('option').find(o => o.querySelector('.lb')!.textContent === name)!.getAttribute('href');
-    expect(href('View resume')).toBe('/resume.pdf');
+    expect(href('Velenic')).toBe('https://velenic.com');
     expect(href('dryline')).toBe('/projects/dryline');
     expect(href('receipts')).toBe('#more-receipts');
     expect(document.getElementById('more-receipts')).not.toBeNull();
-    expect(existsSync(path.resolve(__dirname, '../../../public/resume.pdf'))).toBe(true);
 
     // Typing narrows it to the best match, and Enter runs it.
     const field = within(bar).getByRole('combobox');

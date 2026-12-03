@@ -62,7 +62,7 @@ describe('The pumpkin patch home', () => {
     expect(container.querySelector('#work')).not.toBeNull();
     expect(container.querySelector('#about')).not.toBeNull();
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: 'bryce.rambach@gmail.com' })).toHaveAttribute('href', 'mailto:bryce.rambach@gmail.com');
+    expect(within(footer).getByRole('link', { name: 'bryce@velenic.com' })).toHaveAttribute('href', 'mailto:bryce@velenic.com');
     expect(within(footer).getByRole('link', { name: 'the road' })).toHaveAttribute('href', '/work');
     expect(within(footer).getByRole('link', { name: 'the drive' })).toHaveAttribute('href', '/drive');
   });

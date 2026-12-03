@@ -21,7 +21,7 @@ describe('The living world home', () => {
     render(<Home />);
     expect(screen.getByRole('heading', { level: 1, name: 'Bryce Rambach' })).toBeInTheDocument();
     expect(screen.getAllByText(AV.AVENUE.role).length).toBeGreaterThan(0);
-    expect(screen.getByText(/I fuss over the pixels,/)).toHaveTextContent(AV.HERO.line);
+    expect(screen.getByText(/I build AI systems and software/)).toHaveTextContent(AV.HERO.line);
     expect(screen.getByRole('img', { name: WORLD.art })).toBeInTheDocument();
     const mail = screen.getAllByRole('link').filter(a => a.getAttribute('href') === `mailto:${AV.EMAIL}`);
     expect(mail.length).toBeGreaterThan(1);

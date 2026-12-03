@@ -78,6 +78,11 @@
 .wd-hero-words { animation: wd-rise 1.2s var(--ease) both 1.9s; }
 .wd-home.again .wd-hero-words { animation-delay: .7s; }
 .wd-line { max-width: 24ch; font-size: clamp(19px, 1.75vw, 27px); line-height: 1.28; letter-spacing: -.02em; color: color-mix(in srgb, var(--fgc) 90%, transparent); text-wrap: balance; }
+.wd-now { max-width: 46ch; margin-top: 10px; font-size: clamp(14px, 1.06vw, 16px); line-height: 1.5; color: color-mix(in srgb, var(--fgc) 66%, transparent); text-wrap: pretty; }
+/* Velenic, lit in the scene's own light, with an underline that fills from the left on hover. */
+.wd-velenic, .wd .av-velenic { color: var(--glow); font-weight: 560; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 1px; transition: background-size .45s var(--ease), color .2s; }
+@media (hover: hover) { :is(.wd-velenic, .wd .av-velenic):hover { background-size: 100% 2px; color: color-mix(in srgb, var(--glow) 70%, white); } }
+:is(.wd-velenic, .wd .av-velenic):focus-visible { outline: 1px solid var(--glow); outline-offset: 3px; border-radius: 2px; }
 .wd-logos { margin: 14px 0 0 -12px; }
 .wd .av-logo:hover { background: var(--glow); color: var(--night); }
 @keyframes wd-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
@@ -194,6 +199,7 @@
   .wd-dial { width: 100%; }
   .wd-hud { display: none; }
   .wd-line { font-size: 18.5px; }
+  .wd-now { font-size: 14px; margin-top: 8px; }
 }
 
 /* --- still --------------------------------------------------------------------------------------------------- */

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { PaletteProps } from '../Command';
-import { EMAIL, SOCIAL } from '../copy';
+import { EMAIL, SOCIAL, VELENIC } from '../copy';
 import { finePointer } from '../feel';
 import { Motion } from '../spring';
 import { setSound, soundOn, tick } from '../tick';
@@ -96,10 +96,9 @@ export default function Palette({ open, home, onClose }: PaletteProps) {
     const doing: Row[] = [
       ...(sandbox ? [{ id: 'sandbox', label: 'Open the motion sandbox', words: 'springs curves easing motion', icon: 'play' as const, run: () => { onClose(); window.dispatchEvent(new Event('av:sandbox')); } }] : []),
       { id: 'email', label: 'Copy email', shown: done === 'email' ? 'Copied' : undefined, hint: EMAIL, words: 'contact mail hello', icon: 'copy', run: () => { void copyText(EMAIL).then(ok => { if (ok) settle('email'); else window.location.href = `mailto:${EMAIL}`; }); } },
-      { id: 'resume', label: 'View resume', hint: 'PDF', words: 'cv', icon: 'doc', href: '/resume.pdf', out: true },
       { id: 'sound', label: sound ? 'Turn sound off' : 'Turn sound on', words: 'sound on off audio mute ticks', icon: 'sound', run: () => { const next = !soundOn(); setSound(next); setOn(next); settle('sound'); } },
     ];
-    const away: Row[] = SOCIAL.map(s => ({ id: `s-${s.label}`, label: s.label, hint: s.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), icon: 'out', href: s.href, out: true }));
+    const away: Row[] = [{ id: 's-velenic', label: VELENIC.name, hint: 'velenic.com', words: 'company work hire sprint studio', icon: 'out', href: VELENIC.href, out: true }, ...SOCIAL.map(s => ({ id: `s-${s.label}`, label: s.label, hint: s.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), icon: 'out' as const, href: s.href, out: true }))];
     // The short groups first, so everything but the long list of work shows without scrolling.
     const all: Group[] = [{ id: 'do', label: 'Do', rows: doing }, { id: 'away', label: 'Elsewhere', rows: away }, { id: 'work', label: 'Work', rows: work }];
     const t = q.trim().toLowerCase();

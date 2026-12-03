@@ -21,7 +21,7 @@ export function visitorEvent(event:BeforeSendEvent):BeforeSendEvent|null {
 export function engagementLink(href:string):'contact_clicked'|'social_clicked'|null {
   try {
     const url=new URL(href);
-    if(url.protocol==='mailto:'&&url.pathname.toLowerCase()==='bryce.rambach@gmail.com')return 'contact_clicked';
+    if(url.protocol==='mailto:'&&['bryce@velenic.com','bryce.rambach@gmail.com'].includes(url.pathname.toLowerCase()))return 'contact_clicked';
     if(url.protocol==='https:'&&[
       'x.com/brycerambach','www.linkedin.com/in/bryce-rambach','github.com/brambach'
     ].includes(url.hostname+url.pathname.replace(/\/$/,'')))return 'social_clicked';
