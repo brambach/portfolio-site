@@ -100,13 +100,10 @@ void main() {
   float row = uRow0 + tc.y;
   vec2 cell = vec2(tc.x, row);
   vec2 q = (cell + 0.5) * uPitch;
-  vec3 c = air(q);
-  float light = 1.0;
+  vec3 c = vec3(0.0);
+  float light = 1.0, w = 0.0, lit = 1.0;
+  float H = uBox.y, v = 1.0 - (q.y - uBox.x) / H, u = q.x / uW;
   if (uBox.w > 0.0) {
-    float H = uBox.y;
-    float v = 1.0 - (q.y - uBox.x) / H;
-    float u = q.x / uW;
-    float w, lit;
     if (uBox.z < 1.5) {
       // The hero: the lakeside fills its box, and a dusk rises from the foot of it so the words read. Below the box
       // it is already almost dark, and it gives way to the air over a few rows.
@@ -120,18 +117,20 @@ void main() {
       w = 1.0 - smoothstep(1.0, 1.0 + 0.75 * uVh / H, v);
       lit = mix(0.24, 1.0, smoothstep(0.0, 0.3, v));
     }
-    if (w > 0.0) {
-      PX = uPitch / H;
-      ROWS = H / uPitch;
-      // The footer's lake is the hero's seen from across the water: the willow on the right, the moon over the words.
-      vec2 p = vec2((u - 0.5) * uAspect * (uBox.z > 1.5 ? -1.0 : 1.0), v);
-      vec3 s = lakeside(p, cell);
-      // The vignette of the box, held at the box's edge where the lakeside runs on past it.
-      vec2 vv = (vec2(u, clamp(v, 0.0, 1.0)) - 0.5) * vec2(1.0, 1.1);
-      s *= 1.0 - 0.55 * pow(dot(vv, vv) * 1.6, 1.4);
-      c = mix(c, s, w);
-      light = mix(1.0, lit, w);
-    }
+  }
+  // The air, wherever a lake doesn't cover it all.
+  if (w < 1.0) c = air(q);
+  if (w > 0.0) {
+    PX = uPitch / H;
+    ROWS = H / uPitch;
+    // The footer's lake is the hero's seen from across the water: the willow on the right, the moon over the words.
+    vec2 p = vec2((u - 0.5) * uAspect * (uBox.z > 1.5 ? -1.0 : 1.0), v);
+    vec3 s = lakeside(p, cell);
+    // The vignette of the box, held at the box's edge where the lakeside runs on past it.
+    vec2 vv = (vec2(u, clamp(v, 0.0, 1.0)) - 0.5) * vec2(1.0, 1.1);
+    s *= 1.0 - 0.55 * pow(dot(vv, vv) * 1.6, 1.4);
+    c = mix(c, s, w);
+    light = mix(1.0, lit, w);
   }
   // The pointer carries a little light, and a tap sends a ring of it out through the dots, anywhere on the page.
   float lift = 0.0;
@@ -194,7 +193,11 @@ void main() {
 }
 `;
 
+/** How far (in hero widths from the sun) the load-in wave travels before the rest of the page simply comes in. */
+export const WAVE_FAR = 1.2;
+
 export const FIELD_DOTS = `${COMMON}
+#define WAVE_FAR ${WAVE_FAR.toFixed(2)}
 uniform sampler2D uScene, uGlow;
 uniform vec2 uTex;       // dots across, rows in the band
 uniform float uPitch;    // device px per dot
@@ -221,14 +224,16 @@ void main() {
   vec3 c = s.rgb * uLook.x;
   float light = s.a;
   vec3 glow = texture2D(uGlow, tuv).rgb;
-  // The wave of the load-in, out from the sun across the hero and on down the page. Once it has crossed the whole
-  // page this is skipped (the same for every pixel, so it costs nothing to ask).
+  // The wave of the load-in, out from the sun across the hero. Once it's over this is skipped (the same for every
+  // pixel, so it costs nothing to ask).
   float k = 1.0;
   if (uWave > 0.5) {
     float W = uTex.x * uPitch;
     vec2 hv = vec2((col + 0.5) * uPitch / W, 1.0 - (uRow0 + j + 0.5) * uPitch / uHeroH);
     float aspect = W / uHeroH;
-    float far = length((hv - uFrom) * vec2(aspect, 1.0)) / length(vec2(max(uFrom.x, 1.0 - uFrom.x) * aspect, max(uFrom.y, 1.0 - uFrom.y)));
+    // Below the hero the wave doesn't keep travelling: the rest of the page is lit just after the hero's far corner,
+    // so someone who scrolls straight down never meets dark ground.
+    float far = min(WAVE_FAR, length((hv - uFrom) * vec2(aspect, 1.0)) / length(vec2(max(uFrom.x, 1.0 - uFrom.x) * aspect, max(uFrom.y, 1.0 - uFrom.y))));
     float wait = uIn.x + far * uLook.y + h21(vec2(col, uRow0 + j)) * 0.18;
     k = clamp((uIntro - wait) / uIn.y, 0.0, 1.0);
     k = 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k);

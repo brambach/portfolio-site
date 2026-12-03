@@ -3,7 +3,7 @@ import {
 } from './config';
 import { layout, type Layout } from './layout';
 import { program, type Tint, type YearControl } from './engine';
-import { AIR_MAX, FIELD, FIELD_DOTS, GLOW, LINE_MAX, QUIET_MAX } from './fieldShaders';
+import { AIR_MAX, FIELD, FIELD_DOTS, GLOW, LINE_MAX, QUIET_MAX, WAVE_FAR } from './fieldShaders';
 import { Sim, type Rgb } from './sim';
 import { Air } from './air';
 
@@ -192,7 +192,6 @@ export function mountField(o: Opts): Field | null {
       LF = layout(W / footBox.h, FOOT_LIFT);
       low.setLayout(LF);
     }
-    waveFor(Math.max(host.scrollHeight, document.documentElement.scrollHeight));
     quiet = [...host.querySelectorAll<HTMLElement>('[data-quiet]')].filter(el => el.offsetParent).map(el => {
       const b = place(el), pad = 10;
       return { x0: b.x - pad, y0: b.y - pad, x1: b.x + b.w + pad, y1: b.y + b.h + pad, k: parseFloat(el.dataset.quiet ?? '') || 0.7 };
@@ -227,16 +226,9 @@ export function mountField(o: Opts): Field | null {
   const tapPack = new Float32Array(12);
   const back = hex(BACKDROP);
 
-  let intro = still ? 99 : 0, raysIn = still ? 1 : 0, sleepy = 0, now = 0, waveAt = 99;
-  /** When the load-in wave (FIELD_DOTS) has reached the farthest dot on the page: the same sum as the shader's, for
-   *  the page's bottom corners, which are always the last to light. */
-  const waveEnd = () => waveAt;
-  const waveFor = (pageH: number) => {
-    const fx = LH.sun[0] / LH.aspect + 0.5, fy = LH.sun[1], aspect = W / heroBox.h;
-    const norm = Math.hypot(Math.max(fx, 1 - fx) * aspect, Math.max(fy, 1 - fy));
-    const far = Math.max(...[0, 1].map(x => Math.hypot((x - fx) * aspect, 1 - pageH / heroBox.h - fy))) / norm;
-    waveAt = INTRO.delay + far * INTRO.sweep + 0.18 + INTRO.dot + 0.1;
-  };
+  let intro = still ? 99 : 0, raysIn = still ? 1 : 0, sleepy = 0, now = 0;
+  /** When the load-in wave (FIELD_DOTS) has lit the last dot, the same sum as the shader's at its farthest. */
+  const waveAt = INTRO.delay + WAVE_FAR * INTRO.sweep + 0.18 + INTRO.dot + 0.1;
 
   /** The lakeside's own uniforms, for one of the two lakes. */
   const lakeUniforms = (sim: Sim, L: Layout, night: number) => {
@@ -386,7 +378,7 @@ export function mountField(o: Opts): Field | null {
     gl.uniform2f(U(d, 'uRadius'), DOT_RADIUS.min, DOT_RADIUS.max);
     gl.uniform3f(U(d, 'uLook'), EXPOSURE, INTRO.sweep, 0);
     gl.uniform2f(U(d, 'uIn'), INTRO.delay, INTRO.dot);
-    gl.uniform1f(U(d, 'uWave'), intro < waveEnd() ? 1 : 0);
+    gl.uniform1f(U(d, 'uWave'), intro < waveAt ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
 
