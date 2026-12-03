@@ -1,17 +1,17 @@
-import { ABOUT, EMAIL, FOOTER, HERO, NAME, NOW } from '../cobalt/copy';
+import { ABOUT, EMAIL, FOOTER, HERO, NAME, NOW, VELENIC } from '../cobalt/copy';
 import { BLOCK, SOCIAL } from '../block/copy';
 
 /* Every word the avenue look adds. The about, the email, the line and the links still come from the cobalt and block
    copy, so every look says the same things. Same rules: sentence case, no dashes, no city, no employer, Bryce's voice
    (the voice repo's check.py --prose passes on these), and the AI teammate stays unnamed. */
 
-export { ABOUT, EMAIL, FOOTER, HERO, NAME, NOW, SOCIAL };
+export { ABOUT, EMAIL, FOOTER, HERO, NAME, NOW, SOCIAL, VELENIC };
 
 export const AVENUE = {
   role: BLOCK.role,
   first: 'Bryce',
   last: 'Rambach',
-  open: 'Looking for a founding or product engineer role',
+  open: 'Founder, Velenic',
   art: 'A fine street grid drawn in thin ink lines, long blocks between the avenues, with one older street cutting across it on a diagonal.',
   nav: [
     { label: 'Work', href: '#work' },

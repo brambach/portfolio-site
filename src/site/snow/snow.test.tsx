@@ -92,7 +92,7 @@ describe('The snow home', () => {
     expect(within(footer).getByRole('img', { name: COPY.SNOW.footArt })).toBeInTheDocument();
     // Without the scroll story the snowman already has its head.
     expect(footer.querySelector('#sn-footHead')).not.toBeNull();
-    expect(within(footer).getByRole('link', { name: 'bryce.rambach@gmail.com' })).toHaveAttribute('href', 'mailto:bryce.rambach@gmail.com');
+    expect(within(footer).getByRole('link', { name: 'bryce@velenic.com' })).toHaveAttribute('href', 'mailto:bryce@velenic.com');
     expect(within(footer).getByRole('link', { name: 'the road' })).toHaveAttribute('href', '/work');
     expect(within(footer).getByRole('link', { name: 'the drive' })).toHaveAttribute('href', '/drive');
   });

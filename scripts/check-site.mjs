@@ -1,5 +1,5 @@
 /* The site's own check, run on every push (.github/workflows/test.yml) against the production build: every page of the
-   avenue look, on a phone and on a computer, must load with no script errors, pass axe's accessibility rules, and never
+   avenue look, on a phone and on a computer, must load with no script errors, pass axe's accessibility rules, draw nothing flat, and never
    scroll sideways. Run it locally after `npm run build`:  node scripts/check-site.mjs */
 import { spawn } from 'node:child_process';
 import { chromium, devices } from 'playwright';
@@ -48,6 +48,11 @@ for (const [size, opts] of Object.entries(SIZES)) {
       await page.waitForTimeout(600);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (wide > 1) failures.push(`${where}: scrolls sideways by ${wide}px`);
+      // A drawing squashed to nothing (a style lost to a sheet that loaded later, a box with no height) is a broken page.
+      const flat = await page.evaluate(() => [...document.querySelectorAll('canvas, [role="img"]')]
+        .filter(c => c.getClientRects().length && c.getBoundingClientRect().height < 2)
+        .map(c => c.className || c.parentElement?.className || c.tagName.toLowerCase()));
+      for (const f of flat) failures.push(`${where}: a drawing has no height (${f})`);
       for (const e of errors) failures.push(`${where}: ${e}`);
       if (motion === 'reduce') {
         // Measured at rest: under reduced motion nothing is mid-animation, so what axe sees is what's there.
@@ -66,4 +71,4 @@ if (failures.length) {
   console.error(`${failures.length} problems:\n` + failures.map(f => `  ${f}`).join('\n'));
   process.exit(1);
 }
-console.log(`${PAGES.length} pages, ${Object.keys(SIZES).length} sizes, with and without motion: no errors, no accessibility problems, nothing scrolls sideways`);
+console.log(`${PAGES.length} pages, ${Object.keys(SIZES).length} sizes, with and without motion: no errors, no accessibility problems, no flat drawings, nothing scrolls sideways`);

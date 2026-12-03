@@ -69,7 +69,7 @@ describe('The black and white home', () => {
     expect(navs).toHaveLength(2);
     for (const nav of navs) {
       const links = within(nav).getAllByRole('link');
-      expect(links.map(a => a.getAttribute('href'))).toEqual(['https://x.com/brycerambach', 'https://www.linkedin.com/in/bryce-rambach/', 'https://github.com/brambach', 'mailto:bryce.rambach@gmail.com']);
+      expect(links.map(a => a.getAttribute('href'))).toEqual(['https://x.com/brycerambach', 'https://www.linkedin.com/in/bryce-rambach/', 'https://github.com/brambach', 'mailto:bryce@velenic.com']);
       expect(links[0]).toHaveAccessibleName(expect.stringMatching(/^X/));
       expect(links[3]).toHaveAccessibleName('Email');
       links.forEach(a => expect(a.querySelector('svg')).not.toBeNull());
@@ -93,7 +93,7 @@ describe('The black and white home', () => {
     expect(container.querySelector('#work')).not.toBeNull();
     expect(container.querySelector('#about')).not.toBeNull();
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: 'bryce.rambach@gmail.com' })).toHaveAttribute('href', 'mailto:bryce.rambach@gmail.com');
+    expect(within(footer).getByRole('link', { name: 'bryce@velenic.com' })).toHaveAttribute('href', 'mailto:bryce@velenic.com');
     expect(within(footer).getByRole('link', { name: 'the road' })).toHaveAttribute('href', '/work');
     expect(within(footer).getByRole('link', { name: 'the drive' })).toHaveAttribute('href', '/drive');
   });

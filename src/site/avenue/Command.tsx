@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { tick } from './tick';
 
 /* The command bar. ⌘K (Ctrl K off a Mac) opens it on any page, and so does its key in the top bar, which is the way in
-   on a phone. It jumps to any project, opens the motion sandbox, copies the email, opens the resume and the links
+   on a phone. It jumps to any project, opens the motion sandbox, copies the email, and opens Velenic and the links
    elsewhere. The list is its own chunk (palette/Palette.tsx), fetched when the pointer comes near the key or a
    modifier goes down, so no page carries it until it's wanted. */
 

@@ -6,7 +6,7 @@ import { AVENUE, EMAIL, NAME, SOCIAL } from './copy';
 import { clamp, finePointer, glideLinks, onScroll, reduced, testing } from './feel';
 import { writeSprings } from './spring';
 import { onSound, setSound, soundOn } from './tick';
-import { PAPER } from './tone';
+import { TONES } from './tone';
 
 /* What every avenue page shares: the paper in the browser bar, the weighted scroll, the bar along the top, the logos
    and the arrows. */
@@ -16,8 +16,8 @@ export function useAvenuePage(title?: string) {
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'), before = meta?.content, was = document.title;
     const root = document.documentElement, paper = root.style.background;
-    if (meta) meta.content = PAPER;
-    root.style.background = PAPER;
+    if (meta) meta.content = TONES.light.bg;
+    root.style.background = TONES.light.bg;
     if (title) document.title = title;
     root.classList.add('av-root');
     writeSprings(root);

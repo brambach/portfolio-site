@@ -1,11 +1,12 @@
 import { projects } from '../projects/catalog';
 import { NAME } from './content';
-import { LOOK } from './look';
+import { AVENUE_PAGES, LOOK } from './look';
 import { movedTo, WORK_IDS } from './routes';
 import { TEAMMATE } from './block/teammate';
 import { PSYCHE } from './block/psyche';
 import { ARRO, STORY_IDS, STORIES, type Story } from './stories';
 import { SOCIAL } from './block/copy';
+import { VELENIC } from './cobalt/copy';
 
 /* What each page tells search engines and link previews: its title, a description, its address and its picture.
    The build writes a copy of index.html for every page with these filled in (see vite.config.ts), so they're there
@@ -14,7 +15,7 @@ import { SOCIAL } from './block/copy';
 
 export const ORIGIN = 'https://brycerambach.com';
 /** Bumped when the pictures change, so link previews fetch the new ones. */
-const V = 'h3';
+const V = 'h4';
 
 export type PageMeta = {
   /** Where the page's HTML goes in the build. */
@@ -29,7 +30,7 @@ export type PageMeta = {
   noindex?: boolean;
 };
 
-export const HOME_DESCRIPTION = "Bryce Rambach builds tools for AI agents. He's 22, finished a CS degree in May, and is looking for a founding engineer role at an early AI startup. Open to moving.";
+export const HOME_DESCRIPTION = 'Bryce Rambach builds AI systems and software that actually feel good to use. He runs Velenic, building custom AI teammates, tool syncs and internal ops software for growing teams in fixed 2 to 3 week sprints.';
 
 const firstSentence = (text: string) => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
 
@@ -39,7 +40,10 @@ export const HOME_META: PageMeta = {
   title: NAME,
   description: HOME_DESCRIPTION,
   // The card wears the same look as the home page, so switching LOOK switches it too.
-  ...(LOOK === 'avenue' ? {
+  ...(LOOK === 'world' ? {
+    image: `/og/home-world.jpg?v=${V}`,
+    imageAlt: 'Bryce Rambach’s name lit in small dots over a willow by a lake in autumn, drawn in glowing dots, with “I build AI systems and software that actually feel good to use.” under it',
+  } : LOOK === 'avenue' ? {
     image: `/og/home-avenue.jpg?v=${V}`,
     imageAlt: 'Bryce Rambach’s home page: his name in tall black letters across warm paper, over a fine street grid with one diagonal street, and “I fuss over the pixels, the motion and the code.” under it',
   } : LOOK === 'block' ? {
@@ -62,7 +66,7 @@ export const HOME_META: PageMeta = {
 
 export const PROJECT_META: PageMeta[] = WORK_IDS.map(id => {
   // In the black and white look and the avenue, Arro's page is a product page (SiteApp.tsx), so its preview says what that page says.
-  if (id === 'arro' && (LOOK === 'block' || LOOK === 'avenue')) return { file: 'projects/arro.html', path: '/projects/arro', title: `${ARRO.name.toLowerCase()}, ${NAME.toLowerCase()}`, description: ARRO.description, image: `${ARRO.og.src}?v=${V}`, imageAlt: ARRO.og.alt };
+  if (id === 'arro' && (LOOK === 'block' || AVENUE_PAGES)) return { file: 'projects/arro.html', path: '/projects/arro', title: `${ARRO.name.toLowerCase()}, ${NAME.toLowerCase()}`, description: ARRO.description, image: `${ARRO.og.src}?v=${V}`, imageAlt: ARRO.og.alt };
   const p = projects.find(project => project.id === id)!;
   return {
     file: `projects/${id}.html`,
@@ -113,7 +117,7 @@ export const PSYCHE_META: PageMeta = {
 
 /** In the avenue look the AI teammate's old named address shows the unnamed page (avenue/chapters.ts), so its preview
  *  is the unnamed one too. */
-const stories = LOOK === 'avenue' ? STORY_META.map(m => m.path === '/projects/jared' ? { ...TEAMMATE_META, file: m.file, path: m.path } : m) : STORY_META;
+const stories = AVENUE_PAGES ? STORY_META.map(m => m.path === '/projects/jared' ? { ...TEAMMATE_META, file: m.file, path: m.path } : m) : STORY_META;
 
 /** In the avenue look, a project page's link preview is a picture of its own first screen: the name in tall letters,
  *  its line and the top of its picture (scripts/og-cards.cjs makes them from the built pages). */
@@ -123,7 +127,8 @@ const AVENUE_CARDS: Record<string, string> = {
 const card = (m: PageMeta): PageMeta => {
   const id = m.path?.match(/^\/projects\/([\w-]+)$/)?.[1];
   const key = id === 'jared' ? 'ai-teammate' : id;
-  if (LOOK !== 'avenue' || !key || !AVENUE_CARDS[key]) return m;
+  if (!AVENUE_PAGES || !key || !AVENUE_CARDS[key]) return m;
+  if (LOOK === 'world') return { ...m, image: `/og/world/${key}.jpg?v=${V}`, imageAlt: `${AVENUE_CARDS[key]} on Bryce Rambach’s site: its name lit in small warm dots on a dark night, its line in italic under it, and the top of its picture` };
   return { ...m, image: `/og/avenue/${key}.jpg?v=${V}`, imageAlt: `${AVENUE_CARDS[key]} on Bryce Rambach’s site: its name in tall black letters on warm paper, its line in italic under it, and the top of its picture` };
 };
 
@@ -131,7 +136,10 @@ export const PAGES = [HOME_META, ...PROJECT_META, ...stories, TEAMMATE_META, PSY
 
 const attr = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-const PERSON = { '@type': 'Person', '@id': `${ORIGIN}/#bryce`, name: NAME, url: `${ORIGIN}/`, jobTitle: 'Product engineer', sameAs: SOCIAL.map(s => s.href) };
+const PERSON = {
+  '@type': 'Person', '@id': `${ORIGIN}/#bryce`, name: NAME, url: `${ORIGIN}/`, jobTitle: 'Founder', email: `mailto:${VELENIC.email}`,
+  worksFor: { '@type': 'Organization', name: VELENIC.name, url: VELENIC.href }, sameAs: [VELENIC.href, ...SOCIAL.map(s => s.href)],
+};
 
 /** What the page is, for search engines: the home is Bryce, and a project page is a piece of Bryce's work. */
 function jsonLd(page: PageMeta) {
