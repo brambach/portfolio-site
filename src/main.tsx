@@ -32,6 +32,9 @@ const showQuiet = path === '/next';
 const Entrance = lazy(() => import('./prototype/Entrance.tsx'));
 const PhotoEntrance = lazy(() => import('./prototype/PhotoEntrance.tsx'));
 const PreviousSite = lazy(() => import('./App.tsx'));
+// The lakeside, a living dot-drawn scene, on a page of its own (src/site/lakeside).
+const Lakeside = lazy(() => import('./site/lakeside/Page.tsx'));
+const showLakeside = path === '/lakeside';
 const showPrevious = window.location.pathname.replace(/\/$/, '') === '/previous';
 const showPhotoEntrance = window.location.pathname.replace(/\/$/, '') === '/entrance-still';
 const SceneLifecycleReview=import.meta.env.DEV?lazy(()=>import('./prototype/SceneLifecycleReview.tsx')):null;
@@ -50,6 +53,6 @@ if(import.meta.hot){
 appRoot.render(
   <StrictMode>
     <SiteAnalytics/>
-    {route&&!phoneReview&&!drivingReview&&!lifecycleReview?<SiteApp route={route}/>:<Suspense fallback={labMoved||toHome?null:<QuietIdleLoader />}>{labMoved||toHome?null:showGarage?<Garage/>:showProjectLab?<ProjectLab/>:phoneReview?<div style={{padding:16,background:"#202520",minHeight:"100svh"}}><iframe title="Phone viewport review" src="/drive" style={{display:"block",border:0,width:phoneLandscape?660:390,height:phoneLandscape?390:660}}/></div>:drivingReview&&DrivingInputReview?<DrivingInputReview/>:lifecycleReview&&SceneLifecycleReview?<SceneLifecycleReview/>:showQuiet ? <QuietIndex /> : showWork ? <SimplePortfolio /> : showPrevious ? <PreviousSite /> : showPhotoEntrance ? <PhotoEntrance /> : <Entrance />}</Suspense>}
+    {route&&!phoneReview&&!drivingReview&&!lifecycleReview?<SiteApp route={route}/>:<Suspense fallback={labMoved||toHome||showLakeside?null:<QuietIdleLoader />}>{labMoved||toHome?null:showGarage?<Garage/>:showProjectLab?<ProjectLab/>:phoneReview?<div style={{padding:16,background:"#202520",minHeight:"100svh"}}><iframe title="Phone viewport review" src="/drive" style={{display:"block",border:0,width:phoneLandscape?660:390,height:phoneLandscape?390:660}}/></div>:drivingReview&&DrivingInputReview?<DrivingInputReview/>:lifecycleReview&&SceneLifecycleReview?<SceneLifecycleReview/>:showLakeside ? <Lakeside /> : showQuiet ? <QuietIndex /> : showWork ? <SimplePortfolio /> : showPrevious ? <PreviousSite /> : showPhotoEntrance ? <PhotoEntrance /> : <Entrance />}</Suspense>}
   </StrictMode>,
 );

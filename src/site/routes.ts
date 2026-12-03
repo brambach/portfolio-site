@@ -16,7 +16,7 @@ export type StoryId = (typeof STORY_IDS)[number];
 
 /** Pages from before this design that are still linked from it (the drive and the road, under "Side quests") or
  *  that have their own reasons to stay. main.tsx serves them as before. */
-export const OLDER_PATHS = ['/work', '/drive', '/next', '/admin', '/previous', '/entrance-still', '/project-lab'] as const;
+export const OLDER_PATHS = ['/work', '/drive', '/next', '/admin', '/previous', '/entrance-still', '/project-lab', '/lakeside'] as const;
 /** Old links to the home page that open the road (`?mile=`) or the drive (the rest). */
 export const ROAD_KEYS = ['mile'] as const;
 export const DRIVE_KEYS = ['from', 'town', 'city', 'journey', 'forest'] as const;

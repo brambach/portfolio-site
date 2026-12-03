@@ -76,6 +76,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/lakeside",
+      "destination": "/index.html"
+    },
+    {
       "source": "/admin",
       "destination": "/index.html"
     }
