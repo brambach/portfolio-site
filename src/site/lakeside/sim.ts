@@ -54,7 +54,8 @@ export class Sim {
 
   /** Where the year is: which seasons, how far between them, and their colours and dress. */
   private seasons() {
-    const q = ((this.year / YEAR_SECONDS) % 1) * 4;
+    // `at`, not year % 1: a year wound back past its start (the warm up under reduced motion) is negative.
+    const q = this.at * 4;
     const i = Math.floor(q), f = q - i;
     const b = smooth(Math.max(0, (f - SEASON_HOLD) / (1 - SEASON_HOLD)));
     this.from = SEASONS[i % 4]; this.to = SEASONS[(i + 1) % 4]; this.blend = b;

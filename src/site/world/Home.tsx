@@ -6,29 +6,29 @@ import { A } from '../cobalt/parts';
 import { clamp, onScroll, reduced, testing } from '../avenue/feel';
 import { About, Board, Contact, More } from '../avenue/sections';
 import Spreads from '../avenue/Spreads';
-import { useScrollTone } from '../avenue/tone';
+import { paintPage, TONES } from '../avenue/tone';
 import Tune, { TUNE } from '../avenue/Tune';
 import Dial from './Dial';
 import { holidayNow, openingYear } from './holiday';
-import Lamp from './Lamp';
-import Scene, { type Control } from './Scene';
+import Field from './Field';
+import type { Field as FieldApi } from '../lakeside/field';
+import type { YearControl } from '../lakeside/engine';
 import { keptTint, tintOf, wear } from './tint';
 import { WORLD } from './copy';
 import '../avenue/fonts';
 import '../avenue/avenue.css';
 import './world.css';
 
-/* The home page in the living world. The whole site stands on the lakeside (src/site/lakeside): a willow on a hill
-   above a lake, drawn in small glowing dots, turning through the year. It fills the first screen, the name is lit over
-   it in the same dots, and a row of dots under the line turns the year by hand. Through the holidays winter brings a
-   night with lights in the willow.
+/* The home page in the living world. The whole page stands on one panel of glowing dots (Field.tsx, lakeside/field.ts):
+   a willow on a hill above a lake fills the first screen, turning through the year; down the middle the panel is the
+   night air, with the season drifting through it (petals, fireflies, leaves, snow); and at the end the lake comes
+   back, later in the evening, behind the email. It's one canvas and one grid of dots from top to bottom, blended in
+   the shader, so there is no edge anywhere between the three.
 
-   Everything under it is the same panel, unlit: the night of the lake's backdrop with a faint grid of dots, which the
-   pointer lights as it passes (Lamp.tsx). The sections are the avenue's (sections.tsx, Spreads.tsx), set in the
-   night and lit by whatever the lake is showing: the page takes the scene's light, accent and sky as it turns
-   (tint.ts), so a section read in autumn is lit amber and in the holiday lamp warm. The numbers are lit on dots
-   (DotDigits.tsx) and the pictures come up out of dots (DotPic.tsx). At the end of the page the lake comes back, later
-   that night. */
+   The words sit on it. The dots under them dim (data-quiet), and the page's rules are rows of the same dots, lit
+   (data-rule), lighting up under a hover (data-glow). The page wears the lake's light as the year turns (tint.ts),
+   so a section read in autumn is lit amber and in the holiday lamp warm. The numbers are lit on dots (DotDigits.tsx)
+   and the portrait comes up out of dots (DotPic.tsx). */
 
 /** The line, with "feel good to use" set in the serif italic. It opens the motion sandbox (Tune.tsx). */
 function Line({ text }: { text: string }) {
@@ -58,13 +58,22 @@ const heroLift = (aspect: number) => (aspect < 0.8 ? 0.17 : aspect < 1.2 ? 0.1 :
 
 export default function Home() {
   const root = useRef<HTMLDivElement>(null), hero = useRef<HTMLElement>(null), inner = useRef<HTMLDivElement>(null);
-  const control = useRef<Control | null>(null), back = useRef<Control | null>(null);
+  const hud = useRef<HTMLSpanElement>(null);
+  const control = useRef<YearControl | null>(null), field = useRef<FieldApi | null>(null);
+  const [state, setState] = useState<'wait' | 'on' | 'off'>('wait');
   const [holiday, setHoliday] = useState(holidayNow);
   const [start] = useState(() => openingYear(holiday));
   const [again] = useState(() => seenBefore('home'));
   useEffect(() => markSeen('home'), []);
   useAvenuePage();
-  useScrollTone(root);
+  // The page is night all the way down; the panel under it does the rest.
+  useEffect(() => {
+    const r = root.current;
+    if (!r) return;
+    r.style.setProperty('--bgc', TONES.dark.bg);
+    r.style.setProperty('--fgc', TONES.dark.fg);
+    paintPage(1);
+  }, []);
 
   // The page wears what the lake shows: the last tint the visit saw until the scene reports its own.
   useEffect(() => { if (root.current) wear(root.current, keptTint()); }, []);
@@ -87,7 +96,7 @@ export default function Home() {
       if (key === last) return;
       last = key;
       return () => {
-        control.current?.sleep(p);
+        field.current?.sleep(p);
         if (!still) i.style.transform = `translate3d(0, ${(-p * H * 0.18).toFixed(1)}px, 0)`;
         i.style.opacity = String(Math.max(0, 1 - p * 1.6).toFixed(3));
         bar.style.setProperty('--dock', gone ? '1' : '0');
@@ -102,20 +111,20 @@ export default function Home() {
     if (hash && ['work', 'about', 'contact'].includes(hash)) document.getElementById(hash)?.scrollIntoView();
   }, []);
 
-  const night = holiday ? 0.82 : 0.4;
-  return <div className={`av wd wd-home${again ? ' again' : ''}`} ref={root} data-tone="dark">
+  return <div className={`av wd wd-home${again ? ' again' : ''}`} ref={root} data-tone="dark" data-field={state}>
+    <Field host={root} hud={hud} start={start} holiday={holiday} lift={heroLift} year={control} field={field} onTint={onTint} onState={setState} />
     <TopBar home />
-    <Lamp />
     <main id="main">
       <section className="wd-hero" ref={hero} id="top" data-tone="dark" aria-labelledby="wd-name">
-        <Scene className="wd-world" label={WORLD.art} start={start} holiday={holiday} play hud control={control} onTint={onTint} lift={heroLift} />
+        <div className="wd-world" role="img" aria-label={WORLD.art} />
+        <span className="wd-hud av-mono" ref={hud} aria-hidden="true" data-quiet="0.86" />
         <div className="wd-hero-in av-wrap" ref={inner}>
-          <p className="wd-meta av-mono"><span>{AVENUE.role}</span><span className="open">{AVENUE.open}</span></p>
+          <p className="wd-meta av-mono"><span data-quiet="0.8">{AVENUE.role}</span><span className="open" data-quiet="0.8">{AVENUE.open}</span></p>
           <Name />
           <div className="wd-hero-foot">
             <div className="wd-hero-words">
-              <p className="wd-line"><Line text={HERO.line} /></p>
-              <p className="wd-now">{HERO.now[0]} <A href={VELENIC.href} className="wd-velenic">{VELENIC.name}</A>{HERO.now[1]}</p>
+              <p className="wd-line" data-quiet="0.45"><Line text={HERO.line} /></p>
+              <p className="wd-now" data-quiet="0.45">{HERO.now[0]} <A href={VELENIC.href} className="wd-velenic">{VELENIC.name}</A>{HERO.now[1]}</p>
               <Logos className="av-logos wd-logos" />
             </div>
             <Dial control={control} holiday={holiday} onHoliday={setHoliday} />
@@ -127,6 +136,6 @@ export default function Home() {
       <More />
       <About />
     </main>
-    <Contact scene={<Scene className="wd-later" label={WORLD.later} start={night} holiday={holiday} pace={0} play control={back} lazy />} />
+    <Contact field />
   </div>;
 }

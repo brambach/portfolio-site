@@ -14,7 +14,7 @@ attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
-const COMMON = `
+export const COMMON = `
 precision highp float;
 float h21(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
@@ -34,7 +34,9 @@ float fbm(vec2 p) {
 }
 `;
 
-export const SCENE = `${COMMON}
+/** Everything the lakeside is drawn with, less a main(): the classic box (SCENE, below) and the page's field
+ *  (field.ts) both call lakeside(). */
+export const SCENE_LIB = `${COMMON}
 #define MAXP ${MAX_PARTICLES}
 uniform vec2 uGrid;
 uniform float uAspect;
@@ -58,6 +60,7 @@ uniform float uLights;   // the holiday lights: in the willow, on the swing's ro
 uniform vec4 uShoot;     // a shooting star: where it started, its age, and whether it's on
 
 float PX;                // one dot, in scene units
+float ROWS;              // dots from the bottom of the scene's box to its top
 vec3 S;                  // the moon and the stars, which the willow hides
 vec3 E;                  // light that shines on its own (bulbs, windows, stars' glints), added after the night dims the rest
 const vec3 WARM = vec3(1.0, 0.72, 0.42);
@@ -80,7 +83,7 @@ vec3 sky(vec2 p) {
   c += uLight * (0.5 * exp(-r * r * 160.0) + 0.1 * exp(-r * 5.0)) * (1.0 - 0.85 * uNight);
   // At night the sun is a small moon, and the sky fills with stars that each keep their own slow twinkle.
   S += vec3(0.86, 0.88, 1.0) * uNight * (1.1 * (1.0 - smoothstep(0.013, 0.02, r)) + 0.16 * exp(-r * 12.0));
-  float sh = h21(floor(p * uGrid.y) + 71.0);
+  float sh = h21(floor(p * ROWS) + 71.0);
   float star = step(0.988, sh) * smoothstep(hz + 0.05, hz + 0.3, p.y) * (0.55 + 0.45 * sin(uTime * (0.4 + sh * 2.5) + sh * 90.0));
   S += vec3(0.92, 0.93, 1.0) * star * uNight * 0.75;
   float cl = fbm(vec2(p.x * 1.5 + uTime * 0.006, p.y * 6.0 - uTime * 0.002));
@@ -398,11 +401,9 @@ vec3 snowfall(vec2 p, vec3 c) {
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
-void main() {
-  vec2 cell = floor(gl_FragCoord.xy);
-  vec2 uv = (cell + 0.5) / uGrid;
-  vec2 p = vec2((uv.x - 0.5) * uAspect, uv.y);
-  PX = 1.0 / uGrid.y;
+/** The lakeside at p (scene units: x centred, y 0 at the bottom of the box to 1 at its top), before the vignette and
+    the dither. The caller sets PX and ROWS first. */
+vec3 lakeside(vec2 p, vec2 cell) {
   float hz = uTree.w;
   E = vec3(0.0); S = vec3(0.0);
   vec3 c = sky(p);
@@ -442,6 +443,18 @@ void main() {
     E += vec3(0.95, 0.95, 1.0) * cover(d - 0.0016) * t * t * uShoot.w * smoothstep(0.9, 0.5, uShoot.z);
   }
   c += E + S * (1.0 - clamp(shade * 4.0, 0.0, 1.0));
+  return c;
+}
+`;
+
+export const SCENE = `${SCENE_LIB}
+void main() {
+  vec2 cell = floor(gl_FragCoord.xy);
+  vec2 uv = (cell + 0.5) / uGrid;
+  vec2 p = vec2((uv.x - 0.5) * uAspect, uv.y);
+  PX = 1.0 / uGrid.y;
+  ROWS = uGrid.y;
+  vec3 c = lakeside(p, cell);
   // A soft vignette so the corners sink into the backdrop.
   vec2 v = (uv - 0.5) * vec2(1.0, 1.1);
   c *= 1.0 - 0.55 * pow(dot(v, v) * 1.6, 1.4);

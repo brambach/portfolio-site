@@ -46,7 +46,7 @@ function Spread({ w, i }: { w: Work; i: number }) {
   }, []);
 
   return <li className={`av-sp${inView ? ' in' : ''}`} id={`work-${w.id}`}>
-    <div className="av-sp-text">
+    <div className="av-sp-text" data-quiet="0.62">
       <p className="av-sp-head"><Bullet n={i + 1} /><span className="av-mono">{w.kind}</span></p>
       <h3 className="av-sp-name">{w.href ? <a href={w.href}><span data-handover-title={w.id}>{w.name}</span></a> : w.name}</h3>
       <p className="av-sp-line">{w.line}</p>
@@ -54,7 +54,7 @@ function Spread({ w, i }: { w: Work; i: number }) {
       {w.href && <a href={w.href} className="av-link" aria-label={`${AVENUE.read}: ${w.name}`} data-magnet=""><Roll text={AVENUE.read} /><Arrow dir="e" /></a>}
     </div>
     <figure className="av-sp-fig">
-      <div className={`av-sp-plate av-sp-${w.id}${ready ? ' ready' : ''}`} ref={plate} data-handover={w.href ? w.id : undefined} role="group" aria-label={label}>
+      <div className={`av-sp-plate av-sp-${w.id}${ready ? ' ready' : ''}`} ref={plate} data-handover={w.href ? w.id : undefined} role="group" aria-label={label} data-quiet="0.9" data-rule="0.3" data-glow="">
         {near && <Suspense fallback={null}><Ready on={drawn}><Demo /></Ready></Suspense>}
         <div className="av-sp-poster" aria-hidden={near ? true : undefined}>
           <Pic src={w.img} alt={w.alt} sizes="(max-width: 760px) calc(100vw - 40px), 60vw" loading="lazy" decoding="async" />
@@ -87,7 +87,7 @@ export default function Spreads() {
 
   return <section id="work" className="av-work av-spreads" data-tone="dark" aria-labelledby="av-work">
     <div className="av-wrap">
-      <div className="av-sec"><h2 id="av-work" className="av-label">{AVENUE.work}</h2><span className="av-label">{nn(list.length - 1)}</span></div>
+      <div className="av-sec" data-rule=""><h2 data-quiet="0.7" id="av-work" className="av-label">{AVENUE.work}</h2><span className="av-label">{nn(list.length - 1)}</span></div>
       <ol className="av-sps">{list.map((w, i) => <Spread key={w.id} w={w} i={i} />)}</ol>
     </div>
   </section>;

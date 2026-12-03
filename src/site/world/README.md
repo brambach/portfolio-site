@@ -10,19 +10,46 @@ Play with it:
 - The star switches the holiday lights. Through December to Twelfth Night they're on by default: winter brings a
   night with lights in the willow, on the swing's ropes and in the windows across the lake.
 - Tap the lake for a ring, the willow to shake the season out of it, and the night sky for a shooting star.
-- On a computer the pointer carries a little light over the lake and over the dots of the page itself.
+- On a computer the pointer carries a little light over the dots, and lights the rules of whatever it rests on (keyboard
+  focus does the same). The falling things in the night air step aside for it; the fireflies come nearer.
+- Tap the page anywhere that isn't words or a control and a ring goes out through the dots.
 
-Handy addresses: `/?glow=1` or `/?glow=0` forces the lights, `/?year=0.3` opens in summer, `/?perf` adds the frame time
-to the readout.
+Handy addresses: `/?glow=1` or `/?glow=0` forces the lights, `/?year=0.3` opens in summer, `/?hold` stops the year,
+`/?perf` adds the frame and GPU times to the readout and exposes `window.__field.stats()`.
+
+## One field from the top to the bottom
+
+The home stands on one panel of dots, not a picture in the hero, a wallpaper down the middle and another picture in the
+footer. `lakeside/field.ts` draws it, `lakeside/fieldShaders.ts` holds its shaders and `world/Field.tsx` puts it on the
+page:
+
+- The lakeside fills the hero, the night air fills the middle, and the lake comes back (mirrored, willow on the right)
+  behind the footer. They are blended per dot in one shader, so there's no edge between them to find.
+- The air carries the season: petals in spring, fireflies in summer, leaves in autumn, snow in winter, mixed as the year
+  turns (`lakeside/air.ts`). They sit behind the page, so a scroll moves them a little slower than the words.
+- The field reads the page. Anything marked `data-quiet="k"` dims the dots under it by k, so words always sit on a quiet
+  patch. Anything marked `data-rule` has its borders drawn as a row of lit dots (CSS makes the real borders
+  transparent while the field is on), swept in the first time they're seen. `data-glow` lights an element's rules in
+  the scene's glow on hover and focus.
+- The canvas is a band a little taller than the screen that scrolls with the page and is moved back once a dot's worth
+  each frame, so scrolling never lags behind it.
+- When only the air is on screen and nothing moves, it draws every other frame; if frames run slow for a few seconds it
+  draws at three quarters, then half, the resolution.
+- Reduced motion: one still frame, redrawn only on scroll and resize, with the air's things held where they are.
+- No WebGL, or a test: `data-field="off"`, and the page falls back to the plain night with the CSS dots.
+
+`npm run check:world -- <url>` measures it on the rendered pixels: the brightness step at the hero's end and the
+footer's top, contrast for every line of text in each season, and frame times.
 
 Where things are:
 
 - `Home.tsx`: the page. The sections under the hero are the avenue's (`avenue/sections.tsx`, `avenue/Spreads.tsx`), which
   switch to dots where this look asks.
-- `Scene.tsx`: the lakeside as an instrument (pointer light, taps). `Dial.tsx`: the year by hand. `holiday.ts`: when
+- `Field.tsx`: the home's ground (above). `Scene.tsx`: the lakeside as an instrument (pointer light, taps), used by the
+  404 page. `Dial.tsx`: the year by hand. `holiday.ts`: when
   the lights are on and where the year opens.
 - `tint.ts`: the scene's light, accent and sky as `--glow`, `--acc` and `--sky` on the page, kept for the visit so a
   project page opened later reads in the same light.
 - `DotDigits.tsx`: numbers lit on a 5 by 7 dot panel. `DotPic.tsx`: a picture drawn as dots that resolves into itself.
-  `Lamp.tsx`: the pointer's light over the page's dot grid. `glyphs.tsx`: the little dot pictures in the dial.
+  `Lamp.tsx`: the pointer's light over the dot grid on the project pages. `glyphs.tsx`: the little dot pictures in the dial.
 - `world.css`: all of the look. The big names are lit in dots with a mask, so they stay real text.

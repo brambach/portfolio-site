@@ -34,8 +34,27 @@ describe('The living world home', () => {
     expect(screen.getByRole('heading', { name: AV.AVENUE.more })).toBeInTheDocument();
     expect(document.getElementById('about')).not.toBeNull();
     expect(document.getElementById('contact')).not.toBeNull();
-    // The numbers are pictures of dots; the real figures are there for a screen reader.
-    expect(screen.getAllByText('53,793').length).toBeGreaterThan(0);
+    // The numbers are pictures of dots; each button says its real figure and what it counts.
+    expect(screen.getByRole('button', { name: `53,793, ${AV.NUMBERS[3].k}` })).toBeInTheDocument();
+  });
+
+  it('stands on one field of dots: the words keep it quiet under them and the rules are drawn in it', () => {
+    const { container } = render(<Home />);
+    const home = container.querySelector('.wd-home')!;
+    // Without WebGL (as here) the field stands aside and the page keeps its own dots and rules.
+    expect(home).toHaveAttribute('data-field', 'off');
+    expect(container.querySelector('.wd-field canvas')).not.toBeNull();
+    // One lake at each end, both for a screen reader, and no canvas of their own.
+    expect(screen.getByRole('img', { name: WORLD.art })).toBeInTheDocument();
+    expect(container.querySelectorAll('canvas')).toHaveLength(1 + container.querySelectorAll('.wd-dp canvas').length);
+    // The eyebrow, the readout, every section's name, the demos and the footer's small print keep the dots quiet.
+    for (const sel of ['.wd-meta span', '.wd-hud', '#av-work', '#av-num', '#av-more', '#av-about', '#av-hello', '.av-sp-plate', '.av-fine', '.av-mail']) {
+      for (const el of container.querySelectorAll(sel)) expect(Number(el.getAttribute('data-quiet')), sel).toBeGreaterThan(0.4);
+    }
+    // Every rule the sections had is a row of the field's dots now, and the ones you can point at light up.
+    expect(container.querySelectorAll('.av-sec[data-rule]').length).toBe(container.querySelectorAll('.av-sec').length);
+    expect(container.querySelectorAll('.av-board-grid li[data-rule][data-glow]')).toHaveLength(AV.NUMBERS.length);
+    expect(container.querySelectorAll('.av-rows li[data-rule][data-glow]').length).toBeGreaterThan(3);
   });
 
   it('turns the year from a slider and a glyph per season, and switches the lights', () => {

@@ -214,7 +214,7 @@
 .dv2-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dv2-title { font-size: 15px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
 .dv2-agent { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: rgba(27, 27, 25, .06); font-size: 11.5px; font-weight: 600; }
-.dv2-agent span { position: relative; z-index: 1; padding: 4px 10px; text-align: center; white-space: nowrap; color: var(--dm); transition: color .3s var(--soft); }
+.dv2-agent span { position: relative; z-index: 1; padding: 4px 10px; text-align: center; white-space: nowrap; color: #5f5e59; transition: color .3s var(--soft); }
 .dv2-agent:not(.codex) span:first-of-type, .dv2-agent.codex span:last-of-type { color: var(--dk); }
 .dv2-agent i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px rgba(27, 27, 25, .04); transition: transform var(--sp-detent-t, .35s) var(--sp-detent, ease-out); }
 .dv2-agent.codex i { transform: translate3d(100%, 0, 0); }
