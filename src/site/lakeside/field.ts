@@ -53,7 +53,7 @@ type Opts = {
 };
 
 /** How far past the screen the band reaches, above and below, as a part of the screen's height. */
-const OVER = 0.2;
+const OVER = 0.12;
 const WARM = 20;
 /** How far into the night the footer's lake is, and how low it sits in its box (the water under the email). */
 const DUSK = 0.45;
@@ -192,6 +192,7 @@ export function mountField(o: Opts): Field | null {
       LF = layout(W / footBox.h, FOOT_LIFT);
       low.setLayout(LF);
     }
+    waveFor(Math.max(host.scrollHeight, document.documentElement.scrollHeight));
     quiet = [...host.querySelectorAll<HTMLElement>('[data-quiet]')].filter(el => el.offsetParent).map(el => {
       const b = place(el), pad = 10;
       return { x0: b.x - pad, y0: b.y - pad, x1: b.x + b.w + pad, y1: b.y + b.h + pad, k: parseFloat(el.dataset.quiet ?? '') || 0.7 };
@@ -226,7 +227,16 @@ export function mountField(o: Opts): Field | null {
   const tapPack = new Float32Array(12);
   const back = hex(BACKDROP);
 
-  let intro = still ? 99 : 0, raysIn = still ? 1 : 0, sleepy = 0, now = 0;
+  let intro = still ? 99 : 0, raysIn = still ? 1 : 0, sleepy = 0, now = 0, waveAt = 99;
+  /** When the load-in wave (FIELD_DOTS) has reached the farthest dot on the page: the same sum as the shader's, for
+   *  the page's bottom corners, which are always the last to light. */
+  const waveEnd = () => waveAt;
+  const waveFor = (pageH: number) => {
+    const fx = LH.sun[0] / LH.aspect + 0.5, fy = LH.sun[1], aspect = W / heroBox.h;
+    const norm = Math.hypot(Math.max(fx, 1 - fx) * aspect, Math.max(fy, 1 - fy));
+    const far = Math.max(...[0, 1].map(x => Math.hypot((x - fx) * aspect, 1 - pageH / heroBox.h - fy))) / norm;
+    waveAt = INTRO.delay + far * INTRO.sweep + 0.18 + INTRO.dot + 0.1;
+  };
 
   /** The lakeside's own uniforms, for one of the two lakes. */
   const lakeUniforms = (sim: Sim, L: Layout, night: number) => {
@@ -376,6 +386,7 @@ export function mountField(o: Opts): Field | null {
     gl.uniform2f(U(d, 'uRadius'), DOT_RADIUS.min, DOT_RADIUS.max);
     gl.uniform3f(U(d, 'uLook'), EXPOSURE, INTRO.sweep, 0);
     gl.uniform2f(U(d, 'uIn'), INTRO.delay, INTRO.dot);
+    gl.uniform1f(U(d, 'uWave'), intro < waveEnd() ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
 
@@ -449,12 +460,15 @@ export function mountField(o: Opts): Field | null {
       const want = hoverBox && onEdge(l, hoverBox) ? 1 : 0;
       l.hot += (want - l.hot) * Math.min(1, dt * (want ? 14 : 5));
     }
-    // Only air on the screen, nothing moving it, nothing under the pointer: every other frame is plenty for things
-    // drifting a few px a second, and it halves the work while someone is reading.
-    const lakes = heroBox.y + heroBox.h * 1.1 > sy || (foot && footBox.y - vh * 0.75 < sy + vh);
-    quietFrames = dy || ptr.k > 0.01 || taps.length || lakes ? 0 : quietFrames + 1;
+    // While nobody is doing anything (no scroll, no pointer moving, no tap, no rule sweeping or warming, no year being
+    // turned, the load-in over), every other frame is plenty: the willow sways and the air drifts a few px a second,
+    // and it halves the work while someone reads. Anything a person does brings back every frame at once.
+    const ptrMoving = Math.hypot(ptr.vx, ptr.vy) > 4 || Math.abs((ptr.on ? 1 : 0) - ptr.k) > 0.01;
+    const rulesMoving = lines.some(l => (l.born >= 0 && t - l.born < 1200) || (l.hot > 0.005 && l.hot < 0.995));
+    const busy = dy || ptrMoving || taps.length || rulesMoving || intro < waveAt || top.target !== null;
+    quietFrames = busy ? 0 : quietFrames + 1;
     odd = !odd;
-    if (quietFrames > 30 && odd) stats.skipped++;
+    if (quietFrames > 20 && odd) stats.skipped++;
     else draw();
     readGpu();
     adapt();

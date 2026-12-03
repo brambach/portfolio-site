@@ -171,6 +171,8 @@ void main() {
     c = mix(c, mix(uLineCol * 0.36, uGlowCol * 0.95, hot), min(1.0, line * 1.6));
     light = max(light, line);
   }
+  // Each dot's own small difference in brightness, like the LEDs of a real panel (once per dot, here, not per pixel).
+  c *= 0.9 + 0.1 * h21(cell + 5.0);
   float L = ${DITHER_LEVELS.toFixed(1)};
   c = floor(max(c, 0.0) * L + bayer4(cell)) / L;
   gl_FragColor = vec4(c, light);
@@ -206,6 +208,7 @@ uniform vec3 uBack;
 uniform vec2 uRadius;
 uniform vec3 uLook;      // exposure, wave sweep seconds, unused
 uniform vec2 uIn;        // wave delay, each dot's arrival seconds
+uniform float uWave;     // 1 while the load-in wave is still crossing some part of the page, then 0
 
 void main() {
   vec2 fc = vec2(gl_FragCoord.x, uCanvasH - gl_FragCoord.y);
@@ -218,22 +221,25 @@ void main() {
   vec3 c = s.rgb * uLook.x;
   float light = s.a;
   vec3 glow = texture2D(uGlow, tuv).rgb;
-  // The wave of the load-in, out from the sun across the hero and on down the page.
-  float W = uTex.x * uPitch;
-  vec2 hv = vec2((col + 0.5) * uPitch / W, 1.0 - (uRow0 + j + 0.5) * uPitch / uHeroH);
-  float aspect = W / uHeroH;
-  float far = length((hv - uFrom) * vec2(aspect, 1.0)) / length(vec2(max(uFrom.x, 1.0 - uFrom.x) * aspect, max(uFrom.y, 1.0 - uFrom.y)));
-  float wait = uIn.x + far * uLook.y + h21(vec2(col, uRow0 + j)) * 0.18;
-  float k = clamp((uIntro - wait) / uIn.y, 0.0, 1.0);
-  k = 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k);
+  // The wave of the load-in, out from the sun across the hero and on down the page. Once it has crossed the whole
+  // page this is skipped (the same for every pixel, so it costs nothing to ask).
+  float k = 1.0;
+  if (uWave > 0.5) {
+    float W = uTex.x * uPitch;
+    vec2 hv = vec2((col + 0.5) * uPitch / W, 1.0 - (uRow0 + j + 0.5) * uPitch / uHeroH);
+    float aspect = W / uHeroH;
+    float far = length((hv - uFrom) * vec2(aspect, 1.0)) / length(vec2(max(uFrom.x, 1.0 - uFrom.x) * aspect, max(uFrom.y, 1.0 - uFrom.y)));
+    float wait = uIn.x + far * uLook.y + h21(vec2(col, uRow0 + j)) * 0.18;
+    k = clamp((uIntro - wait) / uIn.y, 0.0, 1.0);
+    k = 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k);
+  }
   float lum = dot(c, vec3(0.299, 0.587, 0.114));
   float r = mix(uRadius.x, uRadius.y, sqrt(clamp(lum * 1.2, 0.0, 1.0))) * (0.55 + 0.45 * k);
   float d = length(local) / uPitch;
   float aa = 0.8 / uPitch;
   float dotA = (1.0 - smoothstep(r - aa, r + aa, d)) * k;
   float halo = exp(-d * d * 10.0) * 0.22 * k;
-  float led = 0.9 + 0.1 * h21(vec2(col, uRow0 + j) + 5.0);
-  vec3 col3 = uBack + glow * smoothstep(0.0, 1.0, k) + c * led * (dotA + halo) * light;
+  vec3 col3 = uBack + glow * smoothstep(0.0, 1.0, k) + c * (dotA + halo) * light;
   gl_FragColor = vec4(col3, 1.0);
 }
 `;
