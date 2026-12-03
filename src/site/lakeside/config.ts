@@ -66,8 +66,8 @@ export const PALETTES: Record<'spring' | 'summer' | 'autumn' | 'winter', Palette
     leafA: '#ffb54a', leafB: '#d4502f', grassA: '#c9a24e', grassB: '#57433a', light: '#ffbb78', bark: '#4b2f42', accent: '#ff7a45',
   },
   winter: {
-    skyTop: '#1d1946', skyMid: '#625aae', skyLow: '#dccbf3', far: '#433a76', water: '#5d86bd',
-    leafA: '#d6cff2', leafB: '#8a7fba', grassA: '#ece8fc', grassB: '#8e88bd', light: '#ffdcbc', bark: '#4b3d60', accent: '#ffffff',
+    skyTop: '#1a1640', skyMid: '#4e4796', skyLow: '#b4a3d8', far: '#3a3268', water: '#4a73a8',
+    leafA: '#b9b1de', leafB: '#6f659f', grassA: '#b4aedb', grassB: '#5d5890', light: '#ffdcbc', bark: '#4b3d60', accent: '#ffffff',
   },
 };
 

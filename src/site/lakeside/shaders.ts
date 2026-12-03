@@ -189,7 +189,7 @@ vec3 willow(vec2 p, vec3 c, vec2 cell) {
     float bloom = step(h21(cell * 0.71 + 3.0), 0.16 * uDress.y) * a;
     lc = mix(lc, uAccent, bloom);
     float frost = uDress.w * smoothstep(-0.1, 0.5, q.y) * crownA;
-    lc = mix(lc, vec3(0.93, 0.92, 1.0), frost * 0.85);
+    lc = mix(lc, vec3(0.8, 0.79, 0.94), frost * 0.75);
     c = mix(c, lc, a);
   }
   return c;
@@ -227,7 +227,7 @@ vec3 grass(vec2 p, vec3 c, float g) {
   // Snow: a soft white layer that settles from the top of the grass down.
   float snow = uDress.w;
   float lay = smoothstep(snow * 0.35, snow * 0.35 - 0.06, g - p.y + blades * 0.02) * step(0.01, snow);
-  vec3 sc = mix(vec3(0.74, 0.72, 0.92), vec3(0.97, 0.96, 1.0), 1.0 - depth * 0.8) * (0.9 + 0.1 * blades);
+  vec3 sc = mix(vec3(0.3, 0.28, 0.5), vec3(0.66, 0.64, 0.84), 1.0 - depth * 0.9) * (0.9 + 0.1 * blades);
   gc = mix(gc, sc, max(lay, snow * 0.65) * smoothstep(0.0, 0.2, snow));
   return mix(c, gc, a);
 }
