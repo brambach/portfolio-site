@@ -4,6 +4,7 @@ import { homeHref } from '../routes';
 import { Arrow, Roll, TopBar, useAvenuePage } from './Chrome';
 import Odo from './Odo';
 import { LOOK } from '../look';
+import MiniButterfly from '../world/MiniButterfly';
 import DotDigits from '../world/DotDigits';
 import { holidayNow } from '../world/holiday';
 import Scene from '../world/Scene';
@@ -43,7 +44,7 @@ export default function NotFound() {
       <div className="av-wrap av-hero-in">
         <p className="av-hero-meta av-mono"><span>Not found</span></p>
         <p className="nf-num"><Num value="404" go={go} /><span className="av-vh">404</span></p>
-        <h1 className="nf-h">Nothing here.</h1>
+        <h1 className="nf-h">Nothing here.{WORLD && <MiniButterfly className="nf-bf" />}</h1>
         <p className="av-lead">This address doesn’t go anywhere. It might be an old link, or a typo.</p>
         <p className="nf-ways">
           <a href={homeHref(search)} className="pg-pill"><Arrow dir="w" /><Roll text="Back to the home page" /></a>

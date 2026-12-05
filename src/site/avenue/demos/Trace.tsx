@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { tick } from '../tick';
-import { Again, code, instant, useScript, useSeen } from './kit';
+import { Again, beat as demoBeat, code, instant, useScript, useSeen } from './kit';
 import './demos.css';
 
 /* Trace, playable. Three sessions from Trace's own public demo (made up, in a made up budgeting app called ledger),
@@ -45,7 +45,7 @@ export default function Trace() {
     if (!ready || done !== 'none') return;
     tick('detent');
     setDone(how);
-    if (how === 'local') script.play([[1100, () => { setHeld(true); tick('soft'); }]]);
+    if (how === 'local') script.play([[1100, () => { setHeld(true); tick('soft'); demoBeat('trace', 'double'); }]]);
   };
 
   return <div className="dm tr" ref={box}>

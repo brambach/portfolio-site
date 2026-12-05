@@ -26,6 +26,12 @@ const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.st
 
 type Quests = { work?: number; drive?: number; given?: number };
 
+/** The visitor's butterfly, if they have one, without counting a visit (for the other pages). */
+export function saved(): Specimen | null {
+  const s = read<Specimen>(KEY);
+  return s && isSpecies(s.species) && Number.isFinite(s.seed) ? s : null;
+}
+
 /** The road (/work) and the drive (/drive) leave a mark, so the next hatch on the home page can be the green one. */
 export function markQuest(which: 'work' | 'drive') {
   const q = read<Quests>(QUESTS) ?? {};

@@ -4,6 +4,11 @@ import { reduced, testing } from '../feel';
 /* What the four demos on the home share: a way to play a short script of steps, a way to know when a demo has come
    into view, and the rule that under reduced motion (and in tests) every script lands at once. */
 
+/** Tells the page something happened in a demo (the butterfly answers it: lakeside/butterfly.ts). */
+export function beat(id: string, kind: 'flick' | 'step' | 'glint' | 'double') {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('wd:demo-beat', { detail: { id, kind } }));
+}
+
 /** No waiting: every step happens at once. */
 export const instant = () => reduced() || testing();
 

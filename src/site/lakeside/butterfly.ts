@@ -19,8 +19,12 @@ export type Scene = {
   branch: { x: number; y: number };
   /** The swing seats, page px, and a push for the swing. */
   seats: { x: number; y: number; nudge: (k: number) => void }[];
-  /** The page's rules and the corners of the demos, where it can rest, page px. */
-  perches: { x: number; y: number }[];
+  /** The page's rules and the corners of the demos, where it can rest, page px, and the element each belongs to. */
+  perches: { x: number; y: number; el?: Element }[];
+  /** The year as the hero's lake shows it: how much of each season, and the holiday lights (0 to 1). */
+  year: { spring: number; summer: number; autumn: number; winter: number; lights: number };
+  /** The footer's sky over its lake, page px: where it starts and its waterline. */
+  dusk: { top: number; water: number } | null;
   /** Whether a page point is over the lake. */
   water: (x: number, y: number) => boolean;
   /** The waterline under page x if there's lake there, page px, for reflections and for what falls in. */
@@ -31,11 +35,15 @@ export type Scene = {
   clear: (x: number, y: number, mx?: number, my?: number) => boolean;
 };
 
-export type BfEvent = 'born' | 'rest' | 'hand' | 'drink' | 'wake' | 'hatch' | 'fly';
+export type BfEvent = 'born' | 'rest' | 'hand' | 'drink' | 'wake' | 'hatch' | 'fly' | 'beat' | 'crack' | 'startle' | 'sip' | 'scatter';
+/** What a live demo on the home page tells it (wd:demo-beat): a wing flick, a step back along the frame, a glint, two flaps. */
+export type Beat = 'flick' | 'step' | 'glint' | 'double';
 
 type Opts = { still: boolean; phone: boolean; on: (e: BfEvent) => void };
-type Mode = 'birth' | 'roost' | 'stretch' | 'perch' | 'fly' | 'approach' | 'loiter' | 'hand' | 'drink';
-type Target = { kind: 'branch' | 'seat' | 'rule' | 'hand' | 'water'; i?: number; x?: number; y?: number };
+type Mode = 'birth' | 'roost' | 'stretch' | 'perch' | 'fly' | 'approach' | 'loiter' | 'hand' | 'drink' | 'migrate';
+type Target = { kind: 'branch' | 'seat' | 'rule' | 'hand' | 'water' | 'spot'; i?: number; x?: number; y?: number };
+/** One pose to draw: where, how big, the wing angle and heading, and how it's drawn. */
+type Pose = { x: number; y: number; S: number; theta: number; phi: number; lift: number; alpha: number; crumple: number; flood: number; wing: Wing; body: boolean; halo: boolean; dust: boolean; tint?: number };
 
 /** Floats per point: page x, page y, size (css px), r, g, b (already times alpha), alpha (0 adds light), soft. */
 export const STRIDE = 8;
@@ -81,12 +89,23 @@ export class Butterfly {
   private husk: { u: number; v: number; gold: boolean }[] = [];
   private cocoon = { x: 0, y: 0, len: 0, trans: 0, shiver: 0, beat: 0 };
   /** The pointer (client px) and a finger held on a phone. */
-  private ptr = { x: 0, y: 0, on: false, open: false, still: 0, moved: 0, speed: 0, vx: 0 };
+  private ptr = { x: 0, y: 0, on: false, open: false, still: 0, moved: 0, speed: 0, vx: 0, armed: false };
   private touch = { down: false, x: 0, y: 0, at: 0, moved: false, up: 0 };
   /** The flower that opens under them (page px). */
   private flower = { x: 0, y: 0, bloom: 0, on: false };
   /** How far it has flown this visit (page px) and how many times it has rested. */
   flown = 0; rests = 0;
+  /** Its own small kin: the winter roost under the willow's lights, and the migration over the footer's lake. */
+  private mini!: Wing; private kinWing!: Wing;
+  private roost: { ox: number; oy: number; s: number; phi: number; ph: number }[] = [];
+  private roostAmt = 0; private scatterAt = -10;
+  private flock: { x: number; y0: number; y: number; d: number; ph: number; f: number; sp: number; bob: number; born: number; tint: number }[] = [];
+  private flockAmt = 0; private migrated = false; private migrateUntil = 0;
+  /** Moments: a flick, a second flap, a glint, a hop on a spring. */
+  private flickAt = -10; private flick2 = -10; private glintAt = -10; private hopAt = -10; private hopFn: ((t: number) => number) | null = null;
+  private shift = new Map<Element, number>();
+  private year = { spring: 0, summer: 0, autumn: 0, winter: 0, lights: 0 };
+  private beatN = -1; private hopY = 0;
 
   constructor(private o: Opts) {}
 
@@ -100,6 +119,11 @@ export class Butterfly {
     this.body = makeBody(this.wing.step, this.sp.feather);
     this.S = this.base; this.phi = 0; this.vx = this.vy = 0; this.ox = this.oy = 0; this.lift = 0.6;
     this.dust = []; this.shell = []; this.husk = []; this.flown = 0; this.rests = 0;
+    this.mini = makeWing(this.sp, 0.2, s.seed);
+    this.kinWing = makeWing(this.sp, 1 / 10, s.seed);
+    const spots: [number, number, number][] = [[-48, -6, 0.82], [40, -12, 0.78], [-20, 22, 0.86], [24, 24, 0.8], [66, 8, 0.74], [-72, 14, 0.76]];
+    this.roost = spots.slice(0, 4 + (s.seed % 3)).map(([ox, oy, k], i) => ({ ox, oy, s: k, phi: ((i * 37) % 7 - 3) * 0.08, ph: i * 1.7 }));
+    this.flock = []; this.flockAmt = 0; this.migrated = false; this.shift.clear();
     this.target = { kind: 'branch' };
     const b = this.perchAt(this.target, sc)!;
     this.x = b.x; this.y = b.y;
@@ -125,14 +149,17 @@ export class Butterfly {
   /** Whether the field should draw every frame (the field halves its frames while nothing moves). */
   busy() {
     return this.mode === 'birth' || this.mode === 'fly' || this.mode === 'approach' || this.mode === 'loiter' || this.mode === 'stretch' ||
-      this.mode === 'hand' || this.mode === 'drink' || this.flower.bloom > 0.01 || this.flower.on || this.dust.length > 0 || this.shell.length > 0;
+      this.mode === 'hand' || this.mode === 'drink' || this.mode === 'migrate' || this.flower.bloom > 0.01 || this.flower.on || this.dust.length > 0 || this.shell.length > 0 ||
+      this.t - this.scatterAt < 3 || (this.flockAmt > 0.01) || this.t - this.hopAt < 2.5 || this.t - this.flickAt < 1;
   }
 
   /** The mouse, in client px: where, whether it's on the page, and whether it's over open space (not a link or a control). */
   pointer(x: number, y: number, on: boolean, open: boolean) {
     const p = this.ptr, d = Math.hypot(x - p.x, y - p.y), now = this.t;
     const dt = Math.max(0.008, now - p.moved);
-    if (on && p.on && d > 0.5) { p.speed = d / dt; p.vx = lerp(p.vx, (x - p.x) / dt, 0.4); p.moved = now; }
+    // Only a cursor that moved and then came to rest asks for the flower: one left still while the page scrolls under it
+    // (someone reading) doesn't.
+    if (on && p.on && d > 0.5) { p.speed = d / dt; p.vx = lerp(p.vx, (x - p.x) / dt, 0.4); p.moved = now; if (d > 2) p.armed = true; }
     if (!p.on && on) p.moved = now;
     p.x = x; p.y = y; p.on = on; p.open = open;
     if (!on) return;
@@ -157,6 +184,41 @@ export class Butterfly {
     this.mode = 'approach'; this.drinkAt = 0; this.sips = 0;
   }
 
+  /** A tap on the willow: the winter roost scatters in a flurry and settles back under the lights. */
+  scatter() {
+    if (this.o.still || this.mode === 'birth') return;
+    this.scatterAt = this.t;
+    if (this.roostAmt > 0.3) this.o.on('scatter');
+    if ((this.mode === 'perch' || this.mode === 'roost') && this.target.kind === 'branch') { this.mode = 'fly'; this.scrollAt = this.t; this.vy -= 120; }
+  }
+
+  /** Over to a spot on the page (a number or a row under the pointer, the sandbox), if it's free to go. */
+  visit(x: number, y: number) {
+    if (!this.free()) return;
+    this.target = { kind: 'spot', x, y }; this.mode = 'approach';
+  }
+
+  /** A live demo did something: go and sit on its frame, and answer it. */
+  react(kind: Beat, el: Element | null, sc: Scene) {
+    if (this.o.still || this.mode === 'birth' || !this.sp) return;
+    const i = el ? sc.perches.findIndex(p => p.el === el) : -1;
+    if (kind === 'step' && el) this.shift.set(el, Math.max(-120, (this.shift.get(el) ?? 0) - 14));
+    if (i >= 0 && this.free() && !(this.target.kind === 'rule' && this.target.i === i)) { this.target = { kind: 'rule', i }; this.mode = 'approach'; }
+    if (kind === 'flick' || kind === 'double') { this.flickAt = this.t; for (let k = 0; k < 4; k++) this.puff(this.x + this.ox, this.y + this.oy, 0.6); }
+    if (kind === 'double') this.flick2 = this.t + 0.34;
+    if (kind === 'glint') this.glintAt = this.t;
+  }
+
+  /** A hop on a spring (the motion sandbox's, as it plays): `fn` is its offset over time, in px. */
+  hop(fn: (t: number) => number) { if (!this.o.still) { this.hopAt = this.t; this.hopFn = fn; } }
+
+  /** How many are roosting in the willow now, counting this one if it's there. */
+  roosting() { return this.roostAmt > 0.5 ? this.roost.length + ((this.mode === 'perch' || this.mode === 'roost') && this.target.kind === 'branch' ? 1 : 0) : 0; }
+  /** Whether it's on the flower now. */
+  get onHand() { return this.mode === 'hand'; }
+
+  private free() { return !this.o.still && this.t > this.handCool && (this.mode === 'perch' || this.mode === 'loiter' || this.mode === 'fly' || this.mode === 'approach' || this.mode === 'roost') && this.target.kind !== 'water'; }
+
   /** Called to a flower in the middle of the screen (the command bar, the keyboard, the console). */
   call(sc: Scene) {
     if (this.mode === 'birth' || this.o.still) return;
@@ -172,6 +234,7 @@ export class Butterfly {
     this.flee = { until: this.t + 0.75, x: this.x + (ax / l) * 280, y: this.y + (ay / l) * 200 - 90 };
     this.mode = 'fly'; this.scrollAt = this.t + 0.4; this.handCool = this.t + 3;
     for (let i = 0; i < 8; i++) this.puff(this.x + this.ox, this.y + this.oy, 1);
+    this.o.on('startle');
   }
 
   private perchAt(p: Target, sc: Scene): { x: number; y: number } | null {
@@ -179,7 +242,8 @@ export class Butterfly {
     switch (p.kind) {
       case 'branch': return { x: sc.branch.x, y: sc.branch.y - S * 0.3 };
       case 'seat': { const s = sc.seats[p.i ?? 0]; return s ? { x: s.x, y: s.y - S * 0.34 } : null; }
-      case 'rule': { const r = sc.perches[p.i ?? 0]; return r ? { x: r.x, y: r.y - S * 0.3 } : null; }
+      case 'rule': { const r = sc.perches[p.i ?? 0]; return r ? { x: r.x + (r.el ? this.shift.get(r.el) ?? 0 : 0), y: r.y - S * 0.3 } : null; }
+      case 'spot': return { x: p.x ?? 0, y: (p.y ?? 0) - S * 0.3 };
       case 'hand': return { x: this.flower.x, y: this.flower.y - S * 0.72 };
       case 'water': return { x: p.x ?? 0, y: p.y ?? 0 };
     }
@@ -206,7 +270,9 @@ export class Butterfly {
     // Most of the time near one edge or the other, so the words stay clear; now and then across.
     const k = Math.sign(s) * Math.pow(Math.abs(s), 0.35);
     const m = sc.W < 700 ? 0.12 : 0.07;
-    return { x: sc.W * (0.5 + (0.5 - m) * k) + 18 * Math.sin(this.t * 1.6), y: ty };
+    // Autumn makes it restless (wider drifts); spring makes it playful (little loops).
+    const y = this.year;
+    return { x: sc.W * (0.5 + (0.5 - m) * k) + (18 + 40 * y.autumn) * Math.sin(this.t * 1.6), y: ty + 26 * y.spring * Math.sin(this.t * 2.7) };
   }
 
   step(dt: number, sc: Scene) {
@@ -215,24 +281,29 @@ export class Butterfly {
     const scrolled = sc.scroll - this.lastScroll;
     this.scrollVel = lerp(this.scrollVel, scrolled / Math.max(dt, 1e-3), 1 - Math.exp(-dt * 10));
     this.lastScroll = sc.scroll;
+    this.year = sc.year;
     this.flowerStep(dt, sc);
     this.particles(dt, sc);
+    this.kin(dt, sc);
     if (this.o.still) { const b = this.perchAt({ kind: 'branch' }, sc)!; this.x = b.x; this.y = b.y; this.theta = 0.15; this.glow = 0.25; return; }
     if (this.mode === 'birth') { this.birth(dt, sc); return; }
     const px = this.x, py = this.y;
 
     if (Math.abs(scrolled) > 0.5) {
       this.scrollAt = this.t;
+      this.ptr.armed = false;
+      if (this.mode === 'hand' && !this.touch.down && Math.abs(scrolled) > 2) this.leave(0.8);
       if (this.mode === 'roost') { this.mode = 'stretch'; this.stretchAt = this.t; this.o.on('wake'); }
       else if (this.mode === 'perch' && Math.abs(sc.scroll - this.perchScroll) > 26) { this.mode = 'fly'; this.vy -= 100; }
       else if (this.mode === 'loiter' || this.mode === 'approach' || this.mode === 'drink') this.mode = 'fly';
+      else if (this.mode === 'migrate' && Math.abs(scrolled) > 8) this.mode = 'fly';
     }
     if (this.mode === 'roost' && this.ptr.on && this.t - this.ptr.moved < 0.1 && this.ptr.speed > 30) { this.mode = 'stretch'; this.stretchAt = this.t; this.o.on('wake'); }
     if (this.mode === 'stretch' && this.t - this.stretchAt > 1.1) { this.mode = Math.abs(sc.scroll - this.perchScroll) > 26 ? 'fly' : 'perch'; this.target = { kind: 'branch' }; }
 
     // The flower: a still cursor or a held finger, and the butterfly comes down to it.
     const p = this.ptr, f = this.touch;
-    const still = p.on && p.open ? this.t - p.moved : 0;
+    const still = p.on && p.open && p.armed ? this.t - p.moved : 0;
     const held = f.down && !f.moved ? this.t - f.at : 0;
     const free = this.t > this.handCool && this.t - this.scrollAt > 0.35 && (this.mode === 'perch' || this.mode === 'loiter' || this.mode === 'fly' || this.mode === 'approach') && this.target.kind !== 'water';
     if (free && (still > 0.85 || held > 0.7)) { this.mode = 'hand'; this.target = { kind: 'hand' }; }
@@ -248,7 +319,14 @@ export class Butterfly {
     }
 
     let T: { x: number; y: number } | null = null, landing = false;
+    // The footer's flock: the first time it comes in, it goes and flies with them a while.
+    if (this.flockAmt > 0.3 && !this.migrated && (this.mode === 'fly' || this.mode === 'loiter' || this.mode === 'approach' || this.mode === 'perch')) { this.migrated = true; this.mode = 'migrate'; this.migrateUntil = this.t + 4; }
     if (this.flee.until > this.t) T = { x: clamp(this.flee.x, 30, sc.W - 30), y: clamp(this.flee.y, sc.scroll + 60, sc.scroll + sc.vh - 60) };
+    else if (this.mode === 'migrate') {
+      const lead = this.flock[(this.specimen?.seed ?? 0) % Math.max(1, this.flock.length)];
+      T = lead ? { x: clamp(lead.x, sc.W * 0.15, sc.W * 0.85), y: lead.y - 30 } : this.cruise(sc);
+      if (this.t > this.migrateUntil || !lead) { this.mode = 'fly'; this.scrollAt = this.t - 1; }
+    }
     else if (this.mode === 'fly') {
       T = this.cruise(sc);
       if (this.t - this.scrollAt > 0.45) { const c = this.choose(sc); if (c) { this.target = c; this.mode = 'approach'; } else this.mode = 'loiter'; }
@@ -278,7 +356,7 @@ export class Butterfly {
     if (this.mode !== 'hand') this.handAt = -1;
     if (this.mode === 'drink') {
       const a = this.t - this.drinkAt;
-      if ((a > 0.6 && this.sips === 0) || (a > 1.4 && this.sips === 1)) { this.sips++; sc.ripple(this.x, this.y + 4, 0.35); }
+      if ((a > 0.6 && this.sips === 0) || (a > 1.4 && this.sips === 1)) { this.sips++; sc.ripple(this.x, this.y + 4, 0.35); this.o.on('sip'); }
       if (a > 2.6) { this.mode = 'fly'; this.scrollAt = this.t - 0.2; }
     }
     this.flown += Math.hypot(this.x - px, this.y - py);
@@ -303,8 +381,10 @@ export class Butterfly {
     else if (settled) th = 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(this.t * 1.15)) * (0.6 + 0.4 * Math.sin(this.t * 0.37));
     else if (near) th = 0.3 + 0.25 * Math.sin(this.phase);
     else th = 0.5 + 0.72 * Math.sin(this.phase);
+    // A flick (a demo answered, a double flap): one quick open and close, over the top of whatever else.
+    for (const at of [this.flickAt, this.flick2]) { const a = this.t - at; if (a >= 0 && a < 0.34) th = 0.05 + 1.15 * Math.sin((Math.PI * a) / 0.34); }
     const prev = this.theta;
-    this.theta = lerp(this.theta, th, 1 - Math.exp(-dt * (settled && !riding ? 6 : 30)));
+    this.theta = lerp(this.theta, th, 1 - Math.exp(-dt * (settled && !riding && this.t - this.flickAt > 0.7 && this.t - this.flick2 > 0.4 ? 6 : 30)));
     this.gust = clamp(-(this.theta - prev) / Math.max(dt, 1e-3) / 9) * (0.4 + this.flyAmt);
     const down = this.theta - prev < 0;
     if (down && !this.emitted && this.flyAmt > 0.5) { this.emitDust = true; this.emitted = true; }
@@ -315,6 +395,9 @@ export class Butterfly {
     const wx = (Math.sin(this.t * 2.3 + (this.specimen?.seed ?? 0)) * 30 + Math.sin(this.t * 5.1) * 12) * this.flyAmt;
     const wy = (Math.sin(this.t * 1.7) * 20 - Math.sin(this.phase) * this.S * 0.1) * this.flyAmt;
     this.ox = lerp(this.ox, wx, 1 - Math.exp(-dt * 5)); this.oy = lerp(this.oy, wy, 1 - Math.exp(-dt * 5));
+    // A hop on the sandbox's spring, played on top.
+    const ha = this.t - this.hopAt;
+    this.hopY = this.hopFn && ha >= 0 && ha < 2.5 ? this.hopFn(ha) : 0;
     this.S = lerp(this.S, this.base, 1 - Math.exp(-dt * 3));
     this.glow = lerp(this.glow, settled ? 0.22 : 0.32, 1 - Math.exp(-dt * 2));
   }
@@ -330,9 +413,11 @@ export class Butterfly {
     const c = this.cocoon;
     c.x = cx; c.y = cy; c.len = lerp(big, small, pull);
     c.beat = t < B.crack ? beat(t * 1.05) : 0;
+    const bn = Math.floor(t * 1.05 - 0.08);
+    if (t < B.crack && bn !== this.beatN && t * 1.05 - Math.floor(t * 1.05) > 0.08) { this.beatN = bn; this.o.on('beat'); }
     c.trans = sm(B.clear, B.crack, t);
     c.shiver = t > B.clear && t < B.crack ? Math.sin(t * 70) * 1.2 : 0;
-    if (t >= B.crack && !this.husk.length) this.crack(sc);
+    if (t >= B.crack && !this.husk.length) { this.crack(sc); this.o.on('crack'); }
     const hang = { x: home.x, y: home.y + small * 1.02 + this.base * 0.22 };
     const emerge = easeOut((t - B.crack) / 0.4);
     this.x = hang.x; this.y = lerp(home.y + small * 0.5, hang.y, emerge);
@@ -369,7 +454,7 @@ export class Butterfly {
   private flowerStep(dt: number, sc: Scene) {
     const fl = this.flower, p = this.ptr, f = this.touch;
     if (this.mode === 'birth' || this.o.still) { fl.on = false; fl.bloom = Math.max(0, fl.bloom - dt * 4); return; }
-    const still = p.on && p.open ? this.t - p.moved : 0;
+    const still = p.on && p.open && p.armed ? this.t - p.moved : 0;
     const held = f.down && !f.moved ? this.t - f.at : 0;
     const open = this.t > this.handCool && this.t - this.scrollAt > 0.35 && this.target.kind !== 'water';
     const inviting = open && (still > 0.45 || held > 0.2);
@@ -428,6 +513,7 @@ export class Butterfly {
     if (this.mode === 'birth' && !this.husk.length) this.drawCocoon(put, sc.shore(this.cocoon.x, this.cocoon.y));
     if (this.husk.length) this.drawHusk(put, sc);
     for (const s of this.shell) { const p = this.base * 0.05; put(s.x, s.y, p, s.gold ? 1 : 0.55, s.gold ? 0.8 : 0.82, s.gold ? 0.3 : 0.6, clamp(s.life), 0, s.land); }
+    this.drawKin(put, sc);
     // Its reflection, if there's water under it and the reflection wouldn't land behind the words.
     const bx = this.x + this.ox, by = this.y + this.oy, wl = sc.shore(bx, by);
     const mirrored = wl !== null && by < wl && sc.clear(bx, 2 * wl - by, this.S * 1.2, this.S) ? wl : null;
@@ -452,51 +538,116 @@ export class Butterfly {
   }
 
   private drawWings(put: Put, wl: number | null) {
-    const a0 = this.alpha;
+    this.drawOne(put, { x: this.x + this.ox, y: this.y + this.oy + this.hopY, S: this.S, theta: this.theta, phi: this.phi, lift: this.lift, alpha: this.alpha,
+      crumple: this.crumple, flood: this.flood, wing: this.wing, body: true, halo: true, dust: true }, wl);
+  }
+
+  /** Draws one butterfly in a pose: this one, or one of its kin. */
+  private drawOne(put: Put, p: Pose, wl: number | null) {
+    const a0 = p.alpha;
     if (a0 <= 0.01) return;
-    const w = this.wing, sp = this.sp, S = this.S, t = this.t;
-    const cT = Math.cos(this.theta), sT = Math.sin(this.theta);
-    const fx = Math.sin(this.phi), fy = -Math.cos(this.phi), rx = Math.cos(this.phi), ry = Math.sin(this.phi);
-    const bx = this.x + this.ox, by = this.y + this.oy, lift = this.lift;
-    put(bx, by, Math.min(S * 4, 220), sp.glow[0] * 0.15, sp.glow[1] * 0.15, sp.glow[2] * 0.15, a0, 1, null);
+    const w = p.wing, sp = this.sp, S = p.S, t = this.t, k = p.tint ?? 1;
+    const cT = Math.cos(p.theta), sT = Math.sin(p.theta);
+    const fx = Math.sin(p.phi), fy = -Math.cos(p.phi), rx = Math.cos(p.phi), ry = Math.sin(p.phi);
+    const bx = p.x, by = p.y, lift = p.lift;
+    if (p.halo) put(bx, by, Math.min(S * 4, 220), sp.glow[0] * 0.15, sp.glow[1] * 0.15, sp.glow[2] * 0.15, a0, 1, null);
     const shade = 0.55 + 0.45 * Math.abs(cT), pitch = w.step * S;
-    const emit = this.emitDust ? [(Math.random() * w.n) | 0, (Math.random() * w.n) | 0] : null;
-    this.emitDust = false;
+    const emit = p.dust && this.emitDust ? [(Math.random() * w.n) | 0, (Math.random() * w.n) | 0] : null;
+    if (p.dust) this.emitDust = false;
+    // Spring brings out the shimmer; a glint (Dervo's handoff) turns the glints cool for a moment.
+    const irid = 0.45 + 0.25 * this.year.spring;
+    const gl = this.t - this.glintAt < 1.2 ? 1 - (this.t - this.glintAt) / 1.2 : 0;
     for (let s = 0; s < 2; s++) {
       const side = s ? -1 : 1;
       for (let i = 0; i < w.n; i++) {
         let lx = w.x[i], ly = w.y[i];
-        if (this.crumple > 0) { lx += this.crumple * 0.1 * Math.sin(i * 12.9 + ly * 20) * lx; ly += this.crumple * 0.12 * Math.cos(i * 7.1 + lx * 25) * lx - this.crumple * 0.25 * lx; lx *= 1 - this.crumple * 0.55; }
+        if (p.crumple > 0) { lx += p.crumple * 0.1 * Math.sin(i * 12.9 + ly * 20) * lx; ly += p.crumple * 0.12 * Math.cos(i * 7.1 + lx * 25) * lx - p.crumple * 0.25 * lx; lx *= 1 - p.crumple * 0.55; }
         const X = side * lx * cT, Z = lx * sT, persp = 1 + Z * 0.15;
         const px = bx + (rx * X - fx * ly) * S * persp, py = by + (ry * X - fy * ly - Z * lift) * S * persp;
         const kind = w.kind[i], o = i * 3, r = w.r[i];
-        let c0 = w.col[o], c1 = w.col[o + 1], c2 = w.col[o + 2];
+        let c0 = w.col[o] * k, c1 = w.col[o + 1] * k, c2 = w.col[o + 2] * k;
         if (kind === 0) {
-          const sh = 0.5 + 0.5 * Math.sin(w.x[i] * 6 - this.theta * 3.2 + t * 0.9 + w.y[i] * 2);
-          c0 = lerp(c0, sp.irid[0], 0.45 * sh); c1 = lerp(c1, sp.irid[1], 0.45 * sh); c2 = lerp(c2, sp.irid[2], 0.45 * sh);
+          const sh = 0.5 + 0.5 * Math.sin(w.x[i] * 6 - p.theta * 3.2 + t * 0.9 + w.y[i] * 2);
+          c0 = lerp(c0, sp.irid[0], irid * sh); c1 = lerp(c1, sp.irid[1], irid * sh); c2 = lerp(c2, sp.irid[2], irid * sh);
         }
         // Wet and pale until the colour runs out along the veins to it.
-        const fl = clamp((this.flood - r) / 0.18);
+        const fl = clamp((p.flood - r) / 0.18);
         if (fl < 1) { c0 = lerp(0.42, c0, fl); c1 = lerp(0.4, c1, fl); c2 = lerp(0.48, c2, fl); }
-        const glint = kind === 0 || kind === 2 || kind === 4 ? Math.pow(Math.max(0, Math.sin(w.rnd[i] * 80 + this.theta * 5 + t * 0.6)), 40) : 0;
+        const glint = kind === 0 || kind === 2 || kind === 4 ? Math.pow(Math.max(0, Math.sin(w.rnd[i] * 80 + p.theta * 5 + t * 0.6)), 40) : 0;
         const br = shade * 1.05, a = a0 * w.alpha[i];
-        put(px, py, Math.max(1.2, pitch * persp * 0.94), Math.min(1, c0 * br + glint), Math.min(1, c1 * br + glint), Math.min(1, c2 * br + glint), a, 0, wl);
-        if (emit && emit.includes(i)) this.dust.push({ x: px, y: py, vx: (Math.random() - 0.5) * 40, vy: 10 + Math.random() * 20, life: 2.4 + Math.random() * 1.4, c: [c0, c1, c2], ph: Math.random() * 6 });
+        const gr = glint * (1 - gl) + glint * gl * 0.4, gg = glint * (1 - gl) + glint * gl * 0.9, gb = glint;
+        put(px, py, Math.max(1.2, pitch * persp * 0.94), Math.min(1, c0 * br + gr), Math.min(1, c1 * br + gg + gl * 0.12 * (kind === 0 ? 1 : 0)), Math.min(1, c2 * br + gb + gl * 0.2 * (kind === 0 ? 1 : 0)), a, 0, wl);
+        if (emit && emit.includes(i)) this.dust.push({ x: px, y: py, vx: (Math.random() - 0.5) * 40, vy: 10 + Math.random() * 20, life: (2.4 + Math.random() * 1.4) * (1 + 0.6 * this.year.autumn), c: [c0, c1, c2], ph: Math.random() * 6 });
       }
     }
+    if (!p.body) return;
     const bp = pitch * 0.62, bc: Rgb = [0.2 + sp.c1[0] * 0.15, 0.17 + sp.c1[1] * 0.12, 0.26 + sp.c1[2] * 0.15];
     for (const [x, y, head] of this.body.pts) {
       put(bx + (rx * x - fx * y) * S, by + (ry * x - fy * y) * S, Math.max(1.3, bp * 1.25), bc[0] + head * 0.08, bc[1] + head * 0.06, bc[2] + head * 0.1, a0, 0, wl);
     }
-    for (const [x, y, k] of this.body.ant) {
+    for (const [x, y, kk] of this.body.ant) {
       const qx = bx + (rx * x - fx * y) * S, qy = by + (ry * x - fy * y) * S;
-      put(qx, qy, k === 1 ? Math.max(1.6, bp * 1.5) : Math.max(1, bp * 0.8), k === 1 ? sp.spot[0] : 0.5, k === 1 ? sp.spot[1] : 0.47, k === 1 ? sp.spot[2] : 0.6, a0, 0, wl);
-      if (k === 2) for (const d of [-1, 1]) put(qx + d * rx * S * 0.035, qy + d * ry * S * 0.035 + S * 0.02, Math.max(1, bp * 0.6), 0.6, 0.62, 0.5, a0 * 0.8, 0, null);
+      put(qx, qy, kk === 1 ? Math.max(1.6, bp * 1.5) : Math.max(1, bp * 0.8), kk === 1 ? sp.spot[0] : 0.5, kk === 1 ? sp.spot[1] : 0.47, kk === 1 ? sp.spot[2] : 0.6, a0, 0, wl);
+      if (kk === 2) for (const d of [-1, 1]) put(qx + d * rx * S * 0.035, qy + d * ry * S * 0.035 + S * 0.02, Math.max(1, bp * 0.6), 0.6, 0.62, 0.5, a0 * 0.8, 0, null);
     }
-    if (this.mode === 'drink' && this.t - this.drinkAt > 0.3) {
+    if (p.wing === this.wing && this.mode === 'drink' && this.t - this.drinkAt > 0.3) {
       for (const [x, y] of this.body.tongue) put(bx + (rx * x - fx * y) * S, by + (ry * x - fy * y) * S, Math.max(1, bp * 0.7), 0.72, 0.6, 0.5, a0, 0, null);
     }
   }
+
+  /* --- its kin: the winter roost and the footer's migration --------------------------------------------------- */
+
+  private kin(dt: number, sc: Scene) {
+    const y = sc.year;
+    // The roost: in winter with the holiday lights on, a few fold up together under the willow's bulbs.
+    const want = this.o.still ? 0 : sm(0.5, 0.8, y.winter) * sm(0.4, 0.8, y.lights);
+    this.roostAmt = lerp(this.roostAmt, want, 1 - Math.exp(-dt * 1.5));
+    // The migration: when the footer's lake is on screen the air over it fills with butterflies, more in autumn.
+    const d = sc.dusk;
+    const seen = !this.o.still && !!d && sc.scroll + sc.vh > d.top + sc.vh * 0.25 && sc.scroll < d.water;
+    if (seen && !this.flock.length && d) {
+      const n = Math.round((this.o.phone ? 24 : 65) * (0.55 + 0.45 * y.autumn)), top = d.top + (d.water - d.top) * 0.22, bot = d.water - 26;
+      let r = (this.specimen?.seed ?? 1) >>> 0;
+      const rnd = () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; };
+      for (let i = 0; i < n; i++) {
+        const dd = 0.35 + 0.65 * rnd();
+        this.flock.push({ x: rnd() * sc.W * 1.2 - sc.W * 0.1, y0: lerp(bot, top, dd * 0.5 + rnd() * 0.5), y: 0, d: dd, ph: rnd() * 6.28, f: 3.5 + rnd() * 3, sp: (26 + rnd() * 30) * dd, bob: rnd() * 6.28, born: this.t + rnd() * 2.2, tint: 0.85 + rnd() * 0.3 });
+      }
+    }
+    this.flockAmt = lerp(this.flockAmt, seen ? 1 : 0, 1 - Math.exp(-dt * (seen ? 1.2 : 3)));
+    if (!seen && this.flockAmt < 0.02) this.flock = [];
+    for (const m of this.flock) {
+      if (this.t < m.born) continue;
+      m.x += m.sp * dt; if (m.x > sc.W + 40) m.x = -40;
+      m.ph += 2 * Math.PI * m.f * dt; m.bob += dt;
+      m.y = m.y0 + Math.sin(m.bob * 1.4) * 14 * m.d;
+    }
+  }
+
+  private drawKin(put: Put, sc: Scene) {
+    // The roost, folded up under the lights (or flying loops when the willow's tapped).
+    if (this.roostAmt > 0.02) {
+      const b = sc.branch, sa = this.t - this.scatterAt, fly = sa < 2.6 ? Math.sin(Math.PI * clamp(sa / 2.6)) : 0;
+      const wl = sc.shore(b.x, b.y);
+      this.roost.forEach((m, i) => {
+        const k = this.base / 54, ph = this.t * 6 + m.ph;
+        const fx = fly * (Math.sin(sa * 2.4 + m.ph) * 70 + Math.cos(sa * 1.3 + i) * 30) * k, fy = -fly * (Math.abs(Math.sin(sa * 1.9 + m.ph)) * 60 + 20) * k;
+        this.drawOne(put, { x: b.x + m.ox * k + fx, y: b.y + m.oy * k + fy, S: this.base * m.s, theta: fly > 0.05 ? 0.5 + 0.7 * Math.sin(ph) : 1.05 + 0.08 * Math.sin(this.t * 0.8 + m.ph),
+          phi: fly > 0.05 ? m.phi * 3 : m.phi, lift: 0.6, alpha: this.roostAmt, crumple: 0, flood: 1.3, wing: this.kinWing, body: true, halo: false, dust: false, tint: 0.92 + 0.08 * Math.sin(m.ph) }, wl);
+      });
+    }
+    // The migration over the footer's lake, mirrored in it.
+    if (this.flockAmt > 0.02 && sc.dusk) {
+      const wl = sc.dusk.water;
+      for (const m of this.flock) {
+        if (this.t < m.born || m.y < sc.scroll - 60 || m.y > sc.scroll + sc.vh + 60) continue;
+        const age = Math.min(1, (this.t - m.born) / 1.2), th = 0.5 + 0.7 * Math.sin(m.ph);
+        this.drawOne(put, { x: m.x, y: m.y, S: (this.o.phone ? 11 : 15) * m.d * (0.3 + 0.7 * age), theta: th, phi: 1.2 + Math.sin(m.bob * 0.7) * 0.2, lift: 0.6,
+          alpha: (0.35 + 0.65 * m.d) * age * this.flockAmt, crumple: 0, flood: 1.3, wing: this.mini, body: false, halo: false, dust: false, tint: m.tint * (0.7 + 0.5 * m.d) }, wl);
+      }
+    }
+  }
+
 
   private drawCocoon(put: Put, wl: number | null) {
     const c = this.cocoon, ch = this.chrys, sp = this.sp, len = c.len, a = clamp(this.bt / 0.35);

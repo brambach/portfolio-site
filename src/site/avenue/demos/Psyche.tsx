@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Motion } from '../spring';
 import { tick } from '../tick';
-import { Again } from './kit';
+import { Again, beat } from './kit';
 import './demos.css';
 
 /* Psyche, playable: one real choice from the game's history explorer, walked back through the minds that caused it.
@@ -60,6 +60,7 @@ export default function Psyche() {
     const n = Math.max(0, Math.min(STEPS.length - 1, j));
     if (n === k) return;
     tick(n > k ? 'tick' : 'soft');
+    if (n > k) beat('psyche', 'step');
     setK(n);
   };
   const keys = (e: KeyboardEvent) => {

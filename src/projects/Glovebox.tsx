@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
+import MiniButterfly from '../site/world/MiniButterfly';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Fireflies } from '../components/Fireflies';
 import { streakDay, vibeCards } from '../lib/site';
@@ -96,6 +97,7 @@ export function Glovebox({ email, drive }: { email: string; drive: string }) {
           >
             <figure>
               <span className={`sp-print__tape sp-print__tape--${print.tape ?? 'left'}`} aria-hidden="true" />
+              {print.src.includes('meadow') && <MiniButterfly className="sp-print__bf" />}
               <img src={print.src} alt={print.alt} loading="lazy" />
               <figcaption>{print.caption}{print.src.includes('meadow') && <small>day {streakDay} of the streak</small>}</figcaption>
             </figure>

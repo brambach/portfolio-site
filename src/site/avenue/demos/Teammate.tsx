@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Motion } from '../spring';
 import { tick } from '../tick';
-import { Again, instant, useScript } from './kit';
+import { Again, instant, useScript, beat } from './kit';
 import './demos.css';
 
 /* The AI teammate, playable. The owner of a made up bakery is asked before an invoice goes out, and the visitor answers
@@ -55,6 +55,7 @@ export default function Teammate() {
         setPhase(r === 'hold' ? 'held' : 'sent');
         tick(r === 'hold' ? 'close' : 'detent');
         if (r === 'hold') return;
+        beat('ai-teammate', 'flick');
         setLeft(WINDOW);
         if (instant()) return;
         clearInterval(clock.current);
@@ -67,6 +68,7 @@ export default function Teammate() {
     if (phase !== 'sent') return;
     clearInterval(clock.current);
     tick('close');
+    beat('ai-teammate', 'flick');
     setPhase('undone');
   };
 

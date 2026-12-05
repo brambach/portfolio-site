@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { Butterfly, MAX_POINTS, STRIDE, type BfEvent, type Scene } from './butterfly';
 import { makeWing, pick, SPECIES, tag, variant, type SpeciesKey } from './species';
 import { markQuest, newSpecimen, noteLine, opening, type Specimen } from '../world/specimenStore';
+import { miniDots, miniSvg } from '../world/miniArt';
 
 const DASHES = /[–—]/;
 
 /** A page with a willow, a swing, a lake along the bottom and a few rules to rest on. */
-function scene(scroll = 0): Scene {
+function scene(scroll = 0, year: Partial<Scene['year']> = {}): Scene {
   return {
     W: 1440, vh: 900, scroll,
     branch: { x: 420, y: 300 },
@@ -16,6 +17,8 @@ function scene(scroll = 0): Scene {
     shore: (_x, y) => (y < 900 ? 700 : null),
     ripple: () => {},
     clear: () => true,
+    year: { spring: 0, summer: 0, autumn: 0, winter: 0, lights: 0, ...year },
+    dusk: { top: 3000, water: 3600 },
   };
 }
 
@@ -140,4 +143,41 @@ describe('The butterfly', () => {
     expect(bf.y).toBe(y0);
     expect(bf.busy()).toBe(false);
   });
+
+  it('roosts with its kin under the holiday lights in winter, and they scatter when the willow is tapped', () => {
+    const said: BfEvent[] = [];
+    const bf = new Butterfly({ still: false, phone: false, on: e => said.push(e) });
+    bf.meet(spec, false, scene());
+    for (let i = 0; i < 300; i++) bf.step(1 / 60, scene(0, { winter: 1, lights: 1 }));
+    expect(bf.roosting()).toBeGreaterThanOrEqual(4);
+    bf.scatter();
+    expect(said).toContain('scatter');
+    for (let i = 0; i < 300; i++) bf.step(1 / 60, scene(0, { summer: 1 }));
+    expect(bf.roosting()).toBe(0);
+  });
+
+  it('flies with the footer flock, answers the demos, hops on a spring, and still draws no NaN', () => {
+    const bf = new Butterfly({ still: false, phone: false, on: () => {} });
+    bf.meet(spec, false, scene());
+    const out = new Float32Array(MAX_POINTS * STRIDE), plate = {} as Element;
+    let n = 0;
+    for (let i = 0; i < 600; i++) {
+      const sc = { ...scene(i < 200 ? 2900 : 2900, { autumn: 1 }), perches: [{ x: 1300, y: 3200, el: plate }] };
+      if (i === 250) bf.react('double', plate, sc);
+      if (i === 300) bf.react('glint', plate, sc);
+      if (i === 350) bf.react('step', plate, sc);
+      if (i === 400) bf.hop(t => -26 * Math.exp(-t * 4) * Math.cos(t * 12));
+      bf.step(1 / 60, sc);
+      n = bf.emit(out, sc);
+      for (let j = 0; j < n * STRIDE; j++) if (!Number.isFinite(out[j])) throw new Error(`NaN at step ${i}`);
+    }
+    expect(n).toBeGreaterThan(600);
+  });
+
+  it('draws the small one in twenty two dots, the same from the same seed', () => {
+    expect(miniDots(spec)).toHaveLength(22);
+    expect(miniSvg(spec)).toBe(miniSvg({ ...spec }));
+    expect(miniSvg(spec)).toMatch(/^<svg[^>]+viewBox="0 0 32 32"/);
+  });
 });
+

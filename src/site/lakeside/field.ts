@@ -6,9 +6,10 @@ import { program, type Tint, type YearControl } from './engine';
 import { AIR_MAX, FIELD, FIELD_DOTS, GLOW, LINE_MAX, QUIET_MAX, WAVE_FAR } from './fieldShaders';
 import { Sim, type Rgb } from './sim';
 import { Air } from './air';
-import { BIRTH_WAVE, Butterfly, butterflyPass, MAX_POINTS, STRIDE, type BfEvent, type Scene } from './butterfly';
+import { BIRTH_WAVE, Butterfly, butterflyPass, MAX_POINTS, STRIDE, type Beat, type BfEvent, type Scene } from './butterfly';
 import { keep, newSpecimen, onAskHatch, setLive, type Opening } from '../world/specimenStore';
 import { SPECIES, tag, type SpeciesKey } from './species';
+import { offset, type Spring } from '../avenue/spring';
 
 /* The home page as one panel of dots, kept apart from React. One canvas stands behind the whole page and draws
    everything under the words: the lakeside in the hero, the night air down the middle, and the lake again in the
@@ -34,6 +35,8 @@ export type Field = {
   finger: (phase: 'down' | 'move' | 'up' | 'cancel', x: number, y: number) => void;
   /** The butterfly to a flower in the middle of the screen. */
   call: () => void;
+  /** The butterfly to rest on top of an element (the one with the focus, for the keyboard). */
+  visit: (el: Element) => void;
   /** A tap or click, in client px. Says what it touched. */
   tap: (x: number, y: number) => string;
   /** The element under the pointer or the focus: its rules light up. */
@@ -155,7 +158,7 @@ export function mountField(o: Opts): Field | null {
   let specimen = o.meet?.specimen ?? null;
   const bf = bfPass && specimen ? new Butterfly({ still, phone: innerWidth <= PHONE_WIDTH, on: (e: BfEvent) => o.onButterfly?.(e, specimen ? SPECIES[specimen.species].name : '') }) : null;
   const bfBuf = new Float32Array(MAX_POINTS * STRIDE);
-  let perches: { x: number; y: number }[] = [];
+  let perches: { x: number; y: number; el: Element }[] = [];
   let keepOut: Box[] = [];
 
   // Measured on the page, in css px.
@@ -236,7 +239,7 @@ export function mountField(o: Opts): Field | null {
       const b = place(el); return { x0: b.x - 8, y0: b.y - 8, x1: b.x + b.w + 8, y1: b.y + b.h + 8 };
     });
     // Where the butterfly can rest down the page: the right end of each section's rule and the top corner of each demo.
-    perches = lines.filter(l => l.side === 't' && (l.el.matches('.av-sec') || l.el.matches('.av-sp-plate'))).map(l => ({ x: l.x1 - (l.el.matches('.av-sec') ? 30 : 22), y: l.y0 }));
+    perches = lines.filter(l => l.side === 't' && (l.el.matches('.av-sec') || l.el.matches('.av-sp-plate'))).map(l => ({ x: l.x1 - (l.el.matches('.av-sec') ? 30 : 22), y: l.y0, el: l.el }));
     redraw();
   };
 
@@ -327,6 +330,8 @@ export function mountField(o: Opts): Field | null {
     return {
       W, vh, scroll: scrollY,
       branch: branchAt,
+      year: { spring: top.weight('spring'), summer: top.weight('summer'), autumn: top.weight('autumn'), winter: top.weight('winter'), lights: top.lights },
+      dusk: foot ? { top: footBox.y, water: fromFoot(0, LF.hz).y } : null,
       seats: foot ? [seat(top, LH, fromHero), seat(low, LF, fromFoot)] : [seat(top, LH, fromHero)],
       perches,
       water: (x, y) => { const k = toLake(x, y); return !!k && lakeAt(k.x, k.L) && k.y < k.L.hz && k.y > groundAt(k.x, k.L); },
@@ -336,7 +341,7 @@ export function mountField(o: Opts): Field | null {
         return k.back(k.x, k.L.hz - 0.01).y;
       },
       ripple: (x, y) => { const k = toLake(x, y); if (k && lakeAt(k.x, k.L)) k.sim.ripple(k.x, Math.min(k.y, k.L.hz - 0.01), 0.6); },
-      clear: (x, y, mx = 4, my = 10) => clearOf(x, y + 6, mx, my),
+      clear: (x, y, mx = 4, my = 6) => clearOf(x, y - 4, mx, my),
     };
   };
 
@@ -485,6 +490,8 @@ export function mountField(o: Opts): Field | null {
     if (!hud || t - hudAt < 250) return;
     hudAt = t;
     let s = top.hud();
+    const roosting = bf?.roosting() ?? 0;
+    if (roosting) s += ` · ${roosting} roosting`;
     if (perf) {
       const gap = stats.gap.length ? [...stats.gap].sort((a, b) => a - b)[Math.floor(stats.gap.length * 0.95)] : 0;
       s += ` · cpu ${(stats.cpu / Math.max(1, stats.frames)).toFixed(2)}ms`;
@@ -631,6 +638,24 @@ export function mountField(o: Opts): Field | null {
     setLive({ specimen, returning: false, screens: 0, rests: 0 });
     schedule();
   });
+  // The live demos say when something happens in them, and the motion sandbox when it opens and plays.
+  const onBeat = (e: Event) => {
+    const d = (e as CustomEvent<{ kind: Beat; id: string }>).detail;
+    if (!bf || !d) return;
+    bf.react(d.kind, document.querySelector(`#work-${d.id} .av-sp-plate`), world()); schedule();
+  };
+  const onSandbox = () => {
+    if (!bf || W <= PHONE_WIDTH) return;
+    setTimeout(() => { if (dead) return; const p = document.getElementById('av-sandbox')?.getBoundingClientRect(); if (p && p.width) { bf.visit(p.right - 46, p.top + scrollY); schedule(); } }, 450);
+  };
+  const onPlay = (e: Event) => {
+    const sp = (e as CustomEvent<Spring>).detail;
+    if (!bf || !sp) return;
+    bf.hop(t => offset(sp, -26, 0, t)); schedule();
+  };
+  addEventListener('wd:demo-beat', onBeat);
+  addEventListener('av:sandbox', onSandbox);
+  addEventListener('wd:sandbox-play', onPlay);
   if (bf && specimen && !perf && !/jsdom/i.test(navigator.userAgent)) {
     console.info(`%cbrycerambach.com · ${SPECIES[specimen.species].name} #${tag(specimen.seed)} · try __butterfly.call() or __butterfly.hatch('glasswing')`, 'color:#a99fd0');
   }
@@ -679,6 +704,7 @@ export function mountField(o: Opts): Field | null {
       gl.deleteBuffer(quad);
       gl.deleteProgram(fieldP.p); gl.deleteProgram(glowP.p); gl.deleteProgram(dotsP.p);
       keepIt(); removeEventListener('pagehide', keepIt); offAsk(); bfPass?.destroy();
+      removeEventListener('wd:demo-beat', onBeat); removeEventListener('av:sandbox', onSandbox); removeEventListener('wd:sandbox-play', onPlay);
     },
     year: {
       scrub(at) {
@@ -702,16 +728,20 @@ export function mountField(o: Opts): Field | null {
       if (bf?.hatching) { bf.hurry(); return 'air'; }
       const hit = w.hero ? top.tap(w.hero.sx, w.hero.sy) : w.foot ? low.tap(w.foot.sx, w.foot.sy) : null;
       if (hit === 'water') { bf?.drink(w.px, w.py); schedule(); }
+      if (hit === 'tree' && w.hero) { bf?.scatter(); schedule(); }
       if (hit) return hit;
       air.tap(x, y);
       return 'air';
     },
     finger(phase, x, y) { if (bf && !still) { bf.finger(phase, x, y); if (phase === 'down') bf.hurry(); schedule(); } },
     call() { if (bf) { bf.call(world()); schedule(); } },
+    visit(el) { if (bf) { const b = place(el as HTMLElement); bf.visit(b.x + Math.min(b.w - 16, 40), b.y); schedule(); } },
     hover(el) {
       if (!el) { hoverBox = null; return; }
       const b = place(el as HTMLElement);
       hoverBox = { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h };
+      // A number on the board or a row of more work: it comes and rests on that rule while you look, clear of the words.
+      if (bf && el.matches('.av-board-grid li, .av-rows li')) { bf.visit(el.matches('.av-rows li') ? b.x + 18 : b.x + b.w - 20, b.y); schedule(); }
     },
     sleep(v) { sleepy = v; },
   };

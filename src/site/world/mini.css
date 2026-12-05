@@ -1,0 +1,8 @@
+/* The small butterfly (MiniButterfly.tsx). Its wings fold toward the body and open again, slowly. */
+.wd-mini { display: inline-block; width: 22px; height: 22px; vertical-align: middle; overflow: visible; filter: drop-shadow(0 0 6px rgba(255, 220, 190, .25)); }
+.wd-mini-r, .wd-mini-l { transform-box: view-box; transform-origin: 16px 16px; animation: wd-mini-wing 3.6s ease-in-out infinite; }
+@keyframes wd-mini-wing { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.42); } }
+.av-back-bf { margin-left: 8px; }
+.nf-bf { width: 34px; height: 34px; margin-left: 12px; vertical-align: .1em; }
+.sp-print__bf { position: absolute; z-index: 2; right: 10px; top: -8px; width: 28px; height: 28px; transform: rotate(-12deg); }
+@media (prefers-reduced-motion: reduce) { .wd-mini-r, .wd-mini-l { animation: none; } }

@@ -16,7 +16,8 @@ import type { YearControl } from '../lakeside/engine';
 import { keptTint, tintOf, wear } from './tint';
 import { BUTTERFLY, WORLD } from './copy';
 import FieldNote from './FieldNote';
-import { opening, withArticle, type Opening } from './specimenStore';
+import { liveNow, opening, withArticle, type Opening } from './specimenStore';
+import { awayTitle, tabIcon } from './favicon';
 import type { BfEvent } from '../lakeside/butterfly';
 import '../avenue/fonts';
 import '../avenue/avenue.css';
@@ -74,12 +75,27 @@ export default function Home() {
   const [hint, setHint] = useState<'wait' | 'on' | 'gone'>('wait');
   const [born, setBorn] = useState(false);
   const [said, setSaid] = useState('');
+  const onHand = useRef(false);
   const onButterfly = (e: BfEvent, name: string) => {
+    // The tab's icon turns into the butterfly while it rides the cursor.
+    if (e === 'hand') { onHand.current = true; tabIcon(true, liveNow().specimen); }
+    if ((e === 'fly' || e === 'startle' || e === 'drink' || e === 'rest') && onHand.current) { onHand.current = false; if (!document.hidden) tabIcon(false, null); }
     if (e === 'born') { setHatching(false); setBorn(true); setHint(h => (h === 'wait' ? 'on' : h)); }
     if (e === 'hand') { setHint('gone'); setSaid(`${withArticle(name)} settled on the flower.`); }
     if (e === 'drink') setSaid(`${withArticle(name)} is drinking from the lake.`);
     if (e === 'hatch' && !hatching) setSaid(`Hatched a new ${name.replace(/^rare /, '')}.`);
   };
+  // On another tab, the title says where the butterfly is and the icon is the butterfly; back, both as they were.
+  useEffect(() => {
+    if (!meet) return;
+    let kept: string | null = null;
+    const vis = () => {
+      if (document.hidden) { kept = document.title; document.title = awayTitle(onHand.current, NAME); tabIcon(true, liveNow().specimen); }
+      else { if (kept !== null) document.title = kept; kept = null; tabIcon(onHand.current, liveNow().specimen); }
+    };
+    document.addEventListener('visibilitychange', vis);
+    return () => { document.removeEventListener('visibilitychange', vis); if (kept !== null) document.title = kept; tabIcon(false, null); };
+  }, [meet]);
   // Never longer than this behind a hatch, whatever happens to it; and no wait at all without the field.
   useEffect(() => { if (!hatching) return; const t = setTimeout(() => setHatching(false), 6000); return () => clearTimeout(t); }, [hatching]);
   useEffect(() => { if (state === 'off') setHatching(false); }, [state]);

@@ -72,5 +72,19 @@ A butterfly made of the same dots lives on the page (`lakeside/butterfly.ts`, dr
   specimen card (`specimenCard.ts`).
 - Reduced motion: one still butterfly on the willow.
 
+- The year changes it: brighter and playful in spring, fireflies drift to it in summer, restless in autumn, and in winter
+  with the holiday lights on it roosts with four to six others under the willow's bulbs (tap the willow to scatter
+  them). The corner readout counts them.
+- The footer's lake fills with a migration of its kind (more in autumn), mirrored in the water, and it flies with them.
+- The live demos tell it what happened (`wd:demo-beat` from `avenue/demos`): it sits on the frame and flicks, steps
+  back, glints or double flaps. Hovering a number or a row of more work brings it there. The motion sandbox makes it
+  hop on the spring being played (`wd:sandbox-play`).
+- With sound on (and after a first click), a heartbeat, the crack, a flutter on landing and a sip (`avenue/tick.ts`).
+- The tab's icon becomes the butterfly while it rides the cursor or the visitor is on another tab, where the title
+  says where it is (`favicon.ts`). Ctrl K has Call the butterfly, Hatch a new butterfly, Copy specimen link, and
+  answers species names, 911 and porsche. B calls it (to whatever has the focus), Shift B hatches a new one.
+- A small one (`MiniButterfly.tsx`) waits beside "All work" on project pages, on the not found page, and on the dawn
+  miles print at the end of the road.
+
 Addresses: `/?seed=4821` that exact butterfly, `/?species=glasswing` one of those, `/?replay` hatch again on a browser
 that has one. From the console: `__butterfly.call()`, `.hatch('luna')`, `.drink()`, `.specimen()`, `.state()`.

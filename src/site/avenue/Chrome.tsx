@@ -7,6 +7,8 @@ import { clamp, finePointer, glideLinks, onScroll, reduced, testing } from './fe
 import { writeSprings } from './spring';
 import { onSound, setSound, soundOn } from './tick';
 import { TONES } from './tone';
+import { LOOK } from '../look';
+import MiniButterfly from '../world/MiniButterfly';
 
 /* What every avenue page shares: the paper in the browser bar, the weighted scroll, the bar along the top, the logos
    and the arrows. */
@@ -149,7 +151,7 @@ export function TopBar({ home }: { home?: boolean }) {
     <nav className="av-nav" aria-label="site">
       {home
         ? AVENUE.nav.map(n => <a key={n.href} href={n.href}><Roll text={n.label} /></a>)
-        : <a href="/#work" className="av-back"><Arrow dir="w" /><Roll text={AVENUE.back} /></a>}
+        : <a href="/#work" className="av-back"><Arrow dir="w" /><Roll text={AVENUE.back} />{LOOK === 'world' && <MiniButterfly className="av-back-bf" />}</a>}
       <Command home={home} />
       <SoundSwitch />
     </nav>
