@@ -8,7 +8,13 @@
 
 export type Look = 'patch' | 'harvest' | 'snow' | 'cobalt' | 'block' | 'avenue' | 'world';
 
-export const LOOK = 'world' as Look;
+// The scribble preview (draft PR, not for merging as is) stays on the black and white look it was made in, while the
+// live site wears another.
+export const LOOK = 'block' as Look;
+
+/** Which home the black and white look opens on: the city block (block/Home.tsx), or the sheet of paper where
+ *  whatever you draw comes alive (scribble/Home.tsx). The project pages are the same either way. */
+export const HOME_PAGE = 'scribble' as 'block' | 'scribble';
 
 /** The looks that use the avenue's pages: the avenue itself, and the living world (src/site/world), which is the
  *  avenue's pages lit by the lakeside at night. */
@@ -35,7 +41,7 @@ export const LOOKS: Record<Look, { paper: string; home: string; fonts: RegExp[];
   // Cobalt engraving: warm paper, Alegreya roman and italic for the headline, Hanken to read.
   // The city block: white paper and black ink, Inter Tight for the name and Inter to read.
   // Its project pages are the cobalt ones worn in grey: Inter Tight for the names and Hanken to read.
-  block: { paper: '#ffffff', home: 'src/site/block/Home.tsx', fonts: [/inter-tight-latin-wght-normal-[\w-]+\.woff2$/, /(?<!tight-)inter-latin-wght-normal-[\w-]+\.woff2$/], pageFonts: [/inter-tight-latin-wght-normal-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },
+  block: { paper: '#ffffff', home: HOME_PAGE === 'scribble' ? 'src/site/scribble/Home.tsx' : 'src/site/block/Home.tsx', fonts: [/inter-tight-latin-wght-normal-[\w-]+\.woff2$/, /(?<!tight-)inter-latin-wght-normal-[\w-]+\.woff2$/], pageFonts: [/inter-tight-latin-wght-normal-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },
   // The avenue: warm paper and black ink, Schibsted Grotesk for the name and to read, Newsreader's italic for the turn
   // in the line (src/site/avenue). Its project pages are lettered in the same faces.
   avenue: { paper: '#f4f3ef', home: 'src/site/avenue/Home.tsx', fonts: [/schibsted-grotesk-latin-wght-normal-[\w-]+\.woff2$/, /newsreader-italic-[\w-]+\.woff2$/] },
