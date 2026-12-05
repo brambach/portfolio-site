@@ -561,7 +561,8 @@ export function mountField(o: Opts): Field | null {
     const busy = dy || ptrMoving || taps.length || rulesMoving || intro < waveAt || top.target !== null || (bf?.busy() ?? false);
     quietFrames = busy ? 0 : quietFrames + 1;
     odd = !odd;
-    if (quietFrames > 20 && odd) stats.skipped++;
+    // (Not while a film is being captured frame by frame: scripts/film sets window.__film, so no frame repeats.)
+    if (quietFrames > 20 && odd && !(window as unknown as { __film?: boolean }).__film) stats.skipped++;
     else draw();
     readGpu();
     adapt();
