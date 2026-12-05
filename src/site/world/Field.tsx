@@ -1,6 +1,8 @@
 import { useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
 import { mountField, type Field as FieldApi } from '../lakeside/field';
 import type { Tint, YearControl } from '../lakeside/engine';
+import type { BfEvent } from '../lakeside/butterfly';
+import type { Opening } from './specimenStore';
 import { finePointer, reduced, testing } from '../avenue/feel';
 import { soundOn, tick } from '../avenue/tick';
 
@@ -21,14 +23,21 @@ type Props = {
   field: MutableRefObject<FieldApi | null>;
   onTint?: (t: Tint) => void;
   onState: (s: 'on' | 'off') => void;
+  /** The visitor's butterfly (specimenStore.ts), and what it does. */
+  meet?: Opening | null;
+  onButterfly?: (e: BfEvent, name: string) => void;
 };
 
 const QUIET_TAP = 'a, button, input, textarea, select, label, [role="slider"], [role="button"], p, h1, h2, h3, li, figure, img, svg, [data-no-tap]';
+/** Where a still cursor doesn't get a flower: anything you can press or type in, and the live demos. */
+const NO_FLOWER = 'a, button, input, textarea, select, label, [role="slider"], [role="button"], .av-sp-plate, [data-no-tap]';
 
-export default function Field({ host, hud, start, holiday, lift, year, field, onTint, onState }: Props) {
+export default function Field({ host, hud, start, holiday, lift, year, field, onTint, onState, meet, onButterfly }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tinted = useRef(onTint);
   tinted.current = onTint;
+  const told = useRef(onButterfly);
+  told.current = onButterfly;
 
   useEffect(() => {
     const c = canvas.current, h = host.current;
@@ -38,6 +47,7 @@ export default function Field({ host, hud, start, holiday, lift, year, field, on
     const f = mountField({
       canvas: c, host: h, hero, foot: h.querySelector<HTMLElement>('#contact'), hud: hud?.current ?? null, still: reduced(), perf,
       start, holiday, lift, onReady: () => onState('on'), onTint: t => tinted.current?.(t),
+      meet, onButterfly: (e, name) => told.current?.(e, name),
     });
     if (!f) { onState('off'); return; }
     field.current = f;
@@ -48,7 +58,7 @@ export default function Field({ host, hud, start, holiday, lift, year, field, on
     const lit = (el: Element | null) => { if (el !== over) { over = el; f.hover(el); } };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
-      f.point(e.clientX, e.clientY, true);
+      f.point(e.clientX, e.clientY, true, !(e.target as Element | null)?.closest?.(NO_FLOWER));
       lit((e.target as Element | null)?.closest?.('[data-glow]') ?? null);
     };
     const leave = () => { f.point(0, 0, false); lit(null); };
@@ -60,17 +70,30 @@ export default function Field({ host, hud, start, holiday, lift, year, field, on
       const hit = f.tap(e.clientX, e.clientY);
       if (soundOn()) tick(hit === 'water' ? 'soft' : hit === 'tree' ? 'tick' : 'detent');
     };
+    // A finger held still on a phone: the butterfly's flower opens above it. A scroll takes the finger away.
+    const touch = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return;
+      const kind = e.type === 'pointerdown' ? 'down' : e.type === 'pointermove' ? 'move' : e.type === 'pointerup' ? 'up' : 'cancel';
+      if (kind === 'down' && (e.target as Element | null)?.closest?.(QUIET_TAP)) return;
+      f.finger(kind, e.clientX, e.clientY);
+    };
+    // A long press on open page shouldn't bring up the phone's menu over the flower.
+    const menu = (e: Event) => { const t = e.target as Element | null; if (!finePointer() && !t?.closest?.(QUIET_TAP)) e.preventDefault(); };
     const focus = (e: FocusEvent) => lit((e.target as Element | null)?.closest?.('[data-glow]') ?? null);
     const blur = () => lit(null);
     if (finePointer()) addEventListener('pointermove', move, { passive: true });
     document.documentElement.addEventListener('pointerleave', leave);
     h.addEventListener('pointerdown', down);
+    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const) h.addEventListener(t, touch, { passive: true });
+    h.addEventListener('contextmenu', menu);
     h.addEventListener('focusin', focus);
     h.addEventListener('focusout', blur);
     return () => {
       removeEventListener('pointermove', move);
       document.documentElement.removeEventListener('pointerleave', leave);
       h.removeEventListener('pointerdown', down);
+      for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const) h.removeEventListener(t, touch);
+      h.removeEventListener('contextmenu', menu);
       h.removeEventListener('focusin', focus);
       h.removeEventListener('focusout', blur);
       f.destroy();

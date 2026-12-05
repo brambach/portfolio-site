@@ -42,6 +42,8 @@ uniform vec4 uLk[NL];     // a rule's light, how far it has swept in (0 to 1), a
 uniform vec3 uLineCol, uGlowCol;
 uniform vec4 uPtr;        // the pointer on the page (css px), how much light it carries
 uniform vec4 uTap[3];     // taps: where (css px), how long ago, and whether there is one
+uniform vec4 uBf;         // the butterfly: where (page css px), how much light it gives, how far the light reaches (css px)
+uniform vec3 uBfCol;      // and the colour of that light
 
 float coverPx(float d) { return 1.0 - smoothstep(-uPitch * 0.5, uPitch * 0.7, d); }
 
@@ -142,6 +144,8 @@ void main() {
     lift += exp(-sq((d - T.z * 0.5) / 0.03)) * exp(-T.z * 1.5) * 1.4;
   }
   c = c * (1.0 + lift * 0.85) + mix(vec3(1.0, 0.86, 0.66), uGlowCol, 0.5) * lift * 0.06;
+  // The butterfly lights the dots around it in its own colour: the willow, the water, a rule it rests on.
+  if (uBf.z > 0.0) { vec2 db = q - uBf.xy; c += uBfCol * uBf.z * exp(-dot(db, db) / (uBf.w * uBf.w)) * 0.55; }
   // Quiet under the words: the dots there keep their size and dim, so nothing that drifts by can take the contrast.
   float quiet = 0.0;
   for (int i = 0; i < NQ; i++) {

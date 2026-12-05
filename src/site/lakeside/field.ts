@@ -1,11 +1,14 @@
 import {
   BACKDROP, BLOOM, DOT_PITCH, DOT_RADIUS, EXPOSURE, INTRO, MAX_DPR, MAX_PARTICLES, PHONE_WIDTH, STILL_AT, YEAR_SECONDS,
 } from './config';
-import { layout, type Layout } from './layout';
+import { groundAt, lakeAt, layout, type Layout } from './layout';
 import { program, type Tint, type YearControl } from './engine';
 import { AIR_MAX, FIELD, FIELD_DOTS, GLOW, LINE_MAX, QUIET_MAX, WAVE_FAR } from './fieldShaders';
 import { Sim, type Rgb } from './sim';
 import { Air } from './air';
+import { BIRTH_WAVE, Butterfly, butterflyPass, MAX_POINTS, STRIDE, type BfEvent, type Scene } from './butterfly';
+import { keep, newSpecimen, onAskHatch, setLive, type Opening } from '../world/specimenStore';
+import { SPECIES, tag, type SpeciesKey } from './species';
 
 /* The home page as one panel of dots, kept apart from React. One canvas stands behind the whole page and draws
    everything under the words: the lakeside in the hero, the night air down the middle, and the lake again in the
@@ -25,8 +28,12 @@ export type Field = {
   year: YearControl;
   /** The words and rules moved: read where they are again. */
   measure: () => void;
-  /** The pointer, in client px, or off. */
-  point: (x: number, y: number, on: boolean) => void;
+  /** The pointer, in client px, or off, and whether it's over open page (not a link or a control). */
+  point: (x: number, y: number, on: boolean, open?: boolean) => void;
+  /** A finger on a phone, in client px. */
+  finger: (phase: 'down' | 'move' | 'up' | 'cancel', x: number, y: number) => void;
+  /** The butterfly to a flower in the middle of the screen. */
+  call: () => void;
   /** A tap or click, in client px. Says what it touched. */
   tap: (x: number, y: number) => string;
   /** The element under the pointer or the focus: its rules light up. */
@@ -50,6 +57,10 @@ type Opts = {
   lift?: (aspect: number) => number;
   onReady?: () => void;
   onTint?: (t: Tint) => void;
+  /** The visitor's butterfly: a new one to hatch, or the one from last time. None, no butterfly. */
+  meet?: Opening | null;
+  /** What the butterfly just did, and its name. */
+  onButterfly?: (e: BfEvent, name: string) => void;
 };
 
 /** How far past the screen the band reaches, above and below, as a part of the screen's height. */
@@ -138,6 +149,15 @@ export function mountField(o: Opts): Field | null {
   top.settle(); low.settle();
   const air = new Air(innerWidth <= PHONE_WIDTH);
 
+  // The butterfly, and the pass that draws it. If its shaders don't build, the page simply goes without it.
+  let bfPass: ReturnType<typeof butterflyPass> | null = null;
+  try { if (o.meet) bfPass = butterflyPass(gl); } catch (e) { console.warn('butterfly', e); }
+  let specimen = o.meet?.specimen ?? null;
+  const bf = bfPass && specimen ? new Butterfly({ still, phone: innerWidth <= PHONE_WIDTH, on: (e: BfEvent) => o.onButterfly?.(e, specimen ? SPECIES[specimen.species].name : '') }) : null;
+  const bfBuf = new Float32Array(MAX_POINTS * STRIDE);
+  let perches: { x: number; y: number }[] = [];
+  let keepOut: Box[] = [];
+
   // Measured on the page, in css px.
   let W = 1, vh = 1, dpr = 1, quality = 1, cols = 8, pitch = 1, pitchCss = 1, rows = 8, bandH = 1;
   let heroBox = { y: 0, h: 1 }, footBox = { y: 1e9, h: 1 };
@@ -211,6 +231,12 @@ export function mountField(o: Opts): Field | null {
       if (l > 0) add('l', b.x + l / 2, b.y, b.x + l / 2, b.y + b.h);
       if (r > 0) add('r', b.x + b.w - r / 2, b.y, b.x + b.w - r / 2, b.y + b.h);
     }
+    // What the butterfly keeps clear of besides the quiet words: the big name, and the hero's other lines.
+    keepOut = [...host.querySelectorAll<HTMLElement>('.wd-name, .wd-meta, .wd-hero-words')].filter(el => el.offsetParent).map(el => {
+      const b = place(el); return { x0: b.x - 8, y0: b.y - 8, x1: b.x + b.w + 8, y1: b.y + b.h + 8 };
+    });
+    // Where the butterfly can rest down the page: the right end of each section's rule and the top corner of each demo.
+    perches = lines.filter(l => l.side === 't' && (l.el.matches('.av-sec') || l.el.matches('.av-sp-plate'))).map(l => ({ x: l.x1 - (l.el.matches('.av-sec') ? 30 : 22), y: l.y0 }));
     redraw();
   };
 
@@ -227,6 +253,10 @@ export function mountField(o: Opts): Field | null {
   const back = hex(BACKDROP);
 
   let intro = still ? 99 : 0, raysIn = still ? 1 : 0, sleepy = 0, now = 0;
+  // A butterfly about to hatch holds the load-in until the view pulls back from its chrysalis, and the wave starts there.
+  const hatching = !!bf && !!o.meet?.hatch && !still;
+  if (hatching) intro = -BIRTH_WAVE;
+  let waveFrom: [number, number] = [0.5, 0.5];
   /** When the load-in wave (FIELD_DOTS) has lit the last dot, the same sum as the shader's at its farthest. */
   const waveAt = INTRO.delay + WAVE_FAR * INTRO.sweep + 0.18 + INTRO.dot + 0.1;
 
@@ -260,9 +290,60 @@ export function mountField(o: Opts): Field | null {
     gl.uniform4fv(U(s, 'uRip'), rip);
   };
 
+  /* Where the butterfly's world is, on the page: the willow, the swings, the lakes. The hero's lake is drawn with x
+     across from the middle and y up from the bottom of its box; the footer's is the same seen from across the water. */
+  const fromHero = (x: number, y: number) => ({ x: (x / LH.aspect + 0.5) * W, y: heroBox.y + (1 - y) * heroBox.h });
+  const fromFoot = (x: number, y: number) => ({ x: (-x / LF.aspect + 0.5) * W, y: footBox.y + (1 - y) * footBox.h });
+  const toLake = (px: number, py: number) => {
+    if (py >= heroBox.y && py < heroBox.y + heroBox.h) return { L: LH, sim: top, x: (px / W - 0.5) * LH.aspect, y: 1 - (py - heroBox.y) / heroBox.h, back: fromHero };
+    if (foot && py >= footBox.y && py < footBox.y + footBox.h) return { L: LF, sim: low, x: -(px / W - 0.5) * LF.aspect, y: 1 - (py - footBox.y) / footBox.h, back: fromFoot };
+    return null;
+  };
+  const seat = (sim: Sim, L: Layout, back: (x: number, y: number) => { x: number; y: number }) => {
+    const [px, py] = L.pivot, r = L.rope, a = sim.swing;
+    const at = back(px + r * Math.sin(a), py - r * Math.cos(a) + 0.006);
+    return { ...at, nudge: (k: number) => { sim.swingV += k; } };
+  };
+  /** Whether a page point is clear of the words around it, by a margin (the butterfly never sits behind them). */
+  const clearOf = (x: number, y: number, mx: number, my: number) => ![...quiet.filter(q => q.k > 0.4), ...keepOut].some(q => x + mx > q.x0 && x - mx < q.x1 && y + my > q.y0 && y - my < q.y1);
+  /** Where on the willow it hangs and sits: a branch under the crown, the first one clear of the words on this screen. */
+  const branch = () => {
+    const [cx, cy, cw, ch] = LH.crown, m = (W <= PHONE_WIDTH ? 40 : 54);
+    const spots: [number, number][] = [[0.42, -0.62], [-0.38, -0.55], [0.15, 0.1], [-0.2, 0.35], [0.5, 0.3], [0, 0.75], [0.35, 0.8], [-0.35, 0.8]];
+    let best = fromHero(cx, cy + ch * 0.9), far = -1;
+    for (const [u, v] of spots) {
+      const at = fromHero(cx + cw * u, cy + ch * v);
+      if (clearOf(at.x, at.y + m * 0.5, m * 1.2, m * 1.4)) return at;
+      // None clear: the one furthest from any words.
+      const d = Math.min(...[...quiet.filter(q => q.k > 0.4), ...keepOut].map(q => Math.hypot(Math.max(q.x0 - at.x, 0, at.x - q.x1), Math.max(q.y0 - at.y, 0, at.y - q.y1))), 1e9);
+      if (d > far) { far = d; best = at; }
+    }
+    return best;
+  };
+  let branchAt = { x: 0, y: 0 }, branchFor = '';
+  const world = (): Scene => {
+    const key = `${W}|${heroBox.y}|${heroBox.h}|${quiet.length}`;
+    if (key !== branchFor) { branchFor = key; branchAt = branch(); }
+    return {
+      W, vh, scroll: scrollY,
+      branch: branchAt,
+      seats: foot ? [seat(top, LH, fromHero), seat(low, LF, fromFoot)] : [seat(top, LH, fromHero)],
+      perches,
+      water: (x, y) => { const k = toLake(x, y); return !!k && lakeAt(k.x, k.L) && k.y < k.L.hz && k.y > groundAt(k.x, k.L); },
+      shore: (x, y) => {
+        const k = toLake(x, y) ?? toLake(x, y + vh * 0.3);
+        if (!k || !lakeAt(k.x, k.L)) return null;
+        return k.back(k.x, k.L.hz - 0.01).y;
+      },
+      ripple: (x, y) => { const k = toLake(x, y); if (k && lakeAt(k.x, k.L)) k.sim.ripple(k.x, Math.min(k.y, k.L.hz - 0.01), 0.6); },
+      clear: (x, y, mx = 4, my = 10) => clearOf(x, y + 6, mx, my),
+    };
+  };
+
   // What the last frame drew, for the readout and for a page that asks (?perf).
   const stats = { frames: 0, cpu: 0, gpu: 0, gpuN: 0, gpuMax: 0, gap: [] as number[], rows: 0, px: 0, skipped: 0, quality: 1 };
 
+  let sc: Scene | null = null;
   const draw = () => {
     const t0 = performance.now();
     const sy = scrollY;
@@ -316,6 +397,8 @@ export function mountField(o: Opts): Field | null {
     v3(f, 'uLineCol', lineCol);
     v3(f, 'uGlowCol', css(host.style.getPropertyValue('--glow') || 'rgb(255 214 176)'));
     gl.uniform4f(U(f, 'uPtr'), ptr.x, ptr.y, ptr.k, 0);
+    if (bf) { const [bx, by, bg, br] = bf.light(); gl.uniform4f(U(f, 'uBf'), bx, by, bg, br); v3(f, 'uBfCol', bf.color); }
+    else gl.uniform4f(U(f, 'uBf'), 0, 0, 0, 1);
     tapPack.fill(0);
     taps.forEach((p, i) => tapPack.set([p.x, p.y, p.age, 1], i * 4));
     gl.uniform4fv(U(f, 'uTap'), tapPack);
@@ -373,7 +456,7 @@ export function mountField(o: Opts): Field | null {
     gl.uniform1f(U(d, 'uRow0'), row0);
     gl.uniform1f(U(d, 'uHeroH'), (heroBox.y + heroBox.h) * dpr);
     gl.uniform1f(U(d, 'uIntro'), intro);
-    gl.uniform2f(U(d, 'uFrom'), LH.sun[0] / LH.aspect + 0.5, LH.sun[1]);
+    gl.uniform2f(U(d, 'uFrom'), waveFrom[0], waveFrom[1]);
     gl.uniform3f(U(d, 'uBack'), ...back);
     gl.uniform2f(U(d, 'uRadius'), DOT_RADIUS.min, DOT_RADIUS.max);
     gl.uniform3f(U(d, 'uLook'), EXPOSURE, INTRO.sweep, 0);
@@ -381,6 +464,12 @@ export function mountField(o: Opts): Field | null {
     gl.uniform1f(U(d, 'uWave'), intro < waveAt ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
+
+    // Pass four: the butterfly, in the same dots, over the page.
+    if (bf && bfPass) {
+      const n = bf.emit(bfBuf, sc ?? world());
+      bfPass.draw(bfBuf, n, pitch / pitchCss, topDev, canvas.width, canvas.height, quad);
+    }
 
     if (timing) timer?.end();
     stats.cpu += performance.now() - t0;
@@ -420,6 +509,7 @@ export function mountField(o: Opts): Field | null {
     top.settle(); low.year = top.year; low.settle();
   }
 
+  let liveAt = 0;
   let raf = 0, last = 0, lastScroll = scrollY, visible = true, ready = false, dead = false, quietFrames = 0, odd = false;
   const frame = (t: number) => {
     raf = 0;
@@ -434,7 +524,11 @@ export function mountField(o: Opts): Field | null {
     top.step(dt);
     low.year = top.year; low.holiday = top.holiday;
     low.step(dt);
-    air.step(dt, top, { x: ptr.sx, y: ptr.sy, vx: ptr.vx, vy: ptr.vy, on: ptr.on }, top.windStrength - 0.6);
+    sc = world();
+    if (bf) bf.step(dt, sc);
+    const wing = bf ? (() => { const [bx, by] = bf.light(); return { x: bx, y: by - sy, k: bf.alpha }; })() : undefined;
+    air.step(dt, top, { x: ptr.sx, y: ptr.sy, vx: ptr.vx, vy: ptr.vy, on: ptr.on }, top.windStrength - 0.6, wing);
+    if (bf && (t - liveAt > 900)) { liveAt = t; setLive({ screens: bf.flown / Math.max(1, vh), rests: bf.rests }); }
     intro += dt;
     ptr.k += ((ptr.on ? 1 : 0) - ptr.k) * Math.min(1, dt * 6);
     ptr.vx *= Math.exp(-dt * 8); ptr.vy *= Math.exp(-dt * 8);
@@ -457,7 +551,7 @@ export function mountField(o: Opts): Field | null {
     // and it halves the work while someone reads. Anything a person does brings back every frame at once.
     const ptrMoving = Math.hypot(ptr.vx, ptr.vy) > 4 || Math.abs((ptr.on ? 1 : 0) - ptr.k) > 0.01;
     const rulesMoving = lines.some(l => (l.born >= 0 && t - l.born < 1200) || (l.hot > 0.005 && l.hot < 0.995));
-    const busy = dy || ptrMoving || taps.length || rulesMoving || intro < waveAt || top.target !== null;
+    const busy = dy || ptrMoving || taps.length || rulesMoving || intro < waveAt || top.target !== null || (bf?.busy() ?? false);
     quietFrames = busy ? 0 : quietFrames + 1;
     odd = !odd;
     if (quietFrames > 20 && odd) stats.skipped++;
@@ -493,7 +587,7 @@ export function mountField(o: Opts): Field | null {
     if (!ready || dead) return;
     if (!still) return;
     if (pend) return;
-    pend = requestAnimationFrame(() => { pend = 0; const dy = scrollY - lastScroll; lastScroll = scrollY; if (dy) air.scroll(dy); draw(); writeHud(performance.now() + 1e6); tintAt = -1e9; tint(performance.now()); });
+    pend = requestAnimationFrame(() => { pend = 0; const dy = scrollY - lastScroll; lastScroll = scrollY; if (dy) air.scroll(dy); sc = world(); bf?.step(0, sc); draw(); writeHud(performance.now() + 1e6); tintAt = -1e9; tint(performance.now()); });
   }
 
   const onEdge = (l: Line, b: Box) => {
@@ -515,6 +609,38 @@ export function mountField(o: Opts): Field | null {
 
   measure();
   air.fill(top, still);
+  if (bf && specimen) {
+    sc = world();
+    bf.meet(specimen, hatching, sc);
+    const b = sc.branch;
+    if (hatching) waveFrom = [b.x / W, 1 - (b.y - heroBox.y) / heroBox.h];
+    setLive({ specimen, returning: !o.meet?.hatch, screens: 0, rests: 0 });
+  }
+  if (!hatching) waveFrom = [LH.sun[0] / LH.aspect + 0.5, LH.sun[1]];
+  // Keep how far it flew for next time, once, as the page goes.
+  let kept = false;
+  const keepIt = () => { if (kept || !bf || !specimen) return; kept = true; keep(specimen, bf.flown / Math.max(1, vh), bf.rests); };
+  addEventListener('pagehide', keepIt);
+  // A new butterfly when asked (the note's button, the command bar, the console).
+  const offAsk = onAskHatch((kind: SpeciesKey | null) => {
+    if (!bf || still) return;
+    keepIt(); kept = false;
+    specimen = newSpecimen((Math.random() * 2 ** 32) >>> 0, kind);
+    sc = world();
+    bf.meet(specimen, true, sc);
+    setLive({ specimen, returning: false, screens: 0, rests: 0 });
+    schedule();
+  });
+  if (bf && specimen && !perf && !/jsdom/i.test(navigator.userAgent)) {
+    console.info(`%cbrycerambach.com · ${SPECIES[specimen.species].name} #${tag(specimen.seed)} · try __butterfly.call() or __butterfly.hatch('glasswing')`, 'color:#a99fd0');
+  }
+  if (bf) (window as unknown as { __butterfly?: unknown }).__butterfly = {
+    call: () => { bf.call(world()); schedule(); },
+    hatch: (kind?: string) => dispatchEvent(new CustomEvent('wd:bf-hatch', { detail: kind && kind in SPECIES ? kind : null })),
+    drink: () => { const [cx] = LH.crown; const at = fromHero(cx + LH.crown[2] * 1.4, LH.hz - 0.04); bf.drink(at.x, at.y); schedule(); },
+    specimen: () => specimen && ({ ...specimen, name: SPECIES[specimen.species].name, number: tag(specimen.seed) }),
+    state: () => bf.state(),
+  };
   // The first draw compiles the shaders for real on some GPUs, so it's done with every dot still dark and the clock
   // starts on the frame after.
   draw();
@@ -552,6 +678,7 @@ export function mountField(o: Opts): Field | null {
       for (const t of [scene, glow]) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); }
       gl.deleteBuffer(quad);
       gl.deleteProgram(fieldP.p); gl.deleteProgram(glowP.p); gl.deleteProgram(dotsP.p);
+      keepIt(); removeEventListener('pagehide', keepIt); offAsk(); bfPass?.destroy();
     },
     year: {
       scrub(at) {
@@ -562,7 +689,8 @@ export function mountField(o: Opts): Field | null {
       at: () => top.at,
     },
     measure,
-    point(x, y, on) {
+    point(x, y, on, open = true) {
+      bf?.pointer(x, y, on && !still, open);
       const w = where(x, y);
       if (on && ptr.on) { const dt = Math.max(0.008, (performance.now() - ptr.at) / 1000); ptr.vx = (x - ptr.sx) / dt; ptr.vy = (y - ptr.sy) / dt; }
       ptr.at = performance.now();
@@ -571,11 +699,15 @@ export function mountField(o: Opts): Field | null {
     tap(x, y) {
       const w = where(x, y);
       if (!still) { if (taps.length >= 3) taps.shift(); taps.push({ x: w.px, y: w.py, age: 0 }); }
-      if (w.hero) return top.tap(w.hero.sx, w.hero.sy);
-      if (w.foot) return low.tap(w.foot.sx, w.foot.sy);
+      if (bf?.hatching) { bf.hurry(); return 'air'; }
+      const hit = w.hero ? top.tap(w.hero.sx, w.hero.sy) : w.foot ? low.tap(w.foot.sx, w.foot.sy) : null;
+      if (hit === 'water') { bf?.drink(w.px, w.py); schedule(); }
+      if (hit) return hit;
       air.tap(x, y);
       return 'air';
     },
+    finger(phase, x, y) { if (bf && !still) { bf.finger(phase, x, y); if (phase === 'down') bf.hurry(); schedule(); } },
+    call() { if (bf) { bf.call(world()); schedule(); } },
     hover(el) {
       if (!el) { hoverBox = null; return; }
       const b = place(el as HTMLElement);

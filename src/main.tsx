@@ -1,4 +1,5 @@
 import {lazy, StrictMode, Suspense} from 'react';
+import {markQuest} from './site/world/specimenStore';
 import {createRoot} from 'react-dom/client';
 import './index.css';
 import {QuietIdleLoader} from './prototype/QuietIdleLoader';
@@ -27,6 +28,8 @@ const path = window.location.pathname.replace(/\/$/, '');
 const search = new URLSearchParams(window.location.search);
 const SimplePortfolio = lazy(() => import('./projects/SimplePortfolio.tsx'));
 const showWork = path === '/work' || (path === '' && search.has('mile'));
+// The road and the drive leave a mark, so the next butterfly hatched on the home page is the green one.
+if (path === '/work' || path === '/drive') markQuest(path === '/work' ? 'work' : 'drive');
 const QuietIndex = lazy(() => import('./projects/QuietIndex.tsx'));
 const showQuiet = path === '/next';
 const Entrance = lazy(() => import('./prototype/Entrance.tsx'));

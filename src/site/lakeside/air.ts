@@ -100,7 +100,7 @@ export class Air {
     }
   }
 
-  step(dt: number, sim: Sim, ptr: { x: number; y: number; vx: number; vy: number; on: boolean }, wind: number) {
+  step(dt: number, sim: Sim, ptr: { x: number; y: number; vx: number; vy: number; on: boolean }, wind: number, wing?: { x: number; y: number; k: number }) {
     if (this.still) return;
     this.stir *= Math.exp(-dt * 2.2);
     for (const p of this.ps) {
@@ -129,6 +129,12 @@ export class Air {
           p.ix += ((dx / d) * 220 + ptr.vx * 0.5) * k * dt;
           p.iy += ((dy / d) * 220 + ptr.vy * 0.5) * k * dt;
         }
+      }
+      // The butterfly's wings push the falling things aside as it passes, and the fireflies drift toward its light.
+      if (wing && wing.k > 0.05) {
+        const dx = p.x - wing.x, dy = p.y - wing.y, d = Math.hypot(dx, dy) || 1;
+        if (p.kind === 'firefly') { if (d < 220 && d > 50) { vx -= (dx / d) * 14 * wing.k; vy -= (dy / d) * 14 * wing.k; } }
+        else if (d < 90) { const k = (1 - d / 90) ** 2 * wing.k; p.ix += (dx / d) * 160 * k * dt; p.iy += (dy / d) * 160 * k * dt; }
       }
       // A fast scroll stirs the air.
       if (this.stir > 0.02) { p.ix += (Math.random() - 0.5) * this.stir * 260 * dt; p.iy += (Math.random() - 0.5) * this.stir * 120 * dt; }
