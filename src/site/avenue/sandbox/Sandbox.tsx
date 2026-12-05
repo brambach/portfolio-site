@@ -136,6 +136,7 @@ const msText = (ms: number) => (ms >= 5990 ? '6 s+' : `${Math.round(ms)} ms`);
 
 export default function Sandbox({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [mode, setMode] = useState<Mode>('spring');
+  const modeRef = useRef<Mode>('spring'), springRef = useRef<Spring>({ stiffness: 170, damping: 26, mass: 1 });
   const [p, setP] = useState(START);
   const [shown, show] = useShown(START);
   const [out, setOut] = useState<Out>('css');
@@ -157,6 +158,7 @@ export default function Sandbox({ open, onClose }: { open: boolean; onClose: () 
 
   /* What's drawn. */
   const s = springOf(shown), pts = ptsOf(shown);
+  modeRef.current = mode; springRef.current = s;
   const st = springStats(s), cv = curveStats(pts), bz = bezier(pts);
   const T = mode === 'spring' ? st.T : shown.ms / 1000;
   const f = mode === 'spring' ? (t: number) => springAt(s, t) : (t: number) => bz(t / T);
@@ -199,6 +201,8 @@ export default function Sandbox({ open, onClose }: { open: boolean; onClose: () 
   }, []);
   const svg = useRef<SVGSVGElement>(null);
   const play = useCallback(() => {
+    // The home page's butterfly hops on the same spring (lakeside/butterfly.ts).
+    if (geo.current && modeRef.current === 'spring') window.dispatchEvent(new CustomEvent('wd:sandbox-play', { detail: springRef.current }));
     cancelAnimationFrame(raf.current);
     clearTimeout(wait.current);
     playing.current = true;

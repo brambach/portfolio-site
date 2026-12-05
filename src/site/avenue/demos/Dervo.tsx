@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Motion } from '../spring';
 import { tick } from '../tick';
-import { instant, useScript, useSeen } from './kit';
+import { instant, useScript, useSeen, beat } from './kit';
 import './demos.css';
 
 /* Dervo, playable: one night of one thread in the Mac app, on a scrubber. A request comes in, Home splits it into two
@@ -54,6 +54,7 @@ export default function Dervo() {
         idx.current = n;
         setI(n);
         tick(n === HANDOFF ? 'detent' : 'tick');
+        if (n === HANDOFF) beat('dervo', 'glint');
       }
     };
     motion.current = new Motion(pos(idx.current), 'detent', paint);

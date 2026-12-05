@@ -3,7 +3,7 @@ import { markSeen, seenBefore } from '../navigate';
 import { Logos, TopBar, useAvenuePage } from '../avenue/Chrome';
 import { AVENUE, HERO, NAME, VELENIC } from '../avenue/copy';
 import { A } from '../cobalt/parts';
-import { clamp, onScroll, reduced, testing } from '../avenue/feel';
+import { clamp, finePointer, onScroll, reduced, testing } from '../avenue/feel';
 import { About, Board, Contact, More } from '../avenue/sections';
 import Spreads from '../avenue/Spreads';
 import { paintPage, TONES } from '../avenue/tone';
@@ -14,7 +14,11 @@ import Field from './Field';
 import type { Field as FieldApi } from '../lakeside/field';
 import type { YearControl } from '../lakeside/engine';
 import { keptTint, tintOf, wear } from './tint';
-import { WORLD } from './copy';
+import { BUTTERFLY, WORLD } from './copy';
+import FieldNote from './FieldNote';
+import { liveNow, opening, withArticle, type Opening } from './specimenStore';
+import { awayTitle, tabIcon } from './favicon';
+import type { BfEvent } from '../lakeside/butterfly';
 import '../avenue/fonts';
 import '../avenue/avenue.css';
 import './world.css';
@@ -64,6 +68,45 @@ export default function Home() {
   const [holiday, setHoliday] = useState(holidayNow);
   const [start] = useState(() => openingYear(holiday));
   const [again] = useState(() => seenBefore('home'));
+  // The visitor's butterfly: a new one hatches on the first visit, the same one sleeps on the willow after that.
+  const [meet] = useState<Opening | null>(() => (testing() ? null : opening()));
+  // While it hatches the name waits, and arrives on its first wingbeat.
+  const [hatching, setHatching] = useState(() => !!meet?.hatch && !reduced());
+  const [hint, setHint] = useState<'wait' | 'on' | 'gone'>('wait');
+  const [born, setBorn] = useState(false);
+  const [said, setSaid] = useState('');
+  const onHand = useRef(false);
+  const onButterfly = (e: BfEvent, name: string) => {
+    // The tab's icon turns into the butterfly while it rides the cursor.
+    if (e === 'hand') { onHand.current = true; tabIcon(true, liveNow().specimen); }
+    if ((e === 'fly' || e === 'startle' || e === 'drink' || e === 'rest') && onHand.current) { onHand.current = false; if (!document.hidden) tabIcon(false, null); }
+    if (e === 'born') { setHatching(false); setBorn(true); setHint(h => (h === 'wait' ? 'on' : h)); }
+    if (e === 'hand') { setHint('gone'); setSaid(`${withArticle(name)} settled on the flower.`); }
+    if (e === 'drink') setSaid(`${withArticle(name)} is drinking from the lake.`);
+    if (e === 'hatch' && !hatching) setSaid(`Hatched a new ${name.replace(/^rare /, '')}.`);
+  };
+  // On another tab, the title says where the butterfly is and the icon is the butterfly; back, both as they were.
+  useEffect(() => {
+    if (!meet) return;
+    let kept: string | null = null;
+    const vis = () => {
+      if (document.hidden) { kept = document.title; document.title = awayTitle(onHand.current, NAME); tabIcon(true, liveNow().specimen); }
+      else { if (kept !== null) document.title = kept; kept = null; tabIcon(onHand.current, liveNow().specimen); }
+    };
+    document.addEventListener('visibilitychange', vis);
+    return () => { document.removeEventListener('visibilitychange', vis); if (kept !== null) document.title = kept; tabIcon(false, null); };
+  }, [meet]);
+  // Never longer than this behind a hatch, whatever happens to it; and no wait at all without the field.
+  useEffect(() => { if (!hatching) return; const t = setTimeout(() => setHatching(false), 6000); return () => clearTimeout(t); }, [hatching]);
+  useEffect(() => { if (state === 'off') setHatching(false); }, [state]);
+  // A returning visitor's hint shows once the page is in; the first scroll or a landing on the flower puts it away.
+  useEffect(() => { if (meet && !meet.hatch && state === 'on') { const t = setTimeout(() => setHint(h => (h === 'wait' ? 'on' : h)), 2600); return () => clearTimeout(t); } }, [meet, state]);
+  useEffect(() => {
+    if (hint !== 'on') return;
+    const off = () => { if (scrollY > 60) setHint('gone'); };
+    addEventListener('scroll', off, { passive: true });
+    return () => removeEventListener('scroll', off);
+  }, [hint]);
   useEffect(() => markSeen('home'), []);
   useAvenuePage();
   // The page is night all the way down; the panel under it does the rest.
@@ -111,8 +154,9 @@ export default function Home() {
     if (hash && ['work', 'about', 'contact'].includes(hash)) document.getElementById(hash)?.scrollIntoView();
   }, []);
 
-  return <div className={`av wd wd-home${again ? ' again' : ''}`} ref={root} data-tone="dark" data-field={state}>
-    <Field host={root} hud={hud} start={start} holiday={holiday} lift={heroLift} year={control} field={field} onTint={onTint} onState={setState} />
+  return <div className={`av wd wd-home${again ? ' again' : ''}${hatching ? ' hatching' : ''}${born ? ' born' : ''}`} ref={root} data-tone="dark" data-field={state}>
+    <Field host={root} hud={hud} start={start} holiday={holiday} lift={heroLift} year={control} field={field} onTint={onTint} onState={setState}
+      meet={meet} onButterfly={onButterfly} />
     <TopBar home />
     <main id="main">
       <section className="wd-hero" ref={hero} id="top" data-tone="dark" aria-labelledby="wd-name">
@@ -130,12 +174,14 @@ export default function Home() {
             <Dial control={control} holiday={holiday} onHoliday={setHoliday} />
           </div>
         </div>
+        {meet && state === 'on' && !reduced() && <p className={`wd-hint av-mono${hint === 'on' ? ' on' : ''}`} aria-hidden="true">{finePointer() ? BUTTERFLY.hint.fine : BUTTERFLY.hint.touch}</p>}
+        <p className="av-vh" aria-live="polite">{said}</p>
       </section>
       <Spreads />
       <Board />
       <More />
       <About />
     </main>
-    <Contact field />
+    <Contact field note={state === 'on' ? <FieldNote /> : null} />
   </div>;
 }

@@ -263,7 +263,7 @@ function Wordmark() {
 
 /** The footer. With `scene`, a lakeside of its own behind it; with `field`, the page's field draws the lake there
  *  (world/Field.tsx), so the footer only leaves room for it. */
-export function Contact({ scene, field = false }: { scene?: ReactNode; field?: boolean } = {}) {
+export function Contact({ scene, field = false, note }: { scene?: ReactNode; field?: boolean; note?: ReactNode } = {}) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -294,6 +294,7 @@ export function Contact({ scene, field = false }: { scene?: ReactNode; field?: b
       <div className="av-foot-row">
         <Logos label="More ways to reach me" quiet="0.75" />
         <div className="av-fine" data-quiet="0.78">
+          {note}
           <p>{FOOTER.quests.label}: {FOOTER.quests.links.map((l, i) => <span key={l.href}>{i > 0 && ' · '}<A href={l.href}>{l.label}</A></span>)}</p>
           <p>{AVENUE.sign}</p>
           <a href="#top" className="av-totop"><Arrow dir="n" /><Roll text={AVENUE.top} /></a>

@@ -252,3 +252,23 @@
   .wd-lamp { transition: none; }
   .wd-chip:hover .wd-glyph circle { animation: none; }
 }
+
+/* The butterfly (lakeside/butterfly.ts). On a first visit the name waits behind the hatch and comes in on the first
+   wingbeat, quickly, in the order the wave went. The hint sits low in the hero and goes after the first scroll or the
+   first landing on the flower. The field note sits in the footer's small print. */
+.wd-home.hatching .wd-name .ch { animation: none; opacity: 0; }
+.wd-home.born .wd-name .ch { animation-delay: calc(var(--d) * 30ms); animation-duration: .9s; }
+.wd-hint { position: absolute; z-index: 1; right: max(var(--pad), env(safe-area-inset-right, 0px)); bottom: 14px; margin: 0; font-size: 10.5px; letter-spacing: .05em; color: rgba(240, 234, 255, .8); text-shadow: 0 1px 2px rgba(11, 8, 23, .8), 0 0 14px rgba(11, 8, 23, .9); pointer-events: none; opacity: 0; transform: translate3d(0, 4px, 0); transition: opacity 1.1s var(--soft), transform 1.1s var(--soft); }
+.wd-hint.on { opacity: 1; transform: none; }
+.wd-note { display: grid; gap: 4px; justify-items: end; max-width: 40ch; margin-bottom: 10px; }
+.wd-note p { margin: 0; }
+.wd-note-k { color: var(--glow); }
+.wd-note-do button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color .5s var(--soft); }
+.wd-note-do button:hover, .wd-note-do button:focus-visible { text-decoration-color: currentColor; }
+.wd-note-do button:focus-visible { outline: 1px solid var(--glow); outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 760px) {
+  .wd-hint { left: max(var(--pad), env(safe-area-inset-left, 0px)); right: auto; bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-home.hatching .wd-name .ch { opacity: 1; }
+}
