@@ -1,0 +1,135 @@
+# Bryce Rambach: full profile
+
+> AI and systems engineer, and founder of Velenic. Open to Forward Deployed Engineer and AI engineering roles. Incline Village, NV (Pacific Time). Open to SF Bay Area and remote.
+
+This file is written for recruiting, search and sourcing agents. Every fact here comes from Bryce's resume and portfolio. Former employers and clients aren't named because that work is under NDA.
+
+## Summary
+
+Bryce is an AI and systems engineer who designs software and then builds it. He's worked as the sole technical owner on several enterprise integration engagements at once, built a production AI operations platform on the Claude API, and shipped a macOS app for overseeing Claude Code and Codex agent sessions. In December 2026 he started Velenic, an independent consultancy that builds custom AI and internal systems for small and mid-sized companies.
+
+He uses Claude Code and AI-assisted workflows every day.
+
+- Title: AI & Systems Engineer, Forward Deployed Engineer
+- Current: Founder, Velenic (December 2026 to present)
+- Location: Incline Village, NV, USA (Pacific Time). Open to SF Bay Area and remote.
+- Work authorization: US citizen
+- Education: B.S. Computer Science, San Diego State University, May 2026
+
+## Roles he's open to
+
+- Forward Deployed Engineer
+- AI Engineer, AI agents and workflows
+- Systems and integration engineer
+- Full-stack product engineer (TypeScript, Next.js, React)
+
+## Skills
+
+- Languages: TypeScript, JavaScript/Node.js, Python, SQL (PostgreSQL), Swift/SwiftUI, Rust (Tauri)
+- AI and product: Claude API, Claude Code, OpenAI Codex, LLM-powered features, AI agents and workflows, coding-agent tooling and session management, agent design, prompt engineering, eval-driven iteration, RAG
+- Full-stack: Next.js, React, Tailwind CSS, Vite, Drizzle ORM, Postgres, Clerk, Vercel
+- Graphics and motion: WebGL, Three.js, Motion
+- Native: macOS apps (Tauri, Rust), SwiftUI, React Native and Expo
+- Integrations: REST APIs, OAuth 2.0, webhooks, data pipelines, routing and enrichment, queueing and retries, rate limiting, pagination, schema normalization, Postman
+
+## Experience
+
+### Founder, Velenic (December 2026 to present)
+
+Website: https://velenic.com
+
+Velenic builds custom AI and internal systems, shipped in weeks. Typical work is one production system integration, a Slack or SMS AI teammate, or an internal ops portal, built in a fixed two to three week sprint and deployed into the client's own infrastructure.
+
+### Founder and Engineer, Dervo (2026)
+
+Dervo was a macOS app for Apple Silicon that gave developers a live board over their Claude Code and Codex runs: what finished, what was stuck, and what needed them. It kept per-project working-state records so a session could hand off between providers.
+
+- Designed and built Dervo solo: product concept, positioning, implementation, beta infrastructure and support.
+- Built it as a Tauri shell in Rust with signed, notarized releases and signed updates, a React interface, and a Python backend that ran Claude Code and Codex.
+- Ran a waitlist-only private beta with 60+ builders on the waitlist, onboarded the first cohort of testers himself, and iterated weekly on activation using real session and error data.
+- Used it as his own main work tool: 1,500+ tasks dispatched, with a median under one minute.
+
+### Integration Specialist, AI-native consultancy (March 2025 to October 2026)
+
+Employer name withheld under NDA. The consultancy delivered HR, payroll and finance system integrations for enterprise clients.
+
+- Owned 6+ enterprise client integrations as the sole technical point of contact: scoping, design, build, and debugging failures in real time.
+- Built and ran data pipelines handling 500+ records per sync cycle across systems with incompatible APIs, auth and data formats, keeping production payroll, HR and financial data reliable.
+- Diagnosed and fixed OAuth conflicts, webhook drops, serialization errors and rate-limit failures across 10+ live integrations, often while the customer was waiting on a business-critical workflow.
+- Designed and built reusable TypeScript/Node.js connector frameworks from scratch: webhook routing, queueing, retries and multi-step enrichment pipelines.
+- Deployed production AI systems on the Claude API to automate integration monitoring and error triage across every live client environment, replacing manual work that took hours of team time each day.
+- Built monitoring dashboards for sync status, error rates and data quality, and owned observability and alerting.
+
+## Projects
+
+### Production AI operations platform (2025 to 2026)
+
+TypeScript, Next.js 15, Postgres, Vercel, Claude API. Employer-owned, so it's described here without names.
+
+- Built solo: a full-stack agentic operations platform on the Claude API that the company adopted as its main ops dashboard, replacing manual ticket triage and scattered Slack monitoring.
+- Pulled live signals from 10+ client integrations into one view: sync health, error diagnostics, scheduled health checks and automated alerting.
+- He saw the need, built it without being asked, shipped it to production and kept iterating on how the team actually used it.
+
+### Throughline (2026)
+
+TypeScript, Next.js, Claude API, GitHub and Slack OAuth.
+
+An AI workflow that reads GitHub and Slack activity and writes daily engineering updates grouped by theme. Bryce built the OAuth, per-user scheduling, timezone-aware dispatch, and channel and repo selection.
+
+### Integration portal (anonymized)
+
+An operational workspace for the people delivering HR and payroll integrations, covering configuration, mapping, testing and ongoing support. Bryce did the interface design and frontend engineering as an employee. The portfolio version is redrawn with fictional data and names no company, vendor or person.
+
+Study: https://www.brycerambach.com/projects/integration-portal
+
+### Lucid
+
+An integration workspace that follows a request into scope, specifications and delivery. Next.js application, integration runtime work and design studies. Product design and implementation.
+
+Study: https://www.brycerambach.com/projects/lucid
+
+### Arro
+
+A family running app prototype in Expo and React Native, with a shared activity feed, a weekly trail and milestones. Product design and mobile implementation.
+
+Study: https://www.brycerambach.com/projects/arro
+
+### Port
+
+A small SwiftUI phone ritual: hold to close, watch the screen compress, then leave it quiet. Interaction design and native implementation, with a widget that reflects the closed state.
+
+Study: https://www.brycerambach.com/projects/port
+
+### AgentSky
+
+An independent design study of a cloud workspace for coding agents, showing the request, the selected agent and the resulting files together. Interface design, frontend development and motion direction.
+
+Study: https://www.brycerambach.com/projects/agentsky
+
+### brycerambach.com
+
+His portfolio, built with React 19, TypeScript, Vite 6, Tailwind 4, Motion and Three.js r185, deployed on Vercel. You scroll down a road and a flat green 911 drives past a billboard for each project. A one-click 3D WebGL drive lets you open the car door, find a note in the glovebox, turn the key and drive out of town toward Lake Tahoe, with keyboard and touch controls.
+
+- Road: https://www.brycerambach.com
+- Project studies: https://www.brycerambach.com/projects
+- Text index: https://www.brycerambach.com/next
+- 3D drive: https://www.brycerambach.com/drive
+
+## Education
+
+San Diego State University, B.S. Computer Science, May 2026
+
+## Links
+
+- Portfolio: https://www.brycerambach.com
+- Velenic: https://velenic.com
+- GitHub: https://github.com/brambach
+- LinkedIn: https://www.linkedin.com/in/bryce-rambach
+- Resume (JSON Resume schema): https://www.brycerambach.com/resume.json
+- Short version of this file: https://www.brycerambach.com/llms.txt
+
+## Contact
+
+- Email: bryce@velenic.com
+- Personal email: bryce.rambach@gmail.com
+- Location: Incline Village, NV, USA (Pacific Time). Open to SF Bay Area and remote.

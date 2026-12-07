@@ -1,0 +1,36 @@
+# Bryce Rambach
+
+> AI and systems engineer, and founder of Velenic. Bryce builds custom AI agents, workflows and internal systems in TypeScript, Next.js, React and Python, and he's open to Forward Deployed Engineer and AI engineering roles. Based in Incline Village, NV (Pacific Time). Open to SF Bay Area and remote work.
+
+Bryce works across product design and backend engineering. He has built production AI systems on the Claude API, integration pipelines between business systems with very different APIs, a macOS app for running coding agents, and a WebGL portfolio site. He's a US citizen with a B.S. in Computer Science from San Diego State University (May 2026).
+
+## Roles he's open to
+
+- Forward Deployed Engineer
+- AI Engineer, AI agents and workflows
+- Systems and integration engineer
+- Full-stack product engineer (TypeScript, Next.js, React)
+
+## Core stack
+
+- Languages: TypeScript, JavaScript/Node.js, Python, SQL (PostgreSQL), Swift/SwiftUI, Rust (Tauri)
+- AI: Claude API, Claude Code, OpenAI Codex, AI agents and workflows, coding-agent tooling, prompt engineering, eval-driven iteration, RAG
+- Web: Next.js, React, Tailwind CSS, Vite, Drizzle ORM, Postgres, Vercel
+- Graphics: WebGL, Three.js
+- Integrations: REST APIs, OAuth 2.0, webhooks, data pipelines, queueing and retries, rate limiting, schema normalization
+
+## Links
+
+- [Portfolio](https://www.brycerambach.com): the main site, a scroll-driven road past each project
+- [Projects](https://www.brycerambach.com/projects): a study for each project
+- [Full profile for agents](https://www.brycerambach.com/llms-full.txt): experience, projects and education in plain text
+- [Resume as JSON](https://www.brycerambach.com/resume.json): JSON Resume schema
+- [Velenic](https://velenic.com): his AI and internal systems consultancy
+- [GitHub](https://github.com/brambach)
+- [LinkedIn](https://www.linkedin.com/in/bryce-rambach)
+
+## Contact
+
+- Email: bryce@velenic.com
+- Personal email: bryce.rambach@gmail.com
+- Location: Incline Village, NV, USA (Pacific Time). Open to SF Bay Area and remote.

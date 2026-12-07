@@ -1,0 +1,120 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Bryce Rambach",
+    "label": "AI & Systems Engineer, Forward Deployed Engineer",
+    "email": "bryce@velenic.com",
+    "url": "https://www.brycerambach.com",
+    "summary": "AI and systems engineer and founder of Velenic. Sole technical owner on several enterprise integration engagements at once, built a production AI operations platform on the Claude API, and built Dervo, a macOS app for overseeing Claude Code and Codex agent sessions. Uses Claude Code and AI-assisted workflows every day. US citizen, open to SF Bay Area and remote roles.",
+    "location": {
+      "city": "Incline Village",
+      "region": "NV",
+      "countryCode": "US"
+    },
+    "profiles": [
+      { "network": "GitHub", "username": "brambach", "url": "https://github.com/brambach" },
+      { "network": "LinkedIn", "username": "bryce-rambach", "url": "https://www.linkedin.com/in/bryce-rambach" },
+      { "network": "Velenic", "url": "https://velenic.com" }
+    ]
+  },
+  "work": [
+    {
+      "name": "Velenic",
+      "position": "Founder",
+      "url": "https://velenic.com",
+      "startDate": "2026-12",
+      "summary": "Independent consultancy that builds custom AI and internal systems: production system integrations, Slack and SMS AI teammates, and internal ops portals, built in fixed two to three week sprints and deployed into the client's own infrastructure."
+    },
+    {
+      "name": "Dervo",
+      "position": "Founder and Engineer",
+      "startDate": "2026",
+      "endDate": "2026",
+      "summary": "macOS app for Apple Silicon that gave developers a live board over their Claude Code and Codex runs, with per-project working-state records so sessions could hand off between providers.",
+      "highlights": [
+        "Designed and built Dervo solo: product concept, positioning, implementation, beta infrastructure and support.",
+        "Ran a waitlist-only private beta with 60+ builders on the waitlist, onboarded the first cohort of testers himself, and iterated weekly on activation using real session and error data.",
+        "Used it as his main work tool: 1,500+ tasks dispatched, with a median under one minute."
+      ]
+    },
+    {
+      "name": "AI-native consultancy (name withheld under NDA)",
+      "position": "Integration Specialist",
+      "startDate": "2025-03",
+      "endDate": "2026-10",
+      "summary": "HR, payroll and finance system integrations for enterprise clients.",
+      "highlights": [
+        "Owned 6+ enterprise client integrations as the sole technical point of contact: scoping, design, build, and debugging failures in real time.",
+        "Built and ran data pipelines handling 500+ records per sync cycle across systems with incompatible APIs, auth and data formats.",
+        "Diagnosed and fixed OAuth conflicts, webhook drops, serialization errors and rate-limit failures across 10+ live integrations.",
+        "Designed and built reusable TypeScript/Node.js connector frameworks from scratch: webhook routing, queueing, retries and multi-step enrichment pipelines.",
+        "Deployed production AI systems on the Claude API to automate integration monitoring and error triage across every live client environment, replacing manual work that took hours of team time each day.",
+        "Built monitoring dashboards for sync status, error rates and data quality, and owned observability and alerting."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "San Diego State University",
+      "area": "Computer Science",
+      "studyType": "B.S.",
+      "endDate": "2026-05"
+    }
+  ],
+  "skills": [
+    { "name": "Languages", "keywords": ["TypeScript", "JavaScript", "Node.js", "Python", "SQL", "PostgreSQL", "Swift", "SwiftUI", "Rust"] },
+    { "name": "AI", "keywords": ["Claude API", "Claude Code", "OpenAI Codex", "AI agents", "AI workflows", "Coding-agent tooling", "Prompt engineering", "Eval-driven iteration", "RAG"] },
+    { "name": "Full-stack", "keywords": ["Next.js", "React", "Tailwind CSS", "Vite", "Drizzle ORM", "Postgres", "Clerk", "Vercel"] },
+    { "name": "Graphics and native", "keywords": ["WebGL", "Three.js", "macOS apps", "Tauri", "React Native", "Expo"] },
+    { "name": "Integrations", "keywords": ["REST APIs", "OAuth 2.0", "Webhooks", "Data pipelines", "Queueing and retries", "Rate limiting", "Pagination", "Schema normalization", "Postman"] }
+  ],
+  "projects": [
+    {
+      "name": "Production AI operations platform (employer-owned, anonymized)",
+      "startDate": "2025",
+      "endDate": "2026",
+      "description": "Solo-built agentic operations platform on the Claude API, adopted as the company's main ops dashboard. Pulled live signals from 10+ client integrations into sync health, error diagnostics, scheduled health checks and automated alerting.",
+      "keywords": ["TypeScript", "Next.js 15", "Postgres", "Vercel", "Claude API"]
+    },
+    {
+      "name": "Throughline",
+      "startDate": "2026",
+      "description": "AI workflow that reads GitHub and Slack activity and writes daily engineering updates grouped by theme, with OAuth, per-user scheduling, timezone-aware dispatch, and channel and repo selection.",
+      "keywords": ["TypeScript", "Next.js", "Claude API", "OAuth"]
+    },
+    {
+      "name": "brycerambach.com",
+      "url": "https://www.brycerambach.com",
+      "description": "Portfolio with a scroll-driven road past each project and a 3D WebGL drive toward Lake Tahoe.",
+      "keywords": ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Three.js", "WebGL", "Motion"]
+    },
+    {
+      "name": "Lucid",
+      "url": "https://www.brycerambach.com/projects/lucid",
+      "description": "Integration workspace that follows a request into scope, specifications and delivery.",
+      "keywords": ["Next.js", "Product design"]
+    },
+    {
+      "name": "Arro",
+      "url": "https://www.brycerambach.com/projects/arro",
+      "description": "Family running app prototype with a shared activity feed, weekly trail and milestones.",
+      "keywords": ["React Native", "Expo"]
+    },
+    {
+      "name": "Port",
+      "url": "https://www.brycerambach.com/projects/port",
+      "description": "SwiftUI phone ritual: hold to close, watch the screen compress, then leave it quiet.",
+      "keywords": ["Swift", "SwiftUI"]
+    },
+    {
+      "name": "AgentSky",
+      "url": "https://www.brycerambach.com/projects/agentsky",
+      "description": "Independent design study of a cloud workspace for coding agents.",
+      "keywords": ["Interface design", "Motion"]
+    }
+  ],
+  "meta": {
+    "canonical": "https://www.brycerambach.com/resume.json",
+    "lastModified": "2026-12-07"
+  }
+}
