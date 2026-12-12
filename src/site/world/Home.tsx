@@ -7,7 +7,7 @@ import { clamp, finePointer, onScroll, reduced, testing } from '../avenue/feel';
 import { About, Board, Contact, More } from '../avenue/sections';
 import Spreads from '../avenue/Spreads';
 import { paintPage, TONES } from '../avenue/tone';
-import Tune, { TUNE } from '../avenue/Tune';
+const TUNE = 'feel good to use';
 import Dial from './Dial';
 import { holidayNow, openingYear } from './holiday';
 import Field from './Field';
@@ -34,11 +34,11 @@ import './world.css';
    so a section read in autumn is lit amber and in the holiday lamp warm. The numbers are lit on dots (DotDigits.tsx)
    and the portrait comes up out of dots (DotPic.tsx). */
 
-/** The line, with "feel good to use" set in the serif italic. It opens the motion sandbox (Tune.tsx). */
+/** The line, with "feel good to use" set in the serif italic. */
 function Line({ text }: { text: string }) {
   const at = text.indexOf(TUNE);
   if (at < 0) return <>{text}</>;
-  return <>{text.slice(0, at)}<Tune />{text.slice(at + TUNE.length)}</>;
+  return <>{text.slice(0, at)}<em>{TUNE}</em>{text.slice(at + TUNE.length)}</>;
 }
 
 /** The name, letter by letter. Each letter arrives after the wave of dots passes it, which runs out from the sun in the
@@ -157,7 +157,7 @@ export default function Home() {
   return <div className={`av wd wd-home${again ? ' again' : ''}${hatching ? ' hatching' : ''}${born ? ' born' : ''}`} ref={root} data-tone="dark" data-field={state}>
     <Field host={root} hud={hud} start={start} holiday={holiday} lift={heroLift} year={control} field={field} onTint={onTint} onState={setState}
       meet={meet} onButterfly={onButterfly} />
-    <TopBar home />
+    <TopBar home commands={false} />
     <main id="main">
       <section className="wd-hero" ref={hero} id="top" data-tone="dark" aria-labelledby="wd-name">
         <div className="wd-world" role="img" aria-label={WORLD.art} />

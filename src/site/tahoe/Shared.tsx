@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Arrow } from '../avenue/Chrome';
-import Command from '../avenue/Command';
 import { EMAIL, NAME, SOCIAL } from '../avenue/copy';
 import { onSound, setSound, soundOn, tick } from '../avenue/tick';
 import '@fontsource/instrument-serif/latin-400.css';
@@ -88,7 +87,7 @@ function Copy() {
   </button>;
 }
 
-export function Footer({home = false}: {home?: boolean}) {
+export function Footer() {
   return <footer className="th-contact" id="contact">
     <div className="th-wrap">
       <h2 className="th-label">Say hello</h2>
@@ -98,7 +97,7 @@ export function Footer({home = false}: {home?: boolean}) {
       </div>
       <div className="th-baseline">
         <nav aria-label="Elsewhere">{SOCIAL.map(s => <a key={s.href} href={s.href} target="_blank" rel="noreferrer">{s.label}<Arrow /></a>)}</nav>
-        <div><Command home={home} /><a href="#top">Back to top <Arrow dir="n" /></a></div>
+        <div><a href="#top">Back to top <Arrow dir="n" /></a></div>
       </div>
     </div>
   </footer>;

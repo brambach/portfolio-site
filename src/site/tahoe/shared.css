@@ -62,8 +62,6 @@
 .th-contact .th-tip {color:var(--ink);background:var(--paper)}
 .th-baseline {display:flex;align-items:center;justify-content:space-between;padding-top:20px;border-top:1px solid #fff3;font-size:16px}
 .th-baseline a {gap:5px}
-.th-baseline .av-cmd .k {color:inherit;border-color:#fff5}
-.th-baseline .av-cmd:hover .k {color:var(--paper);border-color:currentColor}
 .th-baseline .ar {transition:transform .32s var(--breeze)}
 .th-baseline a:hover .ar {transform:translateY(-3px)}
 @media(max-width:650px){

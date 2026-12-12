@@ -142,7 +142,7 @@ export function SoundSwitch() {
 /** The bar along the top. On the home the name docks into it as the page scrolls (Home.tsx) and the links jump within
  *  the page; on a project page the name is already there, the link leads back to the work, and a hairline along its
  *  foot fills as the page is read. */
-export function TopBar({ home }: { home?: boolean }) {
+export function TopBar({ home, commands = true }: { home?: boolean; commands?: boolean }) {
   return <><header className="av-bar">
     <a className="av-skip" href="#main">Skip to content</a>
     <a className="av-mark" href={home ? '#top' : '/'} aria-label={home ? `${NAME}, back to the top` : `${NAME}, home`}>
@@ -152,7 +152,7 @@ export function TopBar({ home }: { home?: boolean }) {
       {home
         ? AVENUE.nav.map(n => <a key={n.href} href={n.href}><Roll text={n.label} /></a>)
         : <a href="/#work" className="av-back"><Arrow dir="w" /><Roll text={AVENUE.back} />{LOOK === 'world' && <MiniButterfly className="av-back-bf" />}</a>}
-      <Command home={home} />
+      {commands && <Command home={home} />}
       <SoundSwitch />
     </nav>
     {!home && <Progress />}

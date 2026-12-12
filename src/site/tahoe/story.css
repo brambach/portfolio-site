@@ -45,3 +45,22 @@
   .th .pg-facts dd {font-size:16px}
   .th .pg-main .av-label,.th .pg-main .av-mono,.th .pg-meta {font-size:13px}
 }
+/* Let the print expand from the index, with the original product screen resting inside. */
+.th .pg-cover-in[data-handover="ai-teammate"] {--scene:0 0}
+.th .pg-cover-in[data-handover="psyche"] {--scene:100% 0}
+.th .pg-cover-in[data-handover="dervo"] {--scene:0 100%}
+.th .pg-cover-in[data-handover="trace"] {--scene:100% 100%}
+.th .pg-cover-in:is([data-handover="ai-teammate"],[data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"]) {
+  background-image:url('/tahoe/places.webp');background-size:201% 201%;background-position:var(--scene);
+  --edge:10%;
+}
+.th .pg-cover-in img {
+  inset:var(--edge,0);
+  width:calc(100% - 2 * var(--edge,0%));height:calc(100% - 2 * var(--edge,0%));
+  border-radius:clamp(4px,1vw,16px);box-shadow:0 1px 2px #0b132938,0 1.5vw 4vw #07122252
+}
+@media (max-width:760px) {.th .pg-cover .pg-cover-in:is([data-handover="ai-teammate"],[data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"]) {--edge:4%}}
+@media (prefers-reduced-motion:no-preference) {
+  .th .pg-cover-in:not([data-landed]) img {animation:th-focus .98s var(--breeze) both}
+  @keyframes th-focus {from {opacity:0;transform:translateY(16px) scale(.977)}}
+}

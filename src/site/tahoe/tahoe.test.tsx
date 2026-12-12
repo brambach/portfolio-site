@@ -17,33 +17,44 @@ describe('Tahoe', () => {
     expect(container.textContent).not.toMatch(/[–—]|\bjared\b/i);
   });
 
-  it('can change the light from both ends of the dial and from the painting', () => {
+  it('changes the light from the sky and keeps the page free of sliders and shortcuts', () => {
     render(<Home />);
-    const dial = screen.getByRole('slider', { name: 'Time of day' });
-    fireEvent.click(screen.getByRole('button', { name: 'Daylight' }));
-    expect(dial).toHaveAttribute('aria-valuetext', '12:00 PM');
-    fireEvent.click(screen.getByRole('button', { name: 'Moonlight' }));
-    expect(dial).toHaveAttribute('aria-valuetext', '12:00 AM');
-    fireEvent.click(screen.getByRole('button', { name: 'Return to sunset' }));
-    expect(dial).toHaveAttribute('aria-valuetext', '6:00 PM');
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { key:'k', metaKey:true });
+    expect(screen.queryByRole('button', {name:/Command bar/})).not.toBeInTheDocument();
+    for (const light of ['moonlight','daylight','sunset']) {
+      fireEvent.click(screen.getByRole('button',{name:'Switch to '+light}));
+      expect(document.getElementById('top')).toHaveAttribute('data-light',light);
+    }
     expect(screen.getAllByRole('link', { name: 'Drive the 911' })[0]).toHaveAttribute('href', '/drive');
   });
 
-  it('moves between the four previews by keyboard and keeps private work on the page', () => {
+  it('gives each featured project a direct link and a separate demo', () => {
     render(<Home />);
     for (const id of FEATURED) {
       const project = WORK.find(w => w.id === id)!;
-      const tab = screen.getByRole('tab', { selected: true });
-      expect(tab).toHaveAccessibleName(project.name);
-      expect(screen.getByRole('link', {name:'Read the story'})).toHaveAttribute('href', project.href);
-      expect(screen.getByRole('tabpanel')).toHaveAccessibleName(project.name);
-      fireEvent.keyDown(tab, { key:'ArrowRight' });
+      const card = within(screen.getByRole('article', {name:project.name}));
+      expect(card.getByRole('link')).toHaveAttribute('href',project.href);
+      expect(card.getByRole('button',{name:/Try demo/})).toHaveAttribute('aria-haspopup','dialog');
     }
-    expect(screen.getByRole('tab', {selected:true})).toHaveAccessibleName('AI teammate');
     for (const w of WORK.slice(4)) {
       const entry = within(document.getElementById('more-' + w.id)!);
-      if (w.href) expect(entry.getByRole('link')).toHaveAttribute('href',w.href);
+      if (w.href) expect(entry.getByRole('link')).toHaveAttribute('href', w.href);
       else expect(entry.getByRole('button')).toHaveAttribute('aria-haspopup','dialog');
+    }
+  });
+
+  it('opens a handwritten note for each object', () => {
+    render(<Home />);
+    const desk = within(screen.getByRole('region',{ name:'Off the clock' }));
+    expect(desk.getAllByRole('button')).toHaveLength(4);
+    for (const b of desk.getAllByRole('button')) {
+      const note = document.getElementById(b.getAttribute('aria-controls')!)!;
+      expect(note).not.toBeVisible();
+      fireEvent.click(b);
+      expect(note).toBeVisible();
+      fireEvent.click(b);
+      expect(note).not.toBeVisible();
     }
   });
 });

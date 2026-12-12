@@ -1,0 +1,55 @@
+.th-pastimes {grid-column:1/-1;position:relative;padding:clamp(38px,5vw,74px) 0 12px;border-block:1px solid #11274a2b}
+.th-pastimes::before {
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.25;
+  background:linear-gradient(90deg,#48699b4d 1px,transparent 1px),linear-gradient(#48699b4d 1px,transparent 1px);
+  background-size:28px 28px;mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 125%)
+}
+.th-pastimes h3 {font:400 clamp(48px,5.2vw,90px)/1 var(--serif);letter-spacing:-.033em;text-align:center}
+.th-desk {display:grid;grid-template-columns:repeat(4,1fr);gap:3%;margin-top:12px}
+.th-object {display:block;position:relative;cursor:grab;touch-action:pan-y;user-select:none;-webkit-touch-callout:none;align-self:start;--angle:-12deg;--frame:0 0;--size:89%}
+.th-object:active {cursor:grabbing;z-index:3}
+.th-object:is(:focus-visible,:hover) {z-index:2}
+.th-object[data-item=racket] {--angle:5deg;--frame:100% 0;--size:85%}
+.th-object[data-item=cup] {--angle:8deg;--frame:0 100%;--size:71%}
+.th-object[data-item=goggles] {--angle:11deg;--frame:100% 100%;--size:94%}
+.th-table {display:grid;place-items:center;aspect-ratio:1.1}
+.th-lift {position:relative;width:var(--size);aspect-ratio:1;display:block}
+.th-gear {
+  position:absolute;inset:0;background:url('/tahoe/gear.webp') var(--frame)/200% 200% no-repeat;
+  rotate:var(--angle);filter:drop-shadow(0 6px 4px #2614002b);
+  transition:rotate .62s cubic-bezier(.25,1.5,.45,1),scale .52s var(--breeze),filter .58s,translate .58s var(--breeze)
+}
+.th-object:is(:hover,:focus-visible,[aria-expanded=true]) .th-gear {rotate:0deg;translate:0 -4%;scale:1.05;filter:drop-shadow(0 12px 8px #26140035)}
+.th-notes {display:block;color:#224c85;font:500 clamp(23px,2.35vw,35px)/1.06 var(--font-hand);text-align:center;min-height:3.2em;rotate:-4deg}
+.th-object:nth-child(even) .th-notes {rotate:3deg}
+.th-notes span:not([hidden]) {display:block;animation:th-jot .55s var(--breeze)}
+.th-notes span[id] {font-size:.82em;text-wrap:balance}
+.th-tennis-ball {
+  position:absolute;top:57%;left:66%;width:16%;aspect-ratio:1;rotate:-24deg;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#ffff90,#b1c938 57%,#829418 80%);box-shadow:0 5px 5px #30230038;overflow:hidden
+}
+.th-tennis-ball::before,.th-tennis-ball::after {content:'';position:absolute;width:90%;height:110%;border:2px solid #fffce1;border-radius:50%;top:-4%;left:-65%}
+.th-tennis-ball::after {left:76%}
+.th-steam {position:absolute;left:0;top:-6%;width:100%;overflow:visible;fill:none;stroke:#95603f;stroke-linecap:round;stroke-width:1.2;opacity:0}
+.th-lift i {position:absolute;top:12%;width:2%;aspect-ratio:1;border-radius:50%;background:white;box-shadow:0 0 2px #5282b5;opacity:0}
+.th-object[aria-expanded=true] .th-tennis-ball {animation:th-lob 1.12s}
+.th-object[aria-expanded=true] .th-steam {opacity:.62}
+.th-object[aria-expanded=true] .th-steam path {stroke-dasharray:1;animation:th-steam 2.2s 2 both}
+.th-object[aria-expanded=true] .th-lift i {animation:th-snow 1.68s both}
+[data-item=shoe][aria-expanded=true] .th-gear {animation:th-stride .74s}
+@keyframes th-jot {from {opacity:0;transform:rotate(-4deg) translateY(8px)}}
+@keyframes th-stride {35%{transform:rotate(-16deg) translate(-8%,-8%)}70%{transform:rotate(8deg) translate(6%,1%)}}
+@keyframes th-lob {
+  0%,62%,88%,100% {translate:0;animation-timing-function:cubic-bezier(.05,.5,.5,1)}
+  31% {translate:-60% -350%;rotate:220deg;animation-timing-function:ease-in}
+  75% {translate:18% -94%;animation-timing-function:ease-in}
+  94% {translate:0 -25%;animation-timing-function:ease-in}
+}
+@keyframes th-steam {0% {stroke-dashoffset:1}100%{stroke-dashoffset:-1;transform:translateY(-9px)}}
+@keyframes th-snow {25%,68%{opacity:1}to{translate:-3vw 35px;top:72%;opacity:0}}
+@media(max-width:760px){
+  .th-desk {grid-template-columns:1fr 1fr;gap:6px 14px}
+  .th-pastimes h3 {margin-top:0}
+  .th-notes {font-size:clamp(20px,5.6vw,28px)}
+  .th-notes span[id] {font-size:.88em}
+}

@@ -1,7 +1,7 @@
-import { memo, useState, type CSSProperties } from 'react';
+import { memo, useState, useEffect, useRef } from 'react';
 import { Arrow } from '../avenue/Chrome';
 import { NAME, VELENIC } from '../avenue/copy';
-import { clamp } from '../avenue/feel';
+import { clamp, onScroll, reduced, soft } from '../avenue/feel';
 import { tick } from '../avenue/tick';
 import './hero.css';
 
@@ -22,65 +22,54 @@ const Air = memo(function Air() {
   </>;
 });
 
-function Light({value, change}: {value:number; change:(value:number) => void}) {
-  const time = 12 * 60 + value * 15;
-  const clock = `${Math.floor(time / 60) % 12 || 12}:${String(time%60).padStart(2,'0')} ${value === 48 ? 'AM' : 'PM'}`;
-  return <div className="th-light">
-    <button type="button" aria-label="Daylight" onClick={() => change(0)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.5" />
-        <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
-      </svg>
-    </button>
-    <div className="th-scale">
-      <div aria-hidden="true">{Array.from({length:33},(_,i) => <i key={i} />)}</div>
-      <div className="th-thumb" style={{left:value/48*100+'%'}}><span>{clock}</span></div>
-      <input type="range" aria-label="Time of day" aria-valuetext={clock} min="0" max="48" value={value}
-        onChange={e => change(e.currentTarget.valueAsNumber)} />
-    </div>
-    <button type="button" aria-label="Moonlight" onClick={() => change(48)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 14.4A9.3 9.3 0 0 1 9.6 3.1 9.2 9.2 0 1 0 20.9 14.4Z" /></svg>
-    </button>
-  </div>;
-}
+// Scrolling lets dusk fall behind the reader. Tap the sun for the other prints.
+const lights = ['sunset', 'moonlight', 'daylight'] as const;
+let lastLight = 0;
+export const atNight = () => lastLight === 1;
 
-// Keep the visitor's choice when they return from a story. First visit opens at golden hour.
-let lastLight = 24;
 export default function Hero({onNight}: {onNight:(night:boolean) => void}) {
   const [light, setLight] = useState(lastLight);
-  const day = clamp((24 - light)/20);
-  const night = clamp((light - 24)/16);
-  const change = (v: number) => {
-    if (light !== v && v % 4 === 0) tick('soft');
-    setLight(v);
-    lastLight = v;
-    onNight(v >= 33);
-  };
-  return <section id="top" className="th-hero" aria-labelledby="th-name"
-    style={{'--day':day, '--night':night} as CSSProperties}>
+  const root = useRef<HTMLElement>(null);
+  const next = (light + 1) % lights.length;
+  useEffect(() => {
+    const el = root.current!;
+    let last = -1;
+    return onScroll(y => {
+      const progress = reduced() ? 0 : clamp(y / Math.max(el.offsetHeight, 1));
+      if (progress === last) return;
+      last = progress;
+      return () => {
+        el.style.setProperty('--fall', String(soft((progress - .17) / .30)));
+        el.style.setProperty('--drift', 14 * progress + '%');
+      };
+    });
+  }, []);
+  return <section ref={root} id="top" className="th-hero" aria-labelledby="th-name" data-light={lights[light]}>
     <div className="th-view">
       <div className="th-print">
         <img className="th-gold" fetchPriority="high" src="/tahoe/sunset.webp" alt="A green 911 on a winding road above Lake Tahoe, the Sierra lit up across the water." />
         <img className="th-day" fetchPriority="low" src="/tahoe/day.webp" alt="" />
         <img className="th-night" fetchPriority="low" src="/tahoe/night.webp" alt="" />
         <Air />
-        <button className="th-sun" type="button" onClick={() => change(light === 24 ? 48 : 24)}
-          aria-label={light === 24 ? 'Switch to moonlight' : 'Return to sunset'}/>
+        <div className="th-stars" aria-hidden="true"><i/><i/><i/></div>
+        <button className="th-sun" type="button" onClick={() => {
+          tick('soft');
+          lastLight = next;
+          setLight(next);
+          onNight(next === 1);
+        }} aria-label={'Switch to ' + lights[next]} />
         <a className="th-drive" href="/drive" aria-label="Drive the 911">
           <span className="th-tip">Take the wheel <Arrow /></span>
         </a>
       </div>
     </div>
     <div className="th-intro">
-      <h1 id="th-name" aria-label={NAME}>Bryce <em>Rambach</em></h1>
+      <h1 id="th-name" aria-label={NAME}><span>Bryce</span> <em>Rambach</em></h1>
       <p>Product engineer and founder of <a href={VELENIC.href} target="_blank" rel="noreferrer">Velenic<Arrow /></a><br/>
         I build AI systems that feel good to use.</p>
     </div>
     <div className="th-controls">
       <a href="#work" className="th-down"><span><Arrow dir="s" /></span>Selected work</a>
-      <Light value={light} change={change}/>
     </div>
   </section>;
 }
-
-export const atNight = () => lastLight >= 33;

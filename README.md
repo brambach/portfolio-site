@@ -2,13 +2,13 @@
 
 <a href="https://brycerambach.com"><img src="public/og/home-tahoe.jpg" alt="Bryce Rambach above a green 911 on the road overlooking Lake Tahoe at sunset" width="100%"></a>
 
-My portfolio opens on a stretch of road above Lake Tahoe. Drag the dial from noon to midnight, turn on the forest sounds, or click the car to take the wheel. The sky starts at sunset. The light and your place in the project list stick around when you come back from a story.
+My portfolio opens on a stretch of road above Lake Tahoe. The light fades as you scroll. Tap the sun for another time of day, switch on the forest sounds, or click the car to take the wheel.
 
 ## What's in it
 
 | Where | What it is |
 | --- | --- |
-| `/` | The lake, selected work, and a little photo album behind four illustrated stamps. Press ⌘K or Ctrl K to jump around. |
+| `/` | The lake, four illustrated project demos, and a collection of objects with handwritten notes. |
 | `/#work` | Try AI teammate, Psyche, Dervo and Trace with example data. The demos run locally in the browser. Two private projects have previews only. |
 | `/projects/<name>` | Eight project stories with a shared layout and their original examples, product screens and interactive studies. |
 | `/?edition=winter` | The earlier winter lake. Butterfly links with a seed still lead here. |
@@ -64,9 +64,9 @@ The race times and admin functions need Upstash/KV environment variables that ar
 
 | Path | What's there |
 | --- | --- |
-| `src/site/tahoe/` | The home page, time dial, album, work browser, shared chrome, 404 and story styles. |
-| `public/tahoe/` | Three aligned AI-generated illustrations and a sheet of stamps. Keep the sky, sun and car aligned when replacing them. Their hit areas live in `hero.css`. |
-| `src/site/avenue/` | Project data, stories, the demos, the motion sandbox and the command bar. |
+| `src/site/tahoe/` | The lake, illustrated work gallery, personal objects, shared navigation, 404 and story styles. |
+| `public/tahoe/` | Three aligned AI-generated lake illustrations, four landscape prints, and a transparent sheet of objects. Keep the sky, sun and car aligned when replacing them. Their hit areas live in `hero.css`. |
+| `src/site/avenue/` | Project data, stories and the interactive demos. |
 | `src/site/look.ts`, `src/site/SiteApp.tsx` | Theme choice and route handling. New routes also need rewrites in `vercel.json`. |
 | `src/site/meta.ts`, `public/og/` | Page metadata and link previews. |
 | `src/site/world/` | The winter lake. |
