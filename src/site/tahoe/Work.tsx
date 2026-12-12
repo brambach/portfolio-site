@@ -62,10 +62,11 @@ export default function Work() {
       {FEATURED.map(id => {
         const project = workById(id)!;
         return <article className="th-edition" data-arrive="" key={id} aria-labelledby={'title-'+id}>
-          <a href={project.href} className="th-read" aria-label={'Read the '+project.name+' story'}>
-            <Print id={id}/>
-            <h3 id={'title-'+id}><span data-handover-title={id}>{project.name}</span><Arrow /></h3>
-          </a>
+          <Print id={id}>
+            <h3 id={'title-'+id}>
+              <a className="th-read" href={project.href}><span data-handover-title={id}>{project.name}</span><Arrow /></a>
+            </h3>
+          </Print>
           <p>{lines[id]}</p>
           <button type="button" onClick={()=>view(project)} aria-haspopup="dialog" aria-label={'Try demo for '+project.name}>
             <svg aria-hidden="true" viewBox="0 0 14 14"><path d="M2 2.6Q2 .8 3.7 1.7L12 6Q13.7 7 12 8L3.7 12.3Q2 13.2 2 11.4Z"/></svg>

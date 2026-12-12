@@ -1,4 +1,4 @@
-import type { PointerEvent } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 import { FEATURED } from '../avenue/copy';
 import { reduced } from '../avenue/feel';
 import './prints.css';
@@ -40,13 +40,16 @@ function tilt(e: PointerEvent<HTMLDivElement>) {
   node.style.setProperty('--my', String((e.clientY-top)/height - .5));
 }
 
-export default function Print({id}: {id:typeof FEATURED[number]}) {
-  return <div className="th-art" data-scene={id} data-handover={id} aria-hidden="true"
+export default function Print({id,children}: {id:typeof FEATURED[number];children:ReactNode}) {
+  return <div className="th-jacket"
     onPointerMove={tilt} onPointerLeave={e=>{
       e.currentTarget.style.removeProperty('--mx');
       e.currentTarget.style.removeProperty('--my');
     }}>
-    <div className="th-scenery" />
-    <div className="th-stage">{conversations[id]}</div>
+    <div className="th-art" data-scene={id} data-handover={id} aria-hidden="true">
+      <div className="th-scenery" />
+      <div className="th-stage">{conversations[id]}</div>
+    </div>
+    {children}
   </div>;
 }

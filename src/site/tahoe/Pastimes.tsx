@@ -29,7 +29,7 @@ function ObjectNote({item}: {item:string[]}) {
     el.style.transform = '';
   };
   return <button type="button" data-arrive="" className="th-object" data-item={id} aria-expanded={open}
-    aria-label={name} aria-controls={'note-'+id}
+    aria-label={open ? name + '. ' + note : name} aria-controls={'note-'+id}
     onPointerDown={e=>{
       if (e.button !== 0 || !e.isPrimary || reduced()) return;
       e.currentTarget.setPointerCapture(e.pointerId);
