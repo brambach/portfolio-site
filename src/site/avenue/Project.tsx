@@ -22,10 +22,13 @@ import './fonts';
 import './avenue.css';
 import './project.css';
 import '../world/world.css';
+import { Footer as TahoeFooter, Header as TahoeHeader } from '../tahoe/Shared';
+import '../tahoe/story.css';
 
 /** In the living world (LOOK 'world') the page is set in the lake's night, lit in the light the visit last saw there,
  *  and the cover comes up out of dots. */
 const WORLD = LOOK === 'world';
+const TAHOE = LOOK === 'tahoe';
 const Fig = WORLD ? DotDigits : Odo;
 
 /* A project's page in the avenue look. It opens like the title page of a feature: the project's number and what it is,
@@ -63,7 +66,7 @@ function Cover({ c }: { c: ChapterData }) {
   const box = useRef<HTMLDivElement>(null), img = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const el = box.current, im = img.current;
-    if (!el || !im || reduced() || testing()) return;
+    if (TAHOE || !el || !im || reduced() || testing()) return;
     let last = '';
     return onScroll(y => {
       const r = el.getBoundingClientRect();
@@ -140,17 +143,18 @@ export default function Project({ id }: { id: string }) {
     return onScroll(y => () => { r.classList.toggle('scrolled', y > 8); });
   }, []);
   // Paper all the way down, then ink for the hello at the end, turned by the scroll like the home's.
-  useScrollTone(root);
+  useScrollTone(root, !TAHOE);
   useEffect(() => { if (WORLD && root.current) wear(root.current, keptTint()); }, []);
 
   const second = c.body === 'dervo' ? c.pics[0] : c.pics[1];
-  return <div className={`av av-pg${WORLD ? ' wd' : ''}${again ? ' again' : ''}${c.body ? ` pg-${c.body}` : ''}`} ref={root} data-tone="light">
-    <TopBar />
+  return <div className={`av av-pg${TAHOE ? ' th' : ''}${WORLD ? ' wd' : ''}${again ? ' again' : ''}${c.body ? ` pg-${c.body}` : ''}`} ref={root} data-tone="light">
+    {TAHOE ? <TahoeHeader /> : <TopBar />}
     {WORLD && <Lamp />}
     <main id="main" data-tone="light">
     <header className="pg-hero av-wrap" id="top">
+      {TAHOE && <a className="th-all" href="/#work"><Arrow dir="w" />All work</a>}
       <p className="pg-meta av-mono"><Bullet n={c.n} /><span>{c.kind}</span><span>{c.status}</span><span>{c.year}</span></p>
-      <h1 className="pg-name" aria-label={c.name}><span aria-hidden="true" data-handover-title={c.id === 'jared' ? 'ai-teammate' : c.id}><Letters text={c.name} /></span></h1>
+      <h1 className="pg-name" aria-label={c.name}><span aria-hidden="true" data-handover-title={c.id === 'jared' ? 'ai-teammate' : c.id}>{TAHOE ? c.name : <Letters text={c.name} />}</span></h1>
       <div className="pg-sub">
         <p className="pg-line">{c.line}</p>
         {c.links.length > 0 && <p className="pg-links">
@@ -223,6 +227,6 @@ export default function Project({ id }: { id: string }) {
         <a href="/#work" className="av-back"><Arrow dir="w" /><Roll text={AVENUE.back} /></a>
       </div>
     </nav>
-    <Contact />
+    {TAHOE ? <TahoeFooter /> : <Contact />}
   </div>;
 }

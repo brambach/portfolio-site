@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HOME_META, headTags, NOT_FOUND_META, PAGES, PROJECT_META, sitemap, withMeta } from './meta';
 import { CASE_IDS, MOVED, STORY_IDS, WORK_IDS } from './routes';
-import { LOOK } from './look';
+import { AVENUE_PAGES, LOOK } from './look';
 
 const DASHES = /[\u2013\u2014]/;
 const root = process.cwd();
@@ -45,7 +45,7 @@ describe('what each page tells search engines and link previews', () => {
     expect(arro.match(/<title>/g)).toHaveLength(1);
     expect(arro).toContain('<title>arro, bryce rambach</title>');
     // Arro's page is a product page in the black and white look and the avenue, with its own picture.
-    expect(arro).toContain(`content="https://brycerambach.com/og/${LOOK === 'block' || LOOK === 'avenue' || LOOK === 'world' ? 'arro-block' : 'arro'}.jpg?`);
+    expect(arro).toContain(`content="https://brycerambach.com/og/${LOOK === 'block' || AVENUE_PAGES ? 'arro-block' : 'arro'}.jpg?`);
     expect(arro).not.toContain('__notFound = true');
     const missing = withMeta(html, NOT_FOUND_META);
     expect(missing.indexOf('window.__notFound = true')).toBeLessThan(missing.indexOf('Paint the page'));

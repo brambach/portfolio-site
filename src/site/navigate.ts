@@ -102,7 +102,7 @@ export function useSiteRoute(first: Route, load: (r: Route) => Loader) {
     const click = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element).closest?.('a');
-      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-reload')) return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       // A link to a spot on this same page is the browser's to scroll to.

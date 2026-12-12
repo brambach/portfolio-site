@@ -1,0 +1,87 @@
+.av.th {
+  --ink: #101f34;
+  --paper: #faf7ef;
+  --bgc: var(--paper);
+  --fgc: var(--ink);
+  --pad: clamp(26px,5.2vw,104px);
+  --sans: var(--font-sans);
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: var(--font-mono);
+  --breeze: cubic-bezier(.2,.7,.2,1);
+  --sky-ink: var(--ink);
+  color:var(--ink);
+  background:var(--paper);
+  font-size:18px;
+  line-height:1.5;
+}
+.th.night { --sky-ink:#fff6de; }
+.th .th-wrap {width: min(100% - var(--pad)*2, 1330px);margin-inline:auto}
+.th .th-label {font: 500 12px/1.45 var(--mono);letter-spacing:.055em;text-transform:uppercase}
+.th-header {
+  display:flex; align-items:center; justify-content:space-between;
+  position:fixed; inset:0 0 auto; z-index:60;
+  height:clamp(82px,11.5svh,116px); padding:0 var(--pad);
+  color: var(--sky-ink); transition:color .45s, height .32s var(--breeze);
+}
+.th-header::before {content:"";position:absolute;inset:0;z-index:-1;background:rgb(250 247 239 / .94);backdrop-filter:blur(20px);opacity:0;transition:opacity .25s}
+.th-header.pinned {height:64px;color:var(--ink)}
+.th-header.pinned::before {opacity:1}
+.th-header .av-skip {top:10px}
+.th-header .th-logo {display:flex;align-items:center;width:clamp(49px,4.4vw,74px);height:52px;transition:transform .32s var(--breeze);transform-origin:left}
+.th-logo svg {width:100%;overflow:visible}
+.th-header.pinned .th-logo {transform:scale(.78)}
+.th-logo:hover {transform:rotate(-5deg)}
+.th-header nav,.th-baseline nav,.th-baseline>div {display:flex;align-items:center;gap:clamp(22px,2.8vw,54px)}
+.th-header nav {font-size:clamp(16px,1.25vw,21px);font-weight:500;letter-spacing:-.018em}
+.th-header nav>a, .th-baseline a {position:relative;display:flex;align-items:center;min-height:44px}
+.th-header nav>a::after,.th-baseline a::after {
+  content:'';position:absolute;bottom:calc(50% - .85em);left:0;right:0;height:1px;background:currentColor;
+  transition:transform .32s var(--breeze);transform:scaleX(0);transform-origin:right;
+}
+.th-header nav>a:hover::after,.th-baseline a:hover::after {transform:scaleX(1);transform-origin:left}
+.th-sound,.th-copy {position:relative;display:grid;place-items:center;border-radius:50%;width:44px;height:44px}
+.th-sound {box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 34%,transparent);transition:box-shadow .3s}
+.th-sound:hover {box-shadow:inset 0 0 0 1px currentColor}
+.th-sound svg,.th-copy svg {width:22px;stroke:currentColor;stroke-linecap:round;stroke-width:1.65;fill:none}
+.th-sound[aria-pressed=true] path {animation:th-sound 1.15s ease-in-out infinite alternate;transform-origin:center}
+@keyframes th-sound {0%,55%{transform:scaleY(.65)}25%,100%{transform:scaleY(1.25)}}
+.th .th-tip {
+  pointer-events:none;position:absolute;white-space:nowrap;bottom:calc(100% + 8px);left:50%;
+  transform:translate(-50%,5px);background:var(--ink);color:var(--paper);
+  font:500 14px/1 var(--sans);letter-spacing:0;border-radius:30px;padding:10px 15px;
+  opacity:0;transition:opacity .22s, transform .28s var(--breeze);
+}
+.th .th-sound .th-tip {bottom:auto;top:calc(100% + 8px)}
+.th :is(:hover,:focus-visible)>.th-tip {transform:translate(-50%,0);opacity:1}
+.th-contact {position:relative;background:var(--ink);color:var(--paper);padding:clamp(70px,9vw,142px) 0 30px}
+.th-mail {display:flex;align-items:center;gap:2vw;margin:24px 0 clamp(64px,10vw,160px)}
+.th-mail a {display:block;font:400 clamp(36px,9.3vw,144px)/1.16 var(--serif);letter-spacing:-.04em}
+.th-copy {width:clamp(44px,4.5vw,72px);height:auto;aspect-ratio:1;box-shadow:inset 0 0 0 1px #fff5}
+.th-copy:hover {background:#fff1}
+.th-copy svg {width:45%}
+.th-contact .th-tip {color:var(--ink);background:var(--paper)}
+.th-baseline {display:flex;align-items:center;justify-content:space-between;padding-top:20px;border-top:1px solid #fff3;font-size:16px}
+.th-baseline a {gap:5px}
+.th-baseline .av-cmd .k {color:inherit;border-color:#fff5}
+.th-baseline .av-cmd:hover .k {color:var(--paper);border-color:currentColor}
+.th-baseline .ar {transition:transform .32s var(--breeze)}
+.th-baseline a:hover .ar {transform:translateY(-3px)}
+@media(max-width:650px){
+  .av.th {--pad: clamp(20px,6vw,32px)}
+  .th-header {height:82px}
+  .th-header .th-logo {width:46px}
+  .th-header nav,.th-baseline nav {gap:clamp(14px,4.8vw,25px);font-size:15px}
+  .th-sound {width:38px;height:38px}
+  .th-sound svg {width:19px}
+  .th .th-sound .th-tip,.th .th-copy .th-tip {left:auto;right:0;transform:none}
+  .th .th-label {font-size:13px}
+  .th-baseline {align-items:stretch;flex-direction:column;gap:14px;font-size:15px}
+  .th-baseline>div {justify-content:space-between}
+  .th-baseline nav {justify-content:space-between}
+  .th-mail {gap:4vw}
+  .th-mail a {font-size:9.15vw}
+}
+@media(max-width:365px){.th-header nav{gap:12px;font-size:14px}.th-header .th-logo{width:38px}}
+@media(prefers-reduced-motion:reduce){
+  .th *, .th *::before, .th *::after {transition:none!important;animation:none!important}
+}

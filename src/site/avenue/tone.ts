@@ -78,8 +78,9 @@ function paint(r: HTMLElement, t: number) {
 }
 
 /** Turns the page between paper and ink as its sections pass. */
-export function useScrollTone(root: RefObject<HTMLElement | null>) {
+export function useScrollTone(root: RefObject<HTMLElement | null>, enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     const r = root.current;
     if (!r) return;
     const secs = [...r.querySelectorAll<HTMLElement>('[data-tone]')];
@@ -130,5 +131,5 @@ export function useScrollTone(root: RefObject<HTMLElement | null>) {
       return () => paint(r, t);
     });
     return () => { stop(); ro?.disconnect(); io?.disconnect(); secs.forEach(s => pin(s, false)); bar = ''; paintPage(0); };
-  }, [root]);
+  }, [root, enabled]);
 }

@@ -1,0 +1,18 @@
+:root:has(.th-album[open]) {overflow:hidden}
+.th-album {margin:auto;max-width:none;max-height:100dvh;background:none;color:#fff6e1;padding:12px 4vw;overscroll-behavior:contain}
+.th-album::backdrop {background:rgb(5 18 38 / .85);backdrop-filter:blur(10px)}
+.th-album-in {width:min(80dvh,85vw,760px);display:grid;gap:20px}
+.th-album figure {
+  position:relative;isolation:isolate;border-radius:2px;box-shadow:0 22px 60px #010b23a6;
+  background:var(--paper);padding:2.4%;color:var(--ink);
+  transform:rotate(-1.4deg);animation:th-unpack .45s var(--breeze);
+}
+.th-album img {display:block;width:100%;aspect-ratio:1.63;object-fit:cover;background:#e2dccf}
+.th-album figcaption {font:500 clamp(18px,min(4.7vw,3.2dvh),33px)/1.05 var(--font-hand);max-width:76%;padding:4% 1% 2%;text-wrap:balance;min-height:3em}
+.th-album .th-stamp {width:20%;padding:1.5%;position:absolute;right:4%;bottom:4%;transform:rotate(9deg);filter:drop-shadow(0 3px 4px #352a2055)}
+.th-album-nav {display:flex;justify-content:center;gap:24px;align-items:center;margin-top:16px}
+.th-album button {border-radius:50%;box-shadow:inset 0 0 0 1px #fff7;width:44px;height:44px;display:grid;place-items:center;font-size:23px}
+.th-album button:hover {background:#fff2}
+.th-album-x {justify-self:end}
+.th-album-x svg {fill:none;stroke:currentColor;stroke-width:1.5;width:20px}
+@keyframes th-unpack {from {transform:translateY(15px) rotate(1deg);opacity:.2}}

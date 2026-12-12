@@ -62,7 +62,7 @@
 @keyframes dm-dot { 0%, 60%, 100% { transform: none; opacity: .35; } 30% { transform: translate3d(0, -3px, 0); opacity: 1; } }
 
 /* --- the AI teammate ---------------------------------------------------------------------------------------------- */
-.tm { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 18px; padding: 14px; }
+.dm.tm { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 18px; padding: 14px; }
 .tm-phone { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: 20px; background: var(--card); color: var(--k); box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .8); }
 .tm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--kl); }
 .tm-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -115,7 +115,7 @@
 .tm-bar.run i { transition: transform 1s linear; }
 
 @container (min-width: 600px) {
-  .tm { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 26px; padding: 22px 26px 22px 22px; }
+  .dm.tm { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 26px; padding: 22px 26px 22px 22px; }
   .tm-hood { align-self: center; padding: 0; }
   .tm-lines { gap: 16px; margin-top: 18px; font-size: 12px; }
   .tm-lines li { grid-template-columns: 58px minmax(0, 1fr); }
@@ -123,7 +123,7 @@
 }
 
 /* --- Psyche ------------------------------------------------------------------------------------------------------- */
-.ps { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 12px; padding: 18px 16px 14px; }
+.dm.ps { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 12px; padding: 18px 16px 14px; }
 .ps-q { margin-top: 6px; font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -.022em; text-wrap: balance; }
 .ps-graph { display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: minmax(150px, 1fr) 22px; min-height: 0; }
 .ps-lanes { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); }
@@ -171,7 +171,7 @@
 .ps-sum { font-size: 9.5px; }
 
 @container (min-width: 600px) {
-  .ps { gap: 14px; padding: 22px 26px 18px; }
+  .dm.ps { gap: 14px; padding: 22px 26px 18px; }
   .ps-q { font-size: 22px; }
   .ps-graph { grid-template-columns: 64px minmax(0, 1fr); }
   .ps-plot, .ps-ticks { margin: 0 12px 0 8px; }

@@ -6,13 +6,13 @@
    avenue (paper and ink on a strict grid, with a street grid drawn behind the name) has its own project pages
    (src/site/avenue/Project.tsx). */
 
-export type Look = 'patch' | 'harvest' | 'snow' | 'cobalt' | 'block' | 'avenue' | 'world';
+export type Look = 'patch' | 'harvest' | 'snow' | 'cobalt' | 'block' | 'avenue' | 'world' | 'tahoe';
 
-export const LOOK = 'world' as Look;
+export const LOOK = 'tahoe' as Look;
 
 /** The looks that use the avenue's pages: the avenue itself, and the living world (src/site/world), which is the
  *  avenue's pages lit by the lakeside at night. */
-export const AVENUE_PAGES = LOOK === 'avenue' || LOOK === 'world';
+export const AVENUE_PAGES = LOOK === 'avenue' || LOOK === 'world' || LOOK === 'tahoe';
 
 /** The looks drawn as a Sunday comic. */
 export const COMIC = LOOK === 'patch' || LOOK === 'harvest' || LOOK === 'snow';
@@ -39,6 +39,8 @@ export const LOOKS: Record<Look, { paper: string; home: string; fonts: RegExp[];
   // The avenue: warm paper and black ink, Schibsted Grotesk for the name and to read, Newsreader's italic for the turn
   // in the line (src/site/avenue). Its project pages are lettered in the same faces.
   avenue: { paper: '#f4f3ef', home: 'src/site/avenue/Home.tsx', fonts: [/schibsted-grotesk-latin-wght-normal-[\w-]+\.woff2$/, /newsreader-italic-[\w-]+\.woff2$/] },
+  // The Tahoe print. The project stories keep their existing content and demos.
+  tahoe: { paper: '#faf4e4', home: 'src/site/tahoe/Home.tsx', fonts: [/instrument-serif-latin-400-normal-[\w-]+\.woff2$/, /instrument-serif-latin-400-italic-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },
   // The living world: the lakeside's night, the avenue's faces.
   world: { paper: '#0b0817', home: 'src/site/world/Home.tsx', fonts: [/schibsted-grotesk-latin-wght-normal-[\w-]+\.woff2$/, /newsreader-italic-[\w-]+\.woff2$/] },
   cobalt: { paper: '#f6f3ec', home: 'src/site/cobalt/Home.tsx', fonts: [/alegreya-latin-400-normal-[\w-]+\.woff2$/, /alegreya-latin-400-italic-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },

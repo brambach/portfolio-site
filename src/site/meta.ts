@@ -40,7 +40,10 @@ export const HOME_META: PageMeta = {
   title: NAME,
   description: HOME_DESCRIPTION,
   // The card wears the same look as the home page, so switching LOOK switches it too.
-  ...(LOOK === 'world' ? {
+  ...(LOOK === 'tahoe' ? {
+    image: '/og/home-tahoe.jpg',
+    imageAlt: 'Bryce Rambach above a print of a green 911 on a winding road high over Lake Tahoe, with the sun over the mountains',
+  } : LOOK === 'world' ? {
     // A new name rather than a new ?v, so X and Slack drop the card they kept (scripts/og-home.cjs makes it).
     image: '/og-lakeside-v2.png',
     imageAlt: 'Bryce Rambach’s name lit in small warm dots over a willow by a lake on a winter night, holiday lights strung in its branches and stars over the water, with “Founder, Velenic” above it and “I build AI systems and software that actually feel good to use.” under it',
@@ -129,6 +132,7 @@ const card = (m: PageMeta): PageMeta => {
   const id = m.path?.match(/^\/projects\/([\w-]+)$/)?.[1];
   const key = id === 'jared' ? 'ai-teammate' : id;
   if (!AVENUE_PAGES || !key || !AVENUE_CARDS[key]) return m;
+  if (LOOK === 'tahoe') return { ...m, image: `/og/tahoe/${key}.jpg`, imageAlt: `${AVENUE_CARDS[key]} on Bryce Rambach’s site, with the project’s introduction and a preview` };
   if (LOOK === 'world') return { ...m, image: `/og/world/${key}.jpg?v=${V}`, imageAlt: `${AVENUE_CARDS[key]} on Bryce Rambach’s site: its name lit in small warm dots on a dark night, its line in italic under it, and the top of its picture` };
   return { ...m, image: `/og/avenue/${key}.jpg?v=${V}`, imageAlt: `${AVENUE_CARDS[key]} on Bryce Rambach’s site: its name in tall black letters on warm paper, its line in italic under it, and the top of its picture` };
 };

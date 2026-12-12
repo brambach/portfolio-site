@@ -57,6 +57,7 @@ export default function Command({ home = false }: { home?: boolean }) {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        if (document.querySelector('dialog[open]')) return;
         if (openRef.current) hide(); else show();
       } else if (e.key === 'Meta' || e.key === 'Control') void prefetch();
     };
