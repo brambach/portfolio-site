@@ -1,0 +1,99 @@
+.pl-hero {
+  --sky-ink: #101f34;
+  position: relative; isolation: isolate; overflow: hidden;
+  height: 100vh; height: 100svh; min-height: 540px;
+  color: var(--sky-ink); background: var(--sky-top, #f8d9a6);
+  container-type: size;
+}
+.pl-lake, .pl-poster { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.pl-poster { object-fit: cover; object-position: 62% 100%; display: none; }
+.pl-hero.still .pl-poster { display: block; }
+.pl-hero.still .pl-lake, .pl-hero.still .pl-sun, .pl-hero.still .pl-hour { display: none; }
+.pl-lake { opacity: 0; transition: opacity .5s ease-out; touch-action: pan-y; }
+.pl-hero.printed .pl-lake { opacity: 1; }
+
+/* The handle rides on the sun or the moon. It has no picture of its own: the print draws the disc. */
+.pl-sun {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  width: max(48px, 7cqw); max-width: 96px; aspect-ratio: 1; border-radius: 50%;
+  cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+}
+.pl-sun:active { cursor: grabbing; }
+.pl-sun::after {
+  content: ""; position: absolute; inset: 14%; border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sky-ink) 0%, transparent);
+  transition: box-shadow .32s cubic-bezier(.2,.7,.2,1), inset .32s cubic-bezier(.2,.7,.2,1);
+}
+@media (hover: hover) { .pl-sun:hover::after { inset: 6%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--sky-ink) 38%, transparent); } }
+.pl-sun:active::after { inset: 10%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--sky-ink) 55%, transparent); }
+.pl-sun:focus-visible { outline: none; }
+.pl-sun:focus-visible::after { inset: 4%; box-shadow: 0 0 0 2px var(--sky-ink); }
+/* What the hour is, said beside the disc while a hand or a key is on it. */
+.pl-sun span {
+  position: absolute; left: 50%; bottom: calc(100% - 4px); translate: -50% 0; white-space: nowrap; pointer-events: none;
+  font: 500 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--sky-ink);
+  opacity: .78; transition: opacity .2s, translate .3s cubic-bezier(.2,.7,.2,1);
+}
+.pl-sun:is(:active, :focus-visible) span, .pl-sun.turning span { opacity: 1; translate: -50% -3px; }
+@media (hover: hover) { .pl-sun:hover span { opacity: 1; translate: -50% -3px; } }
+
+.pl-drive { position: absolute; z-index: 2; border-radius: 35%; }
+.pl-drive .pl-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 6px);
+  display: flex; align-items: center; gap: 4px; white-space: nowrap; pointer-events: none;
+  font: 500 14px/1 var(--sans); padding: 10px 15px; border-radius: 30px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 6px 28px -8px #0b1a3066;
+  opacity: 0; transition: opacity .22s, transform .28s var(--breeze);
+}
+.pl-drive:is(:hover, :focus-visible) .pl-tip { opacity: 1; transform: translate(-50%, 0); }
+
+.pl-intro { position: absolute; left: var(--pad); top: 14.5cqh; max-width: calc(100% - var(--pad) * 2); }
+.pl-intro h1 {
+  font: 400 min(8.4cqw, 16cqh, 200px)/.98 var(--display); font-variation-settings: "opsz" 72;
+  letter-spacing: -.035em; margin-left: -.04em; white-space: nowrap;
+}
+.pl-intro h1 em { font-style: italic; letter-spacing: -.04em; }
+.pl-intro p { margin-top: 2.2cqh; font-size: clamp(18px, min(1.6cqw, 2.8cqh), 30px); line-height: 1.38; letter-spacing: -.02em; }
+.pl-intro a { display: inline-flex; align-items: center; gap: .05em; font-weight: 550; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .17em; }
+.pl-intro .ar { width: .9em; height: .9em; transition: transform .3s var(--breeze); }
+.pl-intro a:hover .ar { transform: translate(2px, -2px); }
+
+.pl-foot {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+  padding: 0 var(--pad) max(3.6cqh, 22px);
+  color: #fff8e6; text-shadow: 0 1px 10px #0a1526b0, 0 0 2px #0a152680;
+  pointer-events: none;
+}
+.pl-foot > * { pointer-events: auto; }
+.pl-down { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: clamp(15px, 1.2cqw, 20px); font-weight: 500; letter-spacing: -.01em; }
+.pl-down .ar { width: 1.05em; height: 1.05em; transition: transform .32s var(--breeze); }
+.pl-down:hover .ar { transform: translateY(3px); }
+.pl-now { display: inline-flex; align-items: center; min-height: 44px; font: 500 12.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; text-shadow: inherit; }
+
+@container (aspect-ratio < 1.18) {
+  .pl-intro { top: 15.5cqh; }
+  .pl-intro h1 { font-size: min(12.6cqw, 12cqh); }
+  .pl-intro p { font-size: clamp(17px, 2.6cqw, 28px); }
+}
+@container (aspect-ratio < .7) {
+  .pl-intro { top: 14.5cqh; }
+  .pl-intro h1 { font-size: 13.5cqw; }
+  .pl-intro p { font-size: clamp(16px, 4.4cqw, 22px); margin-top: 1.8cqh; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .pl-hero { min-height: 420px; }
+  .pl-intro { top: 21cqh; }
+  .pl-intro h1 { font-size: 15cqh; }
+  .pl-intro p { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-intro h1 span, .pl-intro h1 em { display: inline-block; }
+  .pl-hero.printed .pl-intro h1 span, .pl-hero.printed .pl-intro h1 em, .pl-hero.printed .pl-intro p, .pl-hero.printed .pl-foot > * { animation: pl-set 1s cubic-bezier(.16,.8,.2,1) both; }
+  .pl-hero.printed .pl-intro h1 em { animation-delay: 80ms; }
+  .pl-hero.printed .pl-intro p { animation-delay: 180ms; }
+  .pl-hero.printed .pl-foot > * { animation-delay: 420ms; }
+  .pl-hero:not(.printed):not(.still) :is(.pl-intro, .pl-foot) { opacity: 0; }
+}
+@keyframes pl-set { from { opacity: 0; translate: 0 22px; } }

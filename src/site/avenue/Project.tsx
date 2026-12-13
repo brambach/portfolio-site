@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { A } from '../cobalt/parts';
 import { DERVO } from '../cobalt/copy';
-import { LOOK } from '../look';
+import { LOOK, LAKE } from '../look';
 import { markSeen, seenBefore } from '../navigate';
 import DotDigits from '../world/DotDigits';
 import DotPic from '../world/DotPic';
@@ -28,7 +28,7 @@ import '../tahoe/story.css';
 /** In the living world (LOOK 'world') the page is set in the lake's night, lit in the light the visit last saw there,
  *  and the cover comes up out of dots. */
 const WORLD = LOOK === 'world';
-const TAHOE = LOOK === 'tahoe';
+const TAHOE = LAKE;
 const Fig = WORLD ? DotDigits : Odo;
 
 /* A project's page in the avenue look. It opens like the title page of a feature: the project's number and what it is,

@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from 'react';
-import { AVENUE_PAGES, COMIC, LOOK } from './look';
+import { AVENUE_PAGES, COMIC, LAKE, LOOK } from './look';
 import { hasChapter } from './avenue/ids';
 import { useSiteRoute } from './navigate';
 import type { Route, StoryId, WorkId } from './routes';
@@ -25,7 +25,7 @@ const lake = new URLSearchParams(window.location.search);
 const winter = lake.get('edition') === 'winter' || lake.has('seed');
 
 const pages = {
-  home: page(() => LOOK === 'tahoe' && !winter ? import('./tahoe/Home') : LOOK === 'world' || winter ? import('./world/Home') : LOOK === 'avenue' ? import('./avenue/Home') : LOOK === 'block' ? import('./block/Home') : LOOK === 'snow' ? import('./snow/Home') : LOOK === 'harvest' ? import('./harvest/Home') : LOOK === 'patch' ? import('./patch/Home') : import('./cobalt/Home')),
+  home: page(() => LOOK === 'plates' && !winter ? import('./plates/Home') : LOOK === 'tahoe' && !winter ? import('./tahoe/Home') : LOOK === 'world' || winter ? import('./world/Home') : LOOK === 'avenue' ? import('./avenue/Home') : LOOK === 'block' ? import('./block/Home') : LOOK === 'snow' ? import('./snow/Home') : LOOK === 'harvest' ? import('./harvest/Home') : LOOK === 'patch' ? import('./patch/Home') : import('./cobalt/Home')),
   dervo: page(() => COMIC ? import('./patch/DervoPage') : import('./cobalt/DervoPage')),
   story: page<{ id: StoryId }>(() => COMIC ? import('./patch/StoryPage') : import('./cobalt/StoryPage')),
   work: page<{ id: WorkId }>(() => import('./WorkPage')),
@@ -33,7 +33,7 @@ const pages = {
   teammate: page(() => import('./block/TeammatePage')),
   psyche: page(() => import('./block/PsychePage')),
   project: page<{ id: string }>(() => import('./avenue/Project')),
-  missing: page(() => LOOK === 'tahoe' ? import('./tahoe/NotFound') : AVENUE_PAGES ? import('./avenue/NotFound') : LOOK === 'block' ? import('./block/NotFound') : import('./NotFound')),
+  missing: page(() => LAKE ? import('./tahoe/NotFound') : AVENUE_PAGES ? import('./avenue/NotFound') : LOOK === 'block' ? import('./block/NotFound') : import('./NotFound')),
 };
 
 /** In the avenue look, every project with its own page wears the avenue's project page (avenue/chapters.ts). */

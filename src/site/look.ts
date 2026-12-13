@@ -6,13 +6,17 @@
    avenue (paper and ink on a strict grid, with a street grid drawn behind the name) has its own project pages
    (src/site/avenue/Project.tsx). */
 
-export type Look = 'patch' | 'harvest' | 'snow' | 'cobalt' | 'block' | 'avenue' | 'world' | 'tahoe';
+export type Look = 'patch' | 'harvest' | 'snow' | 'cobalt' | 'block' | 'avenue' | 'world' | 'tahoe' | 'plates';
 
-export const LOOK = 'tahoe' as Look;
+export const LOOK = 'plates' as Look;
+
+/** The looks set at the lake: the first Tahoe print, and the plates (the same view, pulled from separate blocks
+ *  and re-inked through the day). They share project pages, the not-found page and link previews. */
+export const LAKE = LOOK === 'tahoe' || LOOK === 'plates';
 
 /** The looks that use the avenue's pages: the avenue itself, and the living world (src/site/world), which is the
  *  avenue's pages lit by the lakeside at night. */
-export const AVENUE_PAGES = LOOK === 'avenue' || LOOK === 'world' || LOOK === 'tahoe';
+export const AVENUE_PAGES = LOOK === 'avenue' || LOOK === 'world' || LAKE;
 
 /** The looks drawn as a Sunday comic. */
 export const COMIC = LOOK === 'patch' || LOOK === 'harvest' || LOOK === 'snow';
@@ -41,6 +45,8 @@ export const LOOKS: Record<Look, { paper: string; home: string; fonts: RegExp[];
   avenue: { paper: '#f4f3ef', home: 'src/site/avenue/Home.tsx', fonts: [/schibsted-grotesk-latin-wght-normal-[\w-]+\.woff2$/, /newsreader-italic-[\w-]+\.woff2$/] },
   // The Tahoe print. The project stories keep their existing content and demos.
   tahoe: { paper: '#faf4e4', home: 'src/site/tahoe/Home.tsx', fonts: [/instrument-serif-latin-400-normal-[\w-]+\.woff2$/, /instrument-serif-latin-400-italic-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },
+  // The plates: the lake as a print pulled from separate blocks. Newsreader for the name, Hanken to read.
+  plates: { paper: '#f7f1e3', home: 'src/site/plates/Home.tsx', fonts: [/newsreader-latin-opsz-normal-[\w-]+\.woff2$/, /newsreader-latin-opsz-italic-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },
   // The living world: the lakeside's night, the avenue's faces.
   world: { paper: '#0b0817', home: 'src/site/world/Home.tsx', fonts: [/schibsted-grotesk-latin-wght-normal-[\w-]+\.woff2$/, /newsreader-italic-[\w-]+\.woff2$/] },
   cobalt: { paper: '#f6f3ec', home: 'src/site/cobalt/Home.tsx', fonts: [/alegreya-latin-400-normal-[\w-]+\.woff2$/, /alegreya-latin-400-italic-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },

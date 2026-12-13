@@ -1,0 +1,12 @@
+.av.th.pl {
+  --display: "Newsreader Variable", "Newsreader", Georgia, serif;
+  --serif: var(--display);
+  --paper: #f7f1e3;
+  --mute: #56607a;
+  background: var(--paper);
+}
+.av.th.pl ::selection { background: #f4b56a; color: #101f34; }
+.pl .th-header::before { background: color-mix(in srgb, var(--paper) 94%, transparent); }
+.pl .th-contact { background: #0b1930; }
+.pl .th-mail a { font-family: var(--display); font-variation-settings: "opsz" 72; letter-spacing: -.045em; }
+

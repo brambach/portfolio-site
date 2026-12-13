@@ -14,6 +14,7 @@ import PICS from './src/site/avenue/pics.json';
 /** A project page's cover, asked for by the page itself so it comes down with the app instead of after it: it's the
  *  biggest thing on the first screen. The same cuts and sizes the cover asks for (avenue/Pic.tsx, Project.tsx). */
 const coverPreload = (path: string | null) => {
+  if (LOOK === 'plates' && path === '/') return ['far', 'road', 'pine', 'car'].map(n => `    <link rel="preload" as="image" href="/plates/${n}.webp" fetchpriority="high" />\n`).join('') + '  ';
   if (LOOK === 'tahoe' && path === '/') return '    <link rel="preload" as="image" href="/tahoe/sunset.webp" fetchpriority="high" />\n  ';
   const id = AVENUE_PAGES && path?.match(/^\/projects\/([\w-]+)$/)?.[1];
   const img = id ? workById(id)?.img : undefined;
