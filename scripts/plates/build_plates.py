@@ -62,6 +62,7 @@ def far():
     water = cv2.morphologyEx(water, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
     water = cv2.morphologyEx(water, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
     water[int(H * .6):] = 255
+    water = np.maximum.accumulate(water, axis=0)             # once a column reaches the lake, it's lake all the way down
     water = cv2.GaussianBlur(water, (0, 0), 1.5)
     size = save('far', fill_edges(img, alpha), alpha)
     aux = cv2.resize(water, (W // 2, H // 2), interpolation=cv2.INTER_AREA)       # one grey channel: where the lake is
