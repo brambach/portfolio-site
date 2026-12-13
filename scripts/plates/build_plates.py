@@ -63,6 +63,11 @@ def far():
     water = cv2.morphologyEx(water, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
     water[int(H * .6):] = 255
     water = cv2.GaussianBlur(water, (0, 0), 1.5)
+    # The art has a few pale patches of glare lying on the lake. The light on the water is drawn live, under
+    # wherever the sun is, so paint those patches back to water.
+    pale = ((hsv[..., 1] < 105) & (hsv[..., 2] > 150) & (water > 200) & (ys > .56)).astype(np.uint8) * 255
+    pale = cv2.dilate(cv2.morphologyEx(pale, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), np.ones((9, 9), np.uint8))
+    img = cv2.inpaint(img, pale, 7, cv2.INPAINT_TELEA)
     size = save('far', fill_edges(img, alpha), alpha)
     aux = cv2.resize(water, (W // 2, H // 2), interpolation=cv2.INTER_AREA)       # one grey channel: where the lake is
     cv2.imwrite(os.path.join(OUT, 'far-aux.png'), aux)
