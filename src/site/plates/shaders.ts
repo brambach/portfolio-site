@@ -103,10 +103,11 @@ void main(){
   if (lp.x > 0. && lp.x < 1. && lp.y > 0. && lp.y < 1.) {
     vec4 land = texture(uFar, lp);
     float water = texture(uFarAux, lp).r;
-    // The source art has a few pale patches of glare on the lake. The light on the water is drawn here, for
-    // wherever the sun actually is, so those are pressed back into the water before it's inked.
+    // The art's lake has broad pale reaches where it catches the sky. Left alone, the evening and night inks
+    // read those as light on the water. That light is drawn here, under wherever the sun or moon actually is,
+    // so the palest water is pressed back toward the rest before it's inked.
     float glare = dot(land.rgb, vec3(.333));
-    land.rgb = mix(land.rgb, land.rgb * (.6 / max(glare, .6)), water);
+    land.rgb = mix(land.rgb, land.rgb * (.55 / max(glare, .55)), water * .9);
     vec3 ink = reink(land.rgb, 0., 0.);
     // The lake takes some of whatever the sky is doing, and goes to deep blue at night rather than violet.
     float wl = dot(ink, vec3(.299, .587, .114));
