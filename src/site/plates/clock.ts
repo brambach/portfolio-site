@@ -36,6 +36,8 @@ function step(now: number) {
 const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
 
 export const clock = {
+  /** Set the hour with no easing. The capture scripts step the day one frame at a time with this. */
+  set(h: number) { stop(); held = true; hs = h; emit(); },
   get: () => hs,
   held: () => held,
   /** The hour a shared link asked for, if it did. */
@@ -58,3 +60,5 @@ export const clock = {
   /** Back to the real hour. */
   now() { held = false; const h = hourAtLake(); let d = wrap24(h - hs); if (d > 12) d -= 24; goal = hs + d; run(); },
 };
+
+if (typeof window !== 'undefined') (window as unknown as { lakeClock?: typeof clock }).lakeClock = clock;

@@ -31,8 +31,8 @@
 .pl-sun:focus-visible::after { inset: 4%; box-shadow: 0 0 0 2px var(--sky-ink); }
 /* What the hour is, said beside the disc while a hand or a key is on it. */
 .pl-sun span {
-  position: absolute; left: 50%; bottom: calc(100% - 4px); translate: -50% 0; white-space: nowrap; pointer-events: none;
-  font: 500 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--sky-ink);
+  position: absolute; left: 50%; bottom: calc(100% - 2px); translate: -50% 0; white-space: nowrap; pointer-events: none;
+  font: 500 11.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--sky-ink);
   opacity: .78; transition: opacity .2s, translate .3s cubic-bezier(.2,.7,.2,1);
 }
 .pl-sun:is(:active, :focus-visible) span, .pl-sun.turning span { opacity: 1; translate: -50% -3px; }
@@ -50,7 +50,7 @@
 
 .pl-intro { position: absolute; left: var(--pad); top: 14.5cqh; max-width: calc(100% - var(--pad) * 2); }
 .pl-intro h1 {
-  font: 400 min(8.4cqw, 16cqh, 200px)/.98 var(--display); font-variation-settings: "opsz" 72;
+  font: 400 min(8cqw, 16cqh, 200px)/.98 var(--display); font-variation-settings: "opsz" 72;
   letter-spacing: -.035em; margin-left: -.04em; white-space: nowrap;
 }
 .pl-intro h1 em { font-style: italic; letter-spacing: -.04em; }
@@ -78,6 +78,8 @@
   .pl-intro p { font-size: clamp(17px, 2.6cqw, 28px); }
 }
 @container (aspect-ratio < .7) {
+  .pl-sun span { left: auto; right: 50%; translate: 20% 0; }
+  .pl-sun:is(:active, :focus-visible) span, .pl-sun.turning span { translate: 20% -3px; }
   .pl-intro { top: 14.5cqh; }
   .pl-intro h1 { font-size: 13.5cqw; }
   .pl-intro p { font-size: clamp(16px, 4.4cqw, 22px); margin-top: 1.8cqh; }

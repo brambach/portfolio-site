@@ -64,7 +64,7 @@ def far():
     water[int(H * .6):] = 255
     water = cv2.GaussianBlur(water, (0, 0), 1.5)
     size = save('far', fill_edges(img, alpha), alpha)
-    aux = cv2.resize(np.dstack([water, np.zeros_like(water), np.zeros_like(water)]), (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+    aux = cv2.resize(water, (W // 2, H // 2), interpolation=cv2.INTER_AREA)       # one grey channel: where the lake is
     cv2.imwrite(os.path.join(OUT, 'far-aux.png'), aux)
     return size
 

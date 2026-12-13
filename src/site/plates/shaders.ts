@@ -102,11 +102,17 @@ void main(){
   lp.y -= (1. - uReveal) * .02;
   if (lp.x > 0. && lp.x < 1. && lp.y > 0. && lp.y < 1.) {
     vec4 land = texture(uFar, lp);
-    vec3 ink = reink(land.rgb, 0., 0.);
     float water = texture(uFarAux, lp).r;
+    // The source art has a few pale patches of glare on the lake. The light on the water is drawn here, for
+    // wherever the sun actually is, so those are pressed back into the water before it's inked.
+    float glare = dot(land.rgb, vec3(.333));
+    land.rgb = mix(land.rgb, land.rgb * (.6 / max(glare, .6)), water);
+    vec3 ink = reink(land.rgb, 0., 0.);
     // The lake takes some of whatever the sky is doing, and goes to deep blue at night rather than violet.
     float wl = dot(ink, vec3(.299, .587, .114));
-    ink = mix(ink, uLow * (.3 + wl), water * .26 * (1. - uNight));
+    ink = mix(ink, uLow * (.3 + wl), water * .12 * (1. - uNight));
+    // Toward evening the water keeps its blue while the sky warms, which is most of what makes a sunset here.
+    ink = mix(ink, vec3(.16, .33, .6) * (.52 + wl * 1.25), water * uDusk * (1. - uNight) * .6);
     ink = mix(ink, vec3(.05, .1, .26) * (.55 + wl * 2.1), water * uNight * .62);
     float shore = .52;
 
@@ -118,15 +124,15 @@ void main(){
     vec4 body = uSun.w > .02 ? uSun : uMoon;
     float bx = (body.x - uFarRect.x) / uFarRect.z;
     float depth = clamp((lp.y - shore) / .34, 0., 1.);
-    float row = floor(lp.y * 240.);
+    float row = floor(lp.y * 330.);
     float rh = hash(vec2(row, 3.));
-    float width = mix(.006, .05, depth) * mix(.75, 1.5, rh);
+    float width = mix(.008, .06, depth) * mix(.6, 1.4, rh);
     float along = (lp.x - bx + (rh - .5) * width * .8) / width;
-    float dash = smoothstep(1., .5, abs(along)) * step(.3, fract(lp.x * mix(90., 34., depth) + rh * 9.));
+    float dash = smoothstep(1., .35, abs(along)) * smoothstep(.42, .5, fract(lp.x * mix(260., 120., depth) + rh * 9.)) * (1. - smoothstep(.8, 1., depth));
     float beat = .5 + .5 * sin(uT * (.5 + rh * 1.1) + rh * 30.);
     float low = uSun.w > .02 ? (1. - smoothstep(.12, .6, uHorizon - uSun.y)) * uSun.w : uMoon.w * uNight * .9;
-    vec3 gleam = uSun.w > .02 ? mix(vec3(1., .97, .84), uDisc, .5) : vec3(.93, .93, .84);
-    ink = mix(ink, gleam, water * dash * low * mix(.45 + .55 * beat, .8, uStill) * step(.28, hash(vec2(row, 8.))) * .88);
+    vec3 gleam = uSun.w > .02 ? mix(vec3(1., .95, .8), uDisc, .7) : vec3(.93, .93, .84);
+    ink = mix(ink, gleam, water * dash * low * mix(.45 + .55 * beat, .85, uStill) * step(.34, hash(vec2(row, 8.))) * .92);
 
     // Lamps on the far shore, lit one after another as the night comes on, each with its line on the water.
     for (int i = 0; i < 10; i++) {
