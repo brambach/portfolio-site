@@ -11,13 +11,13 @@ import './demos.css';
    behind every chat. The bakery, its customer and the exchange are made up; the rules are the real ones. */
 
 type Reply = 'send' | 'edit' | 'hold';
-type Phase = 'ask' | 'reading' | 'sent' | 'kept' | 'undone' | 'held';
+type Phase = 'ask' | 'reading' | 'queued' | 'sent' | 'undone' | 'held';
 
 const ASK = 'The Hayes wedding cake invoice is ready: $1,200, due on delivery. Want me to send it?';
 const REPLIES: Record<Reply, { say: string; read: string; done: string }> = {
-  send: { say: 'yeah send it', read: 'yes', done: 'Done. Sent to Dana Hayes.' },
+  send: { say: 'yeah send it', read: 'yes', done: 'Queued to send in 30 seconds.' },
   hold: { say: 'hold off for now', read: 'no', done: 'OK, holding it. Nothing went out.' },
-  edit: { say: 'yeah but make it due Friday', read: 'yes, with an edit', done: 'Done. Sent to Dana Hayes with Friday as the due date.' },
+  edit: { say: 'yeah but make it due Friday', read: 'yes, with an edit', done: 'Due Friday. Queued to send in 30 seconds.' },
 };
 /** What a reply can be read as. */
 const READS = ['yes', 'yes, with an edit', 'a change', 'no', 'unrelated'];
@@ -33,13 +33,20 @@ export default function Teammate() {
   const [left, setLeft] = useState(WINDOW);
   const script = useScript();
   const clock = useRef(0);
+  const controls = useRef<HTMLDivElement>(null);
+  const engaged = useRef(false);
+  useEffect(() => {
+    if (engaged.current && phase !== 'reading' && (document.activeElement === document.body || controls.current?.contains(document.activeElement))) {
+      controls.current?.querySelector('button')?.focus({preventScroll:true});
+    }
+  }, [phase]);
 
   useEffect(() => () => clearInterval(clock.current), []);
   // The window closes on its own.
   useEffect(() => {
-    if (phase !== 'sent' || left > 0) return;
+    if (phase !== 'queued' || left > 0) return;
     clearInterval(clock.current);
-    setPhase('kept');
+    setPhase('sent');
   }, [phase, left]);
 
   const answer = (r: Reply) => {
@@ -52,20 +59,20 @@ export default function Teammate() {
       [620, () => { setLines(2); tick('soft'); }],
       [440, () => { setLines(3); tick('soft'); }],
       [520, () => {
-        setPhase(r === 'hold' ? 'held' : 'sent');
+        setPhase(r === 'hold' ? 'held' : 'queued');
         tick(r === 'hold' ? 'close' : 'detent');
         if (r === 'hold') return;
         beat('ai-teammate', 'flick');
         setLeft(WINDOW);
-        if (instant()) return;
         clearInterval(clock.current);
-        clock.current = window.setInterval(() => setLeft(s => Math.max(0, s - 1)), 1000);
+        const end = Date.now() + WINDOW * 1000;
+        clock.current = window.setInterval(() => setLeft(Math.max(0, Math.ceil((end-Date.now()) / 1000))), 250);
       }],
     ]);
   };
 
   const takeBack = () => {
-    if (phase !== 'sent') return;
+    if (phase !== 'queued') return;
     clearInterval(clock.current);
     tick('close');
     beat('ai-teammate', 'flick');
@@ -86,8 +93,8 @@ export default function Teammate() {
   const msgs: Msg[] = [{ id: 'd1', ts: 'Today 7:42 AM' }, { id: 'ask', from: 'them', text: ASK, at: '7:42 AM' }];
   if (r) msgs.push({ id: 'd2', ts: '10:15 AM' }, { id: 'reply', from: 'me', text: r.say, at: '10:15 AM' });
   if (phase === 'reading') msgs.push({ id: 'typing', typing: true });
-  if (r && phase !== 'reading' && phase !== 'ask') msgs.push({ id: 'done', from: 'them', text: r.done, at: '10:15 AM' });
-  if (phase === 'undone') msgs.push({ id: 'back', from: 'me', text: 'take it back', at: '10:15 AM' }, { id: 'gone', from: 'them', text: 'Taken back. It never reached Dana.', at: '10:15 AM' });
+  if (r && phase !== 'reading' && phase !== 'ask') msgs.push({ id: 'done', from: 'them', text: phase === 'sent' ? ('Sent to Dana Hayes. Due ' + (reply==='edit' ? 'Friday.' : 'on delivery.')) : r.done, at: '10:15 AM' });
+  if (phase === 'undone') msgs.push({ id: 'back', from: 'me', text: 'take it back', at: '10:15 AM' }, { id: 'gone', from: 'them', text: 'Canceled before sending. Nothing went out.', at: '10:15 AM' });
 
   return <div className={`dm tm tm-${channel}`}>
     <div className="tm-phone">
@@ -96,16 +103,16 @@ export default function Teammate() {
         <p className="tm-who">{channel === 'text' ? <><span className="tm-av" aria-hidden="true">T</span>teammate</> : '# honeycomb'}</p>
       </div>
       <Thread msgs={msgs} />
-      <div className="tm-chips">
+      <div className="tm-chips" ref={controls} onClickCapture={()=>{engaged.current=true}}>
         {phase === 'ask' || phase === 'reading'
           ? (Object.keys(REPLIES) as Reply[]).map(k => <button key={k} type="button" className="dm-chip" disabled={phase !== 'ask'} onClick={() => answer(k)}>{REPLIES[k].say}</button>)
-          : phase === 'sent'
+          : phase === 'queued'
             ? <button type="button" className="dm-chip dm-chip-ink" onClick={takeBack}><Ring left={left} />Take it back<span className="dm-secs">{left}s</span></button>
             : <button type="button" className="dm-chip" onClick={again}><Again />Start over</button>}
       </div>
     </div>
 
-    <div className="tm-hood" aria-live="polite">
+    <div className="tm-hood">
       <p className="dm-label">Under the hood</p>
       <ol className="tm-lines">
         <li className="on">
@@ -123,16 +130,16 @@ export default function Teammate() {
           <span className="v">{reply === 'hold' ? 'this invoice stays a draft' : 'this invoice only'}<span className="s">single use · logged</span></span>
         </li>
         <li className={lines >= 3 ? 'on' : undefined}>
-          <span className="k">send</span>
+          <span className="k">{phase === 'undone' ? 'canceled' : phase === 'sent' ? 'sent' : phase === 'held' ? 'draft' : 'queue'}</span>
           {reply === 'hold'
-            ? <span className="v">nothing sent<span className="s">the ask stays open</span></span>
-            : <span className="v">to Dana Hayes · $1,200<span className="s">due {reply === 'edit' ? <><s>on delivery</s> Friday</> : 'on delivery'}</span></span>}
+            ? <span className="v">nothing sent<span className="s">still a draft</span></span>
+            : <span className="v">to Dana Hayes · $1,200<span className="s">due {reply === 'edit' ? 'Friday' : 'on delivery'}</span></span>}
         </li>
-        <li className={phase === 'sent' || phase === 'kept' || phase === 'undone' ? 'on' : undefined}>
+        <li className={phase === 'queued' || phase === 'sent' || phase === 'undone' ? 'on' : undefined}>
           <span className="k">undo</span>
           <span className="v">
-            {phase === 'undone' ? 'taken back in time' : phase === 'kept' ? 'window closed · sent for good' : `${left}s to take it back`}
-            <span className={`tm-bar${phase === 'sent' ? ' run' : ''}`} style={{ ['--left' as string]: left / WINDOW }}><i /></span>
+            {phase === 'undone' ? 'canceled before sending' : phase === 'sent' ? 'window closed · sent' : `${left}s to take it back`}
+            <span className={`tm-bar${phase === 'queued' ? ' run' : ''}`} style={{ ['--left' as string]: left / WINDOW }}><i /></span>
           </span>
         </li>
       </ol>
@@ -178,7 +185,7 @@ function Thread({ msgs }: { msgs: Msg[] }) {
     m.jump(m.value + d);
     m.to(0);
   }, [msgs.length]);
-  return <div className="tm-thread">
+  return <div className="tm-thread" role="log" aria-label="Sample messages" aria-live="polite" aria-relevant="additions text">
     <div className="tm-col" ref={col}>
       {msgs.map(m => 'ts' in m
         ? <p key={m.id} className="tm-ts">{m.ts}</p>

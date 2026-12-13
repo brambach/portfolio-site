@@ -14,6 +14,7 @@ import PICS from './src/site/avenue/pics.json';
 /** A project page's cover, asked for by the page itself so it comes down with the app instead of after it: it's the
  *  biggest thing on the first screen. The same cuts and sizes the cover asks for (avenue/Pic.tsx, Project.tsx). */
 const coverPreload = (path: string | null) => {
+  if (LOOK === 'tahoe' && path === '/projects/ai-teammate') return '';
   if (LOOK === 'tahoe' && path === '/') return '    <link rel="preload" as="image" href="/tahoe/sunset.webp" fetchpriority="high" />\n  ';
   const id = AVENUE_PAGES && path?.match(/^\/projects\/([\w-]+)$/)?.[1];
   const img = id ? workById(id)?.img : undefined;
@@ -61,7 +62,22 @@ const sitePages = (): Plugin => ({
       const source = withMeta(html, page).replace('</head>', `${coverPreload(page.path)}</head>`).replace('[/* home-fonts */]', `[${fonts.join(', ')}]`).replace('[/* page-fonts */]', `[${pageFonts.join(', ')}]`)
         .replace('[/* home-chunks */]', `[${chunks.join(', ')}]`).replace('[/* project-chunks */]', `[${projectChunks.join(', ')}]`).replace("/* home-paper */'#f6f3ec'", JSON.stringify(look.paper))
         .replace('/* look-404 */false', String(LOOK === 'block' || AVENUE_PAGES));
-      if (page.file === 'index.html') index.source = source;
+      if (page.file === 'index.html') {
+        // A static host serves these before React resolves the original routes.
+        for (const name of ['drive', 'work', 'next', 'lakeside', 'projects']) {
+          this.emitFile({ type:'asset', fileName:name+'.html', source });
+        }
+        index.source = LOOK === 'tahoe' ? source.replace('</body>', `<noscript>
+          <main style="min-height:100svh;background:#faedcf url(/tahoe/sunset.webp) center bottom/cover;color:#101f34;padding:9vw 6vw">
+            <section style="background:#fff9edeb;max-width:40rem;padding:2rem;font:18px/1.5 system-ui">
+              <h1 style="font:normal 3rem/1.1 Georgia,serif">Bryce <em>Rambach</em></h1>
+              <p>Product engineer and founder of <a href="https://velenic.com">Velenic</a>.</p>
+              <p>I took an AI teammate from a Slack prototype to a live pilot with small businesses in three weeks. I also built Dervo, a Mac workspace for Claude Code and Codex.</p>
+              <p><a href="mailto:bryce@velenic.com">bryce@velenic.com</a></p>
+              <p>Turn on JavaScript to explore the case studies and demos.</p>
+            </section>
+          </main></noscript></body>`) : source;
+      }
       else this.emitFile({ type: 'asset', fileName: page.file, source });
     }
     this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() });

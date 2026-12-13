@@ -93,7 +93,7 @@ export default function Palette({ open, home, onClose }: PaletteProps) {
 
   const groups = useMemo<Group[]>(() => {
     const sandbox = home && typeof document !== 'undefined' && !!document.querySelector('.av-tune');
-    const work: Row[] = WORK.map((w, i) => ({
+    const work: Row[] = WORK.filter(w => w.id !== 'arro').map((w, i) => ({
       id: `w-${w.id}`, label: w.name, hint: w.kind, words: w.line, num: nn(i), icon: 'page',
       href: w.href ?? (home ? `#more-${w.id}` : `/#more-${w.id}`),
     }));

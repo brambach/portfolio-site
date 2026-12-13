@@ -109,7 +109,7 @@ export function More() {
   const [hover, setHover] = useState<number | null>(null);
   const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
   const [ref, inView] = useArrive<HTMLElement>(0.1);
-  const rest = WORK.filter(w => !(FEATURED as readonly string[]).includes(w.id));
+  const rest = WORK.filter(w => w.id !== 'arro' && !(FEATURED as readonly string[]).includes(w.id));
   const still = reduced();
 
   useEffect(() => {

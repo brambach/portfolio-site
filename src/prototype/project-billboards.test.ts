@@ -9,7 +9,7 @@ import {scenicTreePlacements} from './scenic-trees';
 describe('project billboards on the 3D road', () => {
   it('stand in the same order as /work, Dervo first', () => {
     expect(PROJECT_BILLBOARDS.map(board=>board.project.id)).toEqual(roadProjects.map(project=>project.id));
-    expect(PROJECT_BILLBOARDS[0]).toMatchObject({lead:true,mile:'Mile 01 · Now building'});
+    expect(PROJECT_BILLBOARDS[0]).toMatchObject({lead:true,mile:'Mile 01 · Mac app'});
     expect(PROJECT_BILLBOARDS[1].mile).toBe('Mile 02');
   });
 

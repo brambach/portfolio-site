@@ -3,13 +3,13 @@
    Same rules as the rest of the site: sentence case, no dashes, no city, no employer. */
 
 export const TEAMMATE = {
-  title: 'ai teammate, bryce rambach',
+  title: 'AI teammate: a three-week paid pilot | Bryce Rambach',
   description: 'How I took an AI teammate for small businesses from a forked prototype to production in three weeks: one agent behind every chat, and one gate in front of every action.',
   eyebrow: 'Case study · 2026',
-  h1: 'From forked prototype to a production AI teammate in three weeks',
-  lead: 'An AI teammate for small businesses. Owners text it or message it in Slack, and it does real work in their apps, asking before anything risky goes out.',
-  leadStrong: 'I owned all of it:',
-  leadEnd: 'architecture, safety, integrations, infrastructure and the first pilot businesses.',
+  h1: 'I turned a Slack prototype into a live AI teammate for small businesses in three weeks.',
+  lead: 'A bakery owner can approve one invoice over text without approving the next one. Getting that distinction right took more work than getting the AI to draft the invoice.',
+  leadStrong: 'I owned the',
+  leadEnd: 'architecture, integrations, releases and onboarding for the first businesses.',
   meta: [
     ['Role', 'Full-stack AI engineer'],
     ['Timeline', 'Nov 2 to 24, 2026'],
@@ -63,7 +63,7 @@ export const TEAMMATE = {
       { label: '1 · Draft', q: '“Invoice for $1,200 is ready. Send it?”' },
       { label: '2 · Reply', q: '“yeah but make it due Friday”', d: 'Any wording, any time' },
       { label: '3 · Read and bound', d: 'Read as yes with an edit. Covers only this invoice.' },
-      { label: '4 · Sent', d: 'Goes out, with 30 seconds to take it back.', on: true },
+      { label: '4 · Queued', d: 'The owner has 30 seconds to cancel before it goes out.', on: true },
     ],
     sees: 'What the owner sees',
     seesBody: 'No buttons to find and no magic words. The owner answers like they would answer a person, and the edit they asked for is what goes out.',
@@ -75,7 +75,7 @@ export const TEAMMATE = {
         { them: 'The Hayes wedding cake invoice is ready: $1,200, due on delivery. Want me to send it?' },
         { ts: '10:15 AM' },
         { me: 'yeah but make it due Friday' },
-        { them: 'Done. Sent to Dana Hayes with Friday as the due date.' },
+        { them: 'Due Friday. Queued to send in 30 seconds.' },
       ],
       bar: 'Text message',
       caption: 'Illustration with a made-up bakery.',

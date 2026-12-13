@@ -18,7 +18,7 @@ import './quiet.css';
 // The look is a set of tokens in look.css; ?look=ink or ?look=bone shows the others, and the links to
 // the project pages carry an explicit choice along.
 
-const WORK = [...ROAD_IDS, 'agentsky' as const].map(id => projectById(id)!);
+const WORK = ROAD_IDS.map(id => projectById(id)!);
 // Pixels dragged to wheel degrees. The tyre is drawn at r=20 of a 320 viewBox and
 // .qi-car is 180px wide, so it's about 11px in radius on screen.
 const DEG_PER_PX = 180 / (Math.PI * 11.25);
@@ -409,11 +409,11 @@ export default function QuietIndex() {
             <W>I </W><span className="qi-mark"><W>design</W></span><W> software, then I </W><span className="qi-mark qi-mark--late"><W>build</W></span><W> it.</W>
           </p>
           <p className="qi-in" style={at(1)}>
-            <W>Most recently that was </W><a className="ink-link" href={`/projects/dervo${lookQuery(look)}`}><W>Dervo</W></a><W>, a Mac app for running Claude Code and
+            <W>One of those was </W><a className="ink-link" href={`/projects/dervo${lookQuery(look)}`}><W>Dervo</W></a><W>, a Mac app for running Claude Code and
             Codex side by side. It tells you what finished, what's stuck and what needs you. I stopped building it in October 2026.</W>
           </p>
           <p className="qi-in" style={at(1.12)}>
-            <W>As an employee I design and build an integration portal for HR and payroll teams. There's also Lucid, Arro
+            <W>I also built an integration portal for HR and payroll teams. There’s Lucid
             and AgentSky. They're all on the </W><a className="ink-link" href="#work"><W>work</W></a><W> list below.</W>
           </p>
           <p className="qi-hint qi-in" style={at(1.24)}>the 3D version of that car lives at <a href="/drive">/drive</a>.</p>

@@ -46,8 +46,8 @@ export const NUMBERS = [
     note: 'I inherited a Slack bot that had never been deployed. Pilot businesses were due to start in week two.' },
   { n: 53793, k: 'minds alive at once in one Psyche world', href: '/projects/psyche',
     note: 'Towns nobody is watching run on plain rules and a free offline mock, so growing the realm cost $0.' },
-  { n: 1500, plus: true, k: 'agent tasks run through Dervo in beta', href: '/projects/dervo',
-    note: 'The beta opened to a waitlist in September 2026, and 18 beta testers signed on.' },
+  { n: 2, k: 'coding agents in one Mac workspace', href: '/projects/dervo',
+    note: 'When Claude Code hit its usage limit, I could keep the same thread going in Codex.' },
   { n: 20, k: 'trails dryline makes a call on every morning', href: '/projects/dryline',
     note: 'Each reason links to its source, and every muddy trail gets the day it should dry out.' },
 ];

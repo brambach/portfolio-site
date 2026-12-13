@@ -1,0 +1,23 @@
+/* Third judgment call in the case study: use the same column and rules as the other two. */
+.th-decision {font-size:16px;line-height:1.55}
+.th-decision>p {padding-top:18px;text-wrap:pretty}
+.th-decision .th-checks {margin:24px 0;border-top:1px solid var(--t-fg)}
+.th-checks>div {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--t-line)}
+.th-checks dd {font-weight:550;text-align:right}
+.th-checks dd[data-unveiled=false] {font-weight:400;font-style:italic;color:var(--t-muted)}
+.th-checks dd[data-unveiled=true] {color:#943a20;animation:th-note-in .5s var(--breeze)}
+.th-picks {display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.th-picks button {min-height:46px;border:1px solid #101f347a;border-radius:31px;font-weight:500;padding:10px 20px;transition:background .25s,color .25s}
+.th-picks button:last-child {border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.th-picks button:hover {background:#101f3410}
+.th-picks button[aria-pressed=true] {background:var(--t-fg);color:var(--t-bg)}
+.th .th-picks button:focus-visible {outline-color:var(--t-fg)}
+.th-result {padding-top:18px;color:var(--t-muted);text-wrap:pretty}
+.th-result p {animation:th-note-in .45s var(--breeze)}
+.th-result strong {font-weight:600;color:var(--t-fg)}
+@keyframes th-note-in {from {opacity:0;translate:0 6px}}
+@media(max-width:480px){
+  .th-picks {gap:6px}
+  .th-picks button {font-size:15px;padding:9px 13px}
+  .th-picks button:last-child {padding-inline:8px}
+}

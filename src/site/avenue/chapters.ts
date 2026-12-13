@@ -92,7 +92,12 @@ function teammate(): ChapterData {
     title: TEAMMATE.title,
     facts: TEAMMATE.meta.map(([label, value]) => ({ label, value })),
     links: [],
-    stats: TEAMMATE.stats,
+    stats: [
+      {n:3, unit:'days', k:'First production deploy'},
+      {n:5, unit:'days', k:'First business onboarded'},
+      {n:3, unit:'weeks', k:'Completed paid pilot'},
+      {n:122, k:'Production rollouts'},
+    ],
     words: [],
     pics: [],
     body: 'teammate',

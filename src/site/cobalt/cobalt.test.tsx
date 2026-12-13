@@ -96,7 +96,7 @@ describe('The cobalt Dervo page', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     render(<DervoPage />);
     const stands = screen.getByRole('region', { name: 'Where it stands' });
-    expect(stands).toHaveTextContent('18 beta testers signed on, and Dervo ran 1,500+ agent tasks.');
+    expect(stands).not.toHaveTextContent(/18 beta testers|1,500/);
     expect(stands).toHaveTextContent('I stopped building it in October');
   });
 });

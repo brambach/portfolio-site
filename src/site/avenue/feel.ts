@@ -53,6 +53,8 @@ export function glideLinks() {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = (e.target as Element).closest?.('a');
     if (!a || !a.closest('.av')) return;
+    // Tahoe uses native fragment history, focus and scroll margins.
+    if (a.closest('.th')) return;
     const href = a.getAttribute('href') ?? '';
     if (!href.startsWith('#') || href === '#main') return;
     const target = href === '#top' ? document.body : document.getElementById(href.slice(1));

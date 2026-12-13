@@ -97,7 +97,7 @@ export const DERVO = {
   stands: {
     title: 'Where it stands',
     body: [
-      'The beta opened to a waitlist in September 2026. 18 beta testers signed on, and Dervo ran 1,500+ agent tasks.',
+      'The beta opened to a waitlist in September 2026.',
       'I stopped building it in October, after Claude shipped something similar, and the source is public. Screens show example projects. Parts of the app began from the open-source Buzz project.',
     ],
   },

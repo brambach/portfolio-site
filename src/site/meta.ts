@@ -129,6 +129,7 @@ const AVENUE_CARDS: Record<string, string> = {
   'ai-teammate': 'AI teammate', psyche: 'Psyche', dervo: 'Dervo', trace: 'Trace', easeprint: 'easeprint', dryline: 'dryline', comehome: 'comehome', arro: 'Arro',
 };
 const card = (m: PageMeta): PageMeta => {
+  if (m.path === '/projects/arro') return { ...m, noindex: true };
   const id = m.path?.match(/^\/projects\/([\w-]+)$/)?.[1];
   const key = id === 'jared' ? 'ai-teammate' : id;
   if (!AVENUE_PAGES || !key || !AVENUE_CARDS[key]) return m;
@@ -197,7 +198,7 @@ export function withMeta(html: string, page: PageMeta) {
 
 /** The sitemap: the home page, the project pages, the product pages and the case studies, less any that moved. */
 export function sitemap() {
-  const urls = [HOME_META, ...PROJECT_META, ...STORY_META, TEAMMATE_META, PSYCHE_META].filter(p => p.path && !movedTo(p.path))
+  const urls = [HOME_META, ...PROJECT_META, ...STORY_META, TEAMMATE_META, PSYCHE_META].filter(p => p.path && p.path !== '/projects/arro' && !movedTo(p.path))
     .map(p => `  <url><loc>${ORIGIN}${p.path}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }

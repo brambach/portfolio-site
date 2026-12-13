@@ -1,8 +1,8 @@
 import { projectById, type Project } from './catalog';
 
 // The projects along the road, in order. /work and the 3D drive both read this,
-// so a board is the same mile on either page. Dervo leads; AgentSky rides in the glovebox.
-export const ROAD_IDS = ['dervo', 'integration-portal', 'lucid', 'arro'] as const;
+// so a board is the same mile on either page. Dervo leads; AgentSky closes the drive.
+export const ROAD_IDS = ['dervo', 'integration-portal', 'lucid', 'agentsky'] as const;
 export const roadProjects = ROAD_IDS.map(id => projectById(id)!);
 
 export const covers: Partial<Record<Project['id'], string>> = {
@@ -13,4 +13,4 @@ export const covers: Partial<Record<Project['id'], string>> = {
   'integration-portal': '/projects/portal/hub.webp',
 };
 
-export const mileLabel = (index: number) => index === 0 ? 'Mile 01 · Now building' : `Mile ${String(index + 1).padStart(2, '0')}`;
+export const mileLabel = (index: number) => index === 0 ? 'Mile 01 · Mac app' : `Mile ${String(index + 1).padStart(2, '0')}`;

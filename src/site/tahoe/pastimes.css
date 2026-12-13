@@ -1,55 +1,229 @@
-.th-pastimes {grid-column:1/-1;position:relative;padding:clamp(38px,5vw,74px) 0 12px;border-block:1px solid #11274a2b}
-.th-pastimes::before {
-  content:'';position:absolute;inset:0;pointer-events:none;opacity:.25;
-  background:linear-gradient(90deg,#48699b4d 1px,transparent 1px),linear-gradient(#48699b4d 1px,transparent 1px);
-  background-size:28px 28px;mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 125%)
+/* A little mail from the lake. The stamps and stack select the same card. */
+.th-pastimes {
+  grid-column:1/-1;
+  position:relative;
+  display:grid;
+  grid-template-columns:40% minmax(0,1fr);
+  column-gap:8%;
+  row-gap:clamp(20px,2vw,34px);
+  align-content:center;
+  align-items:center;
+  padding-top:clamp(64px,7.4vw,118px);
+  border-top:1px solid var(--line);
+  scroll-margin-top:var(--th-anchor);
 }
-.th-pastimes h3 {font:400 clamp(48px,5.2vw,90px)/1 var(--serif);letter-spacing:-.033em;text-align:center}
-.th-desk {display:grid;grid-template-columns:repeat(4,1fr);gap:3%;margin-top:12px}
-.th-object {display:block;position:relative;cursor:grab;touch-action:pan-y;user-select:none;-webkit-touch-callout:none;align-self:start;--angle:-12deg;--frame:0 0;--size:89%}
-.th-object:active {cursor:grabbing;z-index:3}
-.th-object:is(:focus-visible,:hover) {z-index:2}
-.th-object[data-item=racket] {--angle:5deg;--frame:100% 0;--size:85%}
-.th-object[data-item=cup] {--angle:8deg;--frame:0 100%;--size:71%}
-.th-object[data-item=goggles] {--angle:11deg;--frame:100% 100%;--size:94%}
-.th-table {display:grid;place-items:center;aspect-ratio:1.1}
-.th-lift {position:relative;width:var(--size);aspect-ratio:1;display:block}
-.th-gear {
-  position:absolute;inset:0;background:url('/tahoe/gear.webp') var(--frame)/200% 200% no-repeat;
-  rotate:var(--angle);filter:drop-shadow(0 6px 4px #2614002b);
-  transition:rotate .62s cubic-bezier(.25,1.5,.45,1),scale .52s var(--breeze),filter .58s,translate .58s var(--breeze)
+.th-pastimes #th-postcards-title {
+  margin:0;
+  align-self:end;
+  font:400 clamp(54px,5.9vw,93px)/.98 var(--serif);
+  letter-spacing:-.035em;
 }
-.th-object:is(:hover,:focus-visible,[aria-expanded=true]) .th-gear {rotate:0deg;translate:0 -4%;scale:1.05;filter:drop-shadow(0 12px 8px #26140035)}
-.th-notes {display:block;color:#224c85;font:500 clamp(23px,2.35vw,35px)/1.06 var(--font-hand);text-align:center;min-height:3.2em;rotate:-4deg}
-.th-object:nth-child(even) .th-notes {rotate:3deg}
-.th-notes span:not([hidden]) {display:block;animation:th-jot .55s var(--breeze)}
-.th-notes span[id] {font-size:.82em;text-wrap:balance}
-.th-tennis-ball {
-  position:absolute;top:57%;left:66%;width:16%;aspect-ratio:1;rotate:-24deg;border-radius:50%;
-  background:radial-gradient(circle at 30% 25%,#ffff90,#b1c938 57%,#829418 80%);box-shadow:0 5px 5px #30230038;overflow:hidden
+.th-pastimes h3 em {display:block}
+.th-postal-note {
+  align-self:start;
+  font:400 clamp(18px,1.58vw,24px)/1.42 var(--sans);
+  letter-spacing:-.016em;
+  text-wrap:pretty;
+  max-width:22em;
+  min-height:3lh;
 }
-.th-tennis-ball::before,.th-tennis-ball::after {content:'';position:absolute;width:90%;height:110%;border:2px solid #fffce1;border-radius:50%;top:-4%;left:-65%}
-.th-tennis-ball::after {left:76%}
-.th-steam {position:absolute;left:0;top:-6%;width:100%;overflow:visible;fill:none;stroke:#95603f;stroke-linecap:round;stroke-width:1.2;opacity:0}
-.th-lift i {position:absolute;top:12%;width:2%;aspect-ratio:1;border-radius:50%;background:white;box-shadow:0 0 2px #5282b5;opacity:0}
-.th-object[aria-expanded=true] .th-tennis-ball {animation:th-lob 1.12s}
-.th-object[aria-expanded=true] .th-steam {opacity:.62}
-.th-object[aria-expanded=true] .th-steam path {stroke-dasharray:1;animation:th-steam 2.2s 2 both}
-.th-object[aria-expanded=true] .th-lift i {animation:th-snow 1.68s both}
-[data-item=shoe][aria-expanded=true] .th-gear {animation:th-stride .74s}
-@keyframes th-jot {from {opacity:0;transform:rotate(-4deg) translateY(8px)}}
-@keyframes th-stride {35%{transform:rotate(-16deg) translate(-8%,-8%)}70%{transform:rotate(8deg) translate(6%,1%)}}
-@keyframes th-lob {
-  0%,62%,88%,100% {translate:0;animation-timing-function:cubic-bezier(.05,.5,.5,1)}
-  31% {translate:-60% -350%;rotate:220deg;animation-timing-function:ease-in}
-  75% {translate:18% -94%;animation-timing-function:ease-in}
-  94% {translate:0 -25%;animation-timing-function:ease-in}
+.th-postal-note p {animation:th-ink-in .4s var(--breeze) both}
+@keyframes th-ink-in {from {opacity:0;translate:0 5px}}
+
+.th-stamps {
+  display:grid;
+  align-self:start;
+  grid-template-columns:repeat(4,1fr);
+  gap:clamp(9px,1.5vw,24px);
+  width:min(100%,440px);
 }
-@keyframes th-steam {0% {stroke-dashoffset:1}100%{stroke-dashoffset:-1;transform:translateY(-9px)}}
-@keyframes th-snow {25%,68%{opacity:1}to{translate:-3vw 35px;top:72%;opacity:0}}
-@media(max-width:760px){
-  .th-desk {grid-template-columns:1fr 1fr;gap:6px 14px}
-  .th-pastimes h3 {margin-top:0}
-  .th-notes {font-size:clamp(20px,5.6vw,28px)}
-  .th-notes span[id] {font-size:.88em}
+.th-stamp {
+  --ink-color:#265677;
+  --wash:#a8cfdf;
+  --pos:0 0;
+  --angle:-15deg;
+  position:relative;
+  min-width:0;
+  padding-block:5px;
+  border-radius:2px;
+}
+.th-stamp[data-stamp=tennis] {--ink-color:#9c422b;--wash:#f5ac87;--pos:100% 0;--angle:-5deg}
+.th-stamp[data-stamp=coffee] {--ink-color:#355942;--wash:#a9c3ab;--pos:0 100%;--angle:7deg}
+.th-stamp[data-stamp=snowboarding] {--ink-color:#4d437a;--wash:#b7bada;--pos:100% 100%;--angle:12deg}
+.th-stamp .th-perforations {
+  display:block;
+  aspect-ratio:5/6;
+  width:100%;
+  position:relative;
+  filter:drop-shadow(0 1px .5px #2a1d124a) drop-shadow(0 4px 4px #2a1d1214);
+  transition:transform .45s var(--breeze),filter .45s;
+}
+.th-stamp-ink {
+  position:absolute;
+  inset:0;
+  display:block;
+  background:#fffdf3;
+  mask:
+    radial-gradient(circle at top,transparent 19%,#000 23%) 0 0/10% 8.333% repeat-x,
+    radial-gradient(circle at bottom,transparent 19%,#000 23%) 0 100%/10% 8.333% repeat-x,
+    radial-gradient(circle at left,transparent 19%,#000 23%) 0 0/10% 8.333% repeat-y,
+    radial-gradient(circle at right,transparent 19%,#000 23%) 100% 0/10% 8.333% repeat-y,
+    linear-gradient(black 0 0) center/82% 85% no-repeat;
+}
+.th-stamp-ink::before {
+  content:'';
+  position:absolute;
+  inset:7% 8%;
+  background:
+    repeating-linear-gradient(120deg,transparent 0 2px,#ffffed38 2px 3px),
+    radial-gradient(ellipse,#fffae0 5%,var(--wash) 90%);
+  border:1px solid var(--ink-color);
+  outline:1px solid var(--ink-color);
+  outline-offset:-4px;
+}
+.th-stamp-art {
+  position:absolute;
+  display:block;
+  width:73%;
+  left:13.5%;
+  top:20%;
+  aspect-ratio:1;
+  background:url('/tahoe/gear.webp') var(--pos) / 200% 200% no-repeat;
+  transform:rotate(var(--angle));
+  filter:drop-shadow(0 2px 1px #22190938);
+}
+.th-stamp-label {
+  display:block;
+  margin-top:10px;
+  font:500 clamp(14px,1.15vw,17px)/1.25 var(--sans);
+  letter-spacing:-.01em;
+}
+.th-stamp svg {
+  margin:1px auto 0;
+  width:80%;
+  max-width:66px;
+  stroke:#ae4629;
+  stroke-width:2;
+  fill:none;
+  stroke-linecap:round;
+  opacity:0;
+}
+.th-stamp[aria-pressed=true] svg {opacity:1}
+.th-stamp[aria-pressed=true] path {animation:th-sign .45s var(--breeze) both;stroke-dasharray:1}
+.th-stamp[aria-pressed=true] .th-stamp-label {font-weight:700}
+.th-stamp[aria-pressed=true] .th-perforations {
+  transform:translateY(-7%) rotate(-6deg);
+  filter:drop-shadow(0 1px 1px #2a1d1240) drop-shadow(0 8px 6px #2a1d1226);
+}
+@keyframes th-sign {from {stroke-dashoffset:1}}
+.th-stamp:focus-visible .th-perforations {transform:translateY(-10%) rotate(4deg)}
+@media (hover:hover) {
+  .th-stamp:hover .th-perforations {transform:translateY(-10%) rotate(4deg)}
+}
+.th-stamp:active .th-perforations {transform:scale(.95)}
+
+/* The prints stay mounted and fan out behind the active one. */
+.th-postcard-deck {
+  display:block;
+  position:relative;
+  grid-area:1 / 2 / 4 / 3;
+  justify-self:center;
+  width:90%;
+  aspect-ratio:1.345;
+  container-type:inline-size;
+  touch-action:pan-y pinch-zoom;
+  cursor:grab;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+  isolation:isolate;
+  --sweep:-28%;
+  --turn:-16deg;
+}
+.th-postcard-deck[data-direction="-1"] {--sweep:22%;--turn:13deg}
+.th-postcard-deck:active {cursor:grabbing}
+.th .th-postcard-deck .th-tip {z-index:8;bottom:24%}
+.th .th-postcard-deck[data-dragging] .th-tip {opacity:0}
+.th-postcard {
+  display:block;
+  position:absolute;
+  inset:0;
+  padding:2.45%;
+  pointer-events:none;
+  background:linear-gradient(120deg,#fffef7,#fffcf4 75%,#faf4e4);
+  box-shadow:0 1px 2px #241a1230,0 4px 12px #4435181a,0 15px 32px -14px #24160a4d;
+  transition:transform .65s var(--breeze),box-shadow .45s;
+  border-radius:2px;
+  z-index:0;
+  transform:translate(0,-1%) rotate(1deg);
+}
+.th-postcard img {
+  width:100%;
+  height:83%;
+  object-fit:cover;
+  background:#d2ddd5;
+}
+.th-postcard[data-depth="2"] {z-index:1;transform:translate(-2%,.5%) rotate(-7deg)}
+.th-postcard[data-depth="1"] {z-index:2;transform:translate(3.5%,-1.5%) rotate(7deg)}
+.th-postcard[data-depth="0"] {
+  z-index:3;
+  transform:translate(var(--pull,0%),0) rotate(calc(-2.25deg + var(--tilt,0deg)));
+}
+.th-postcard-deck[data-dragging] .th-postcard[data-depth="0"] {transition:none}
+.th-postcard[data-outgoing] {transition:none;animation:th-turn-print .58s var(--breeze)}
+@keyframes th-turn-print {
+  0% {z-index:4;transform:translateX(var(--start-x)) rotate(calc(-2.25deg + var(--start-tilt)))}
+  46% {z-index:4;transform:translate(var(--sweep),-12%) rotate(var(--turn));opacity:0}
+  47% {z-index:0;opacity:0}
+  100% {opacity:1}
+}
+.th-ink-caption {
+  display:flex;
+  align-items:center;
+  width:67%;
+  height:19%;
+  margin-left:4%;
+  color:#213d66;
+  font:500 6.15cqw/1 var(--font-hand);
+  text-align:left;
+  transform:rotate(-1deg);
+  white-space:nowrap;
+}
+.th-postmark {
+  position:absolute;
+  width:33%;
+  bottom:1.5%;
+  right:2.5%;
+  transform:rotate(-9deg);
+  color:#913f29;
+  opacity:.89;
+  font-family:var(--mono);
+  font-weight:500;
+}
+.th-postcard[data-depth="0"] .th-postmark {animation:th-cancel-print .33s .28s var(--breeze) backwards}
+@keyframes th-cancel-print {
+  from {opacity:0;transform:rotate(-3deg) scale(1.5)}
+  44% {opacity:.9;transform:rotate(-9deg) scale(.94)}
+}
+@media(max-width:830px) {
+  .th-pastimes {
+    grid-template-columns:100%;
+    justify-items:center;
+    text-align:center;
+    padding-top:clamp(38px,8vw,68px);
+    margin-top:16px;
+    row-gap:24px;
+  }
+  .th-pastimes #th-postcards-title {font-size:clamp(36px,10.5vw,70px);line-height:1.05}
+  .th-pastimes h3 em {display:inline}
+  .th-postcard-deck {grid-area:2 / 1; width:min(86%,520px);margin-block:4.5% 6%}
+  .th-postal-note {max-width:25em;min-height:3lh;align-content:center;text-wrap:balance}
+  .th-stamps {width:min(100%,375px);gap:4%}
+  .th-stamp-label {font-size:15px}
+}
+@media (hover:none) {
+  .th .th-postcard-deck .th-tip {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .th-stamp:is(:hover,:focus-visible,:active) .th-perforations {transform:none}
 }

@@ -80,6 +80,10 @@ export function useSiteRoute(first: Route, load: (r: Route) => Loader) {
         else if (!window.dispatchEvent(land)) { /* the page landed itself */ }
         else if (target) target.scrollIntoView();
         else window.scrollTo(0, 0);
+        // Keep the next Tab in the newly opened Tahoe chapter, including hash links from case studies.
+        if (push && document.querySelector('.av.th')) {
+          (target || document.getElementById('main'))?.focus({ preventScroll: true });
+        }
         window.dispatchEvent(new Event('site:settle'));
         return PARTS.map(([attr, name], k) => {
           const to = from[k] && id ? markOf(attr, id) : undefined;

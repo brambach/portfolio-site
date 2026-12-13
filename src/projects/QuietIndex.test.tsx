@@ -10,8 +10,9 @@ describe('QuietIndex', () => {
     const work = screen.getByRole('heading', { name: 'work' }).closest('section') as HTMLElement;
     const rows = within(work).getAllByRole('link');
     expect(rows[0]).toHaveAccessibleName(/^Dervo/);
-    expect(rows).toHaveLength(projects.length);
-    for (const project of projects) {
+    expect(rows).toHaveLength(projects.length - 1);
+    expect(within(work).queryByRole('link', {name:/Arro/})).not.toBeInTheDocument();
+    for (const project of projects.filter(p => p.id !== 'arro')) {
       expect(within(work).getByRole('link', { name: new RegExp(`^${project.name}`) })).toHaveAttribute('href', `/projects/${project.id}?look=green`);
     }
   });

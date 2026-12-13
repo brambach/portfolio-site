@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft } from '../cobalt/parts';
+import { LOOK } from '../look';
+import Decision from '../tahoe/Decision';
 import { useEntrance } from '../useEntrance';
 import { CaseTop, Count, fmt, usePage, useReveal } from './caseStudy';
 import { TEAMMATE as T } from './teammate';
@@ -213,12 +215,14 @@ export default function TeammatePage({ embedded = false }: { embedded?: boolean 
 
           <article className="t-hl" aria-labelledby="t-restraint">
             <p className="t-idx">{T.restraint.idx}</p>
-            <h3 id="t-restraint">{T.restraint.h3}</h3>
-            <Pdr problem={T.restraint.problem} decision={T.restraint.decision} result={T.restraint.result} />
-            <dl className="t-trade t-vis t-reveal" aria-label="Router trade-off">
-              {T.restraint.trade.map(([k, v], i) => <div key={k}><dt>{k}</dt><dd><span className={i === 2 ? 't-pill solid' : 't-pill'}>{v}</span></dd></div>)}
-              <div className="t-verdict"><dt>{T.restraint.verdict[0]}</dt><dd>{T.restraint.verdict[1]}</dd></div>
-            </dl>
+            {embedded && LOOK === 'tahoe' ? <Decision /> : <>
+              <h3 id="t-restraint">{T.restraint.h3}</h3>
+              <Pdr problem={T.restraint.problem} decision={T.restraint.decision} result={T.restraint.result} />
+              <dl className="t-trade t-vis t-reveal" aria-label="Router trade-off">
+                {T.restraint.trade.map(([k, v], i) => <div key={k}><dt>{k}</dt><dd><span className={i === 2 ? 't-pill solid' : 't-pill'}>{v}</span></dd></div>)}
+                <div className="t-verdict"><dt>{T.restraint.verdict[0]}</dt><dd>{T.restraint.verdict[1]}</dd></div>
+              </dl>
+            </>}
           </article>
         </section>
 

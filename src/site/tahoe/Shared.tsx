@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Arrow } from '../avenue/Chrome';
 import { EMAIL, NAME, SOCIAL } from '../avenue/copy';
+import { Arrow } from '../avenue/Chrome';
 import { onSound, setSound, soundOn, tick } from '../avenue/tick';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
@@ -87,16 +87,17 @@ function Copy() {
   </button>;
 }
 
-export function Footer() {
-  return <footer className="th-contact" id="contact">
+export function Footer({ home = false }: {home?: boolean}) {
+  return <footer className="th-contact" id="contact" aria-labelledby="th-contact" tabIndex={-1}>
     <div className="th-wrap">
-      <h2 className="th-label">Say hello</h2>
+      <h2 className="th-chapter" id="th-contact">{home && <span aria-hidden="true">03</span>}Contact</h2>
+      <p className="th-contact-title">Tell me what <em>you’re building.</em></p>
       <div className="th-mail">
         <a id="th-email" href={'mailto:'+EMAIL}>{EMAIL}</a>
         <Copy />
       </div>
       <div className="th-baseline">
-        <nav aria-label="Elsewhere">{SOCIAL.map(s => <a key={s.href} href={s.href} target="_blank" rel="noreferrer">{s.label}<Arrow /></a>)}</nav>
+        <nav aria-label="Elsewhere">{SOCIAL.map(s => <a key={s.href} href={s.href} target="_blank" rel="noreferrer">{s.label}</a>)}</nav>
         <div><a href="#top">Back to top <Arrow dir="n" /></a></div>
       </div>
     </div>

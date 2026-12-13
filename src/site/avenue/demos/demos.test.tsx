@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { BANNED } from '../../../banned-names';
 import Dervo from './Dervo';
 import Psyche from './Psyche';
@@ -13,13 +13,27 @@ describe('The AI teammate demo', () => {
     render(<Teammate />);
     expect(screen.getByText(/The Hayes wedding cake invoice is ready/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'yeah but make it due Friday' }));
-    expect(screen.getByText('Done. Sent to Dana Hayes with Friday as the due date.')).toBeInTheDocument();
+    expect(screen.getByText('Due Friday. Queued to send in 30 seconds.')).toBeInTheDocument();
     expect(screen.getByLabelText('Read as yes, with an edit')).toBeInTheDocument();
     expect(screen.getByText('30s to take it back')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Take it back/ }));
-    expect(screen.getByText('Taken back. It never reached Dana.')).toBeInTheDocument();
+    expect(screen.getByText('Canceled before sending. Nothing went out.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Start over/ }));
     expect(screen.getByRole('button', { name: 'yeah send it' })).toBeEnabled();
+  });
+
+  it('shows a send only after the entire cancellation window', () => {
+    vi.useFakeTimers();
+    try {
+      render(<Teammate />);
+      fireEvent.click(screen.getByRole('button',{name:'yeah send it'}));
+      expect(screen.queryByText(/Sent to Dana/)).toBeNull();
+      act(()=>{vi.advanceTimersByTime(29000)});
+      expect(screen.getByText('1s to take it back')).toBeInTheDocument();
+      act(()=>{vi.advanceTimersByTime(1000)});
+      expect(screen.getByText('Sent to Dana Hayes. Due on delivery.')).toBeInTheDocument();
+      expect(screen.queryByRole('button',{name:/Take it back/})).toBeNull();
+    } finally { vi.useRealTimers(); }
   });
 
   it('sends nothing on a no', () => {

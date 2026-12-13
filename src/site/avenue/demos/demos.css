@@ -122,6 +122,27 @@
   .tm-lines li::before { left: 68px; }
 }
 
+/* Both Tahoe entry points use the same paper and ink as the sample conversation. */
+.th-demo .dm.tm {
+  --card: #fffdf7;
+  --k: #101f34;
+  --p: #fffdf7;
+  --km: #455461;
+  --pm: #c3d4e8;
+  font-family: var(--sans);
+  color: var(--p);
+}
+.th-demo .tm-phone { color: var(--k); }
+.th-demo .tm-text .them .tm-b { background: #ebece7; color: var(--k); }
+.th-demo .tm-text .me .tm-b, .th-demo .tm-team .me .tm-av { background: #10374b; color: var(--p); }
+.th-demo .tm-chips .dm-chip:disabled { opacity: .72; }
+.th-demo .tm-chips .dm-chip:focus-visible { outline-color: var(--k); }
+@container (max-width: 330px) {
+  .th-demo .tm-head { padding: 10px; }
+  .th-demo .tm-head .dm-seg button { padding-inline: 9px; }
+  .th-demo .tm-who { gap: 5px; }
+}
+
 /* --- Psyche ------------------------------------------------------------------------------------------------------- */
 .dm.ps { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 12px; padding: 18px 16px 14px; }
 .ps-q { margin-top: 6px; font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -.022em; text-wrap: balance; }

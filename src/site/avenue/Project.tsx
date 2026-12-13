@@ -24,6 +24,7 @@ import './project.css';
 import '../world/world.css';
 import { Footer as TahoeFooter, Header as TahoeHeader } from '../tahoe/Shared';
 import '../tahoe/story.css';
+import Pilot from '../tahoe/Pilot';
 
 /** In the living world (LOOK 'world') the page is set in the lake's night, lit in the light the visit last saw there,
  *  and the cover comes up out of dots. */
@@ -105,6 +106,7 @@ function Stats({ stats }: { stats: NonNullable<ChapterData['stats']> }) {
   return <ul ref={ref} className={inView ? 'pg-stats in' : 'pg-stats'} aria-label="By the numbers">
     {stats.map((s, i) => {
       const shown = s.n.toLocaleString('en-US');
+      if (TAHOE) return <li key={s.k}><span className="big">{s.pre}{shown}{s.plus && '+'}{s.unit && ' ' + s.unit}</span><span className="k">{s.k}</span></li>;
       return <li key={s.k} style={{ ['--i' as string]: i }}>
         <span className="big">{s.pre && <span className="pre">{s.pre}</span>}<Fig value={shown} go={inView} delay={i * 120} />{s.plus && <span className="plus">+</span>}{s.unit && <span className="unit">{s.unit}</span>}</span>
         <span className="av-vh">{s.pre}{shown}{s.plus ? '+' : ''}{s.unit ? ` ${s.unit}` : ''}</span>
@@ -119,14 +121,20 @@ function Reveal({ className, children, as: Tag = 'section', label }: { className
   return <Tag ref={ref as never} className={`${className}${inView ? ' in' : ''}`} aria-label={label}>{children}</Tag>;
 }
 
+function nextTahoe(id: string) {
+  const route = ['ai-teammate', 'dervo', 'psyche', 'trace', 'easeprint', 'dryline', 'comehome'];
+  const i = route.indexOf(id);
+  return WORK.find(w => w.id === route[(i + 1) % route.length])!;
+}
+
 function Next({ id }: { id: string }) {
-  const n = nextOf(id);
+  const n = TAHOE ? nextTahoe(id) : nextOf(id);
   const at = WORK.indexOf(n);
-  return <a href={n.href!} className="pg-next">
-    <span className="pg-next-top"><span className="av-label">{AVENUE.next}</span><span className="av-label">{nn(at)} / {nn(WORK.length - 1)}</span></span>
+  return <a href={n.href!} className="pg-next" aria-label={TAHOE ? 'Next project: ' + n.name : undefined}>
+    <span className="pg-next-top"><span className="av-label">{TAHOE ? 'Next project' : AVENUE.next}</span>{!TAHOE && <span className="av-label">{nn(at)} / {nn(WORK.length - 1)}</span>}</span>
     <span className="pg-next-name"><span data-handover-title={n.id}>{n.name}</span></span>
-    <span className="pg-next-go" aria-hidden="true" data-magnet=""><Arrow dir="e" /></span>
-    <span className="pg-next-pic" data-cursor=""><Picture src={n.img} alt={n.alt} sizes="(max-width: 1680px) 100vw, 1680px" loading="lazy" decoding="async" data-handover={n.id} /></span>
+    <span className="pg-next-go" aria-hidden="true" data-magnet={!TAHOE ? '' : undefined}><Arrow dir="e" /></span>
+    <span className="pg-next-pic" data-cursor=""><Picture src={n.img} alt={TAHOE ? '' : n.alt} sizes={TAHOE ? '(max-width: 640px) 40vw, 300px' : '(max-width: 1680px) 100vw, 1680px'} loading="lazy" decoding="async" data-handover={n.id} /></span>
   </a>;
 }
 
@@ -136,7 +144,14 @@ export default function Project({ id }: { id: string }) {
   const [again] = useState(() => seenBefore(`p-${c.id}`));
   useEffect(() => markSeen(`p-${c.id}`), [c.id]);
   useAvenuePage(c.title);
-  useEffect(() => { window.scrollTo(0, 0); }, [id]);
+  useEffect(() => {
+    if (TAHOE) {
+      if (typeof window.history.state?.y !== 'number') {
+        const hash = window.location.hash.slice(1);
+        if (hash) document.getElementById(hash)?.scrollIntoView();
+      }
+    } else window.scrollTo(0, 0);
+  }, [id, c.body]);
   useEffect(() => {
     const r = root.current;
     if (!r) return;
@@ -150,25 +165,29 @@ export default function Project({ id }: { id: string }) {
   return <div className={`av av-pg${TAHOE ? ' th' : ''}${WORLD ? ' wd' : ''}${again ? ' again' : ''}${c.body ? ` pg-${c.body}` : ''}`} ref={root} data-tone="light">
     {TAHOE ? <TahoeHeader /> : <TopBar />}
     {WORLD && <Lamp />}
-    <main id="main" data-tone="light">
-    <header className="pg-hero av-wrap" id="top">
+    <main id="main" data-tone="light" tabIndex={TAHOE ? -1 : undefined}>
+    <header className="pg-hero av-wrap" id="top" tabIndex={TAHOE ? -1 : undefined}>
       {TAHOE && <a className="th-all" href="/#work"><Arrow dir="w" />All work</a>}
       <p className="pg-meta av-mono"><Bullet n={c.n} /><span>{c.kind}</span><span>{c.status}</span><span>{c.year}</span></p>
       <h1 className="pg-name" aria-label={c.name}><span aria-hidden="true" data-handover-title={c.id === 'jared' ? 'ai-teammate' : c.id}>{TAHOE ? c.name : <Letters text={c.name} />}</span></h1>
       <div className="pg-sub">
         <p className="pg-line">{c.line}</p>
+        {TAHOE && c.body==='teammate' && <div className="th-story-links">
+          <a className="th-invoice-link" href="#invoice">Try the invoice demo</a>
+          <a className="th-invoice-link" href="#how-i-built-it">How I built it</a>
+        </div>}
         {c.links.length > 0 && <p className="pg-links">
           {c.links.map(l => <A key={l.href} href={l.href} className={l.kind === 'live' ? 'pg-pill' : 'pg-pill ghost'}>
             {l.kind === 'source' && <svg viewBox="0 0 24 24" aria-hidden="true" className="gh"><path d={LOGOS.GitHub} fill="currentColor" /></svg>}
-            <Roll text={l.label} /><Arrow dir="ne" />
+            {TAHOE ? l.label : <><Roll text={l.label} /><Arrow dir="ne" /></>}
           </A>)}
         </p>}
       </div>
     </header>
 
-    <Cover c={c} />
+    {TAHOE && c.body === 'teammate' ? <Pilot/> : <Cover c={c} />}
 
-    <div className="pg-main">
+    <div className="pg-main" id={TAHOE && c.body === 'teammate' ? 'how-i-built-it' : undefined} tabIndex={TAHOE && c.body === 'teammate' ? -1 : undefined}>
       <Reveal className="pg-intro av-wrap">
         <p className="pg-lead">{c.lead}</p>
         <dl className="pg-facts">
@@ -224,7 +243,7 @@ export default function Project({ id }: { id: string }) {
     <nav className="pg-foot av-wrap" aria-label={AVENUE.next} data-tone="light">
       <Next id={c.id} />
       <div className="pg-fine">
-        <a href="/#work" className="av-back"><Arrow dir="w" /><Roll text={AVENUE.back} /></a>
+        <a href="/#work" className="av-back"><Arrow dir="w" />{TAHOE ? AVENUE.back : <Roll text={AVENUE.back} />}</a>
       </div>
     </nav>
     {TAHOE ? <TahoeFooter /> : <Contact />}

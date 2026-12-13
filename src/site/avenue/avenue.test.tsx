@@ -67,7 +67,7 @@ describe('The avenue home', () => {
 
     // Everything it offers: the things to do, the links elsewhere, and every project.
     const names = within(bar).getAllByRole('option').map(o => o.querySelector('.lb')!.textContent);
-    expect(names).toEqual(['Open the motion sandbox', 'Copy email', 'Turn sound on', 'Velenic', 'X', 'LinkedIn', 'GitHub', ...WORK.map(w => w.name)]);
+    expect(names).toEqual(['Open the motion sandbox', 'Copy email', 'Turn sound on', 'Velenic', 'X', 'LinkedIn', 'GitHub', ...WORK.filter(w => w.id !== 'arro').map(w => w.name)]);
     const href = (name: string) => within(bar).getAllByRole('option').find(o => o.querySelector('.lb')!.textContent === name)!.getAttribute('href');
     expect(href('Velenic')).toBe('https://velenic.com');
     expect(href('dryline')).toBe('/projects/dryline');
@@ -109,11 +109,11 @@ describe('The avenue home', () => {
     render(<Home />);
     const more = within(screen.getByRole('region', { name: COPY.AVENUE.more }));
     const rows = more.getAllByRole('listitem');
-    expect(rows.map(r => r.querySelector('.nm')!.textContent)).toEqual(['receipts', 'tastepack', 'easeprint', 'dryline', 'comehome', 'Arro']);
-    expect(more.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(['/projects/easeprint', '/projects/dryline', '/projects/comehome', '/projects/arro']);
+    expect(rows.map(r => r.querySelector('.nm')!.textContent)).toEqual(['receipts', 'tastepack', 'easeprint', 'dryline', 'comehome']);
+    expect(more.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(['/projects/easeprint', '/projects/dryline', '/projects/comehome']);
     // Each row has its own drawing, which acts itself out while the row is under the pointer or has focus.
     const art = rows.map(r => r.querySelector('svg.sk')!);
-    expect(art.map(s => s.getAttribute('class')!.split(' ')[1])).toEqual(['sk-receipts', 'sk-tastepack', 'sk-easeprint', 'sk-dryline', 'sk-comehome', 'sk-arro']);
+    expect(art.map(s => s.getAttribute('class')!.split(' ')[1])).toEqual(['sk-receipts', 'sk-tastepack', 'sk-easeprint', 'sk-dryline', 'sk-comehome']);
     expect(art.every(s => s.getAttribute('aria-hidden') === 'true' && !s.classList.contains('on'))).toBe(true);
     fireEvent.pointerEnter(rows[2], { pointerType: 'mouse' });
     expect(art[2]).toHaveClass('on');
@@ -181,8 +181,9 @@ describe('The avenue project pages', () => {
       expect(screen.getByText(c.line)).toBeInTheDocument();
       expect(container.querySelector('.pg-cover-in')).toHaveAttribute('data-handover', id);
       expect(container.querySelector('.av-bullet')).toHaveTextContent(String(WORK.findIndex(w => w.id === id) + 1));
-      const next = nextOf(id);
-      expect(container.querySelector('.pg-next')).toHaveAttribute('href', next.href);
+      const order = ['ai-teammate','dervo','psyche','trace','easeprint','dryline','comehome'];
+      const next = order[(order.indexOf(id)+1)%order.length];
+      expect(container.querySelector('.pg-next')).toHaveAttribute('href', '/projects/'+next);
       unmount();
     }
   });

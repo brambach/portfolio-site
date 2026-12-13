@@ -26,7 +26,7 @@ const from = (name: string, id: string, status: string, img?: string, alt?: stri
 };
 
 export const WORK: Work[] = [
-  from('AI teammate', 'ai-teammate', 'in pilot'),
+  from('AI teammate', 'ai-teammate', 'paid pilot completed'),
   from('Psyche', 'psyche', 'built in 13 days'),
   from('Dervo', 'dervo', 'stopped'),
   from('Trace', 'trace', 'live demo'),

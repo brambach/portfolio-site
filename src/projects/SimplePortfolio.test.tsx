@@ -3,21 +3,21 @@ import { describe, expect, it } from 'vitest';
 import SimplePortfolio from './SimplePortfolio';
 import { projects } from './catalog';
 
-const onTheRoad = projects.filter(project => project.id !== 'agentsky');
+const onTheRoad = projects.filter(project => project.id !== 'arro');
 
 describe('SimplePortfolio', () => {
-  it('puts every project but AgentSky on the road, each opening its study', () => {
+  it('puts every project but Arro on the road, each opening its study', () => {
     render(<SimplePortfolio />);
     for (const project of onTheRoad) {
       expect(screen.getByRole('link', { name: `${project.name}: ${project.line}` })).toHaveAttribute('href', `/projects/${project.id}`);
     }
   });
 
-  it('leads with Dervo and links to its site', () => {
+  it('leads with Dervo and links to its source', () => {
     render(<SimplePortfolio />);
     const links = screen.getAllByRole('link', { name: /: / });
     expect(links[0]).toHaveAccessibleName(/^Dervo: /);
-    expect(screen.getByRole('link', { name: /trydervo\.com/ })).toHaveAttribute('href', 'https://trydervo.com');
+    expect(screen.getByRole('link', { name: /Source on GitHub/ })).toHaveAttribute('href', 'https://github.com/brambach/dervo');
   });
 
   it('lets you answer the example question on Dervo’s Catch up card', () => {
@@ -41,7 +41,7 @@ describe('SimplePortfolio', () => {
     expect(at('The long way')).toBeGreaterThan(-1);
     expect(at('The long way')).toBeLessThan(at('Tennis club'));
     expect(at('Young prodigy')).toBeLessThan(at('Dervo'));
-    expect(at('Arro')).toBeLessThan(at('Yes, this counts as looking at my site'));
+    expect(at('AgentSky')).toBeLessThan(at('Yes, this counts as looking at my site'));
   });
 
   it('ends the drive with a way into the 3D Porsche', () => {

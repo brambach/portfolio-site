@@ -4,10 +4,10 @@ import { reduced } from '../avenue/feel';
 import './prints.css';
 
 const conversations = {
-  'ai-teammate': <div className="th-chat">
-    <span>Hayes wedding cake, $1,200 due on delivery. Send the invoice?</span>
+  'ai-teammate': <div className="th-chat" role="group" aria-label="Sample conversation at a fictional bakery">
+    <span>The $1,200 wedding cake invoice is due on delivery. Send it?</span>
     <span>yeah but make it due Friday</span>
-    <span>Sent. Due Friday <b>✓</b></span>
+    <span>Due Friday. Sending in 30 seconds.</span>
   </div>,
   psyche: <div className="th-mind">
     <small><i/> Rhys · Summer, year 16</small>
@@ -46,7 +46,7 @@ export default function Print({id,children}: {id:typeof FEATURED[number];childre
       e.currentTarget.style.removeProperty('--mx');
       e.currentTarget.style.removeProperty('--my');
     }}>
-    <div className="th-art" data-scene={id} data-handover={id} aria-hidden="true">
+    <div className="th-art" data-scene={id} data-handover={id} aria-hidden={id !== 'ai-teammate'}>
       <div className="th-scenery" />
       <div className="th-stage">{conversations[id]}</div>
     </div>

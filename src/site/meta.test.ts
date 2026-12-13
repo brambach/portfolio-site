@@ -53,8 +53,9 @@ describe('what each page tells search engines and link previews', () => {
 
   it('lists the home page and the project pages in the sitemap, and robots.txt points at it', () => {
     const map = sitemap();
-    for (const page of [HOME_META, ...PROJECT_META]) expect(map).toContain(`<loc>https://brycerambach.com${page.path}</loc>`);
-    for (const page of PAGES) if (page.path && page.path !== '/' && !MOVED[page.path]) expect(map).toContain(`<loc>https://brycerambach.com${page.path}</loc>`);
+    expect(map).not.toContain('/projects/arro');
+    for (const page of [HOME_META, ...PROJECT_META]) if (page.path !== '/projects/arro') expect(map).toContain(`<loc>https://brycerambach.com${page.path}</loc>`);
+    for (const page of PAGES) if (page.path && !page.noindex && page.path !== '/' && !MOVED[page.path]) expect(map).toContain(`<loc>https://brycerambach.com${page.path}</loc>`);
     for (const from of Object.keys(MOVED)) expect(map).not.toContain(`<loc>https://brycerambach.com${from}</loc>`);
     expect(map).not.toContain('404');
     expect(map).not.toContain('/projects/port<');

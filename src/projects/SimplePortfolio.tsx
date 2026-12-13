@@ -218,9 +218,9 @@ function Drive() {
             <br/>
             <em><Words text="I design and build software you can feel." distance={distance} speed={speed} first={3} /></em>
           </motion.h1>
-          <p className="sp-sub" aria-label="Four projects down the road. Coffee first, then the one I’m building now.">
+          <p className="sp-sub" aria-label="Four projects down the road. Coffee first, then my Mac app.">
             <Words text="Four projects down the road." distance={distance} speed={speed} first={9} />
-            <span className="sp-sub__aside" aria-hidden="true">coffee first, then the one I’m building now.</span>
+            <span className="sp-sub__aside" aria-hidden="true">coffee first, then my Mac app.</span>
           </p>
           <motion.div className="sp-cue" style={{ opacity: note }} aria-hidden="true">
             <span className="sp-cue__pill"><span className="sp-cue__road" />Scroll to drive</span>
@@ -375,10 +375,10 @@ function Headliner({ project, onFocus, active, distance, speed }: StopProps) {
           <h2><WavingName name={project.name} active={active} /></h2>
           <p className="sp-lead__line">{project.line}</p>
           <p className="sp-lead__pitch">Claude Code and Codex, side by side on your Mac. Dervo tells you what finished, what’s stuck and what needs you.</p>
-          <p className="sp-lead__role">I’m building all of it: the design, the Mac app, the agent backend and the website.</p>
+          <p className="sp-lead__role">I built all of it: the design, the Mac app, the agent backend and the website.</p>
           <div className="sp-lead__links">
             <a className="sp-board__go" href={`/projects/${project.id}`} onFocus={onFocus} aria-label={`${project.name}: ${project.line}`}>Pull over <span aria-hidden="true">→</span></a>
-            <a href="https://trydervo.com" target="_blank" rel="noreferrer" onFocus={onFocus}>trydervo.com <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/brambach/dervo" target="_blank" rel="noreferrer" onFocus={onFocus}>Source on GitHub <span aria-hidden="true">↗</span></a>
           </div>
         </div>
         <CatchUp resolved={arrived} sunrise={sunrise} />
