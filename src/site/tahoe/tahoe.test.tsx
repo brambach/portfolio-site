@@ -28,7 +28,8 @@ describe('Tahoe', () => {
       fireEvent.click(screen.getByRole('button',{name:'Switch to '+light}));
       expect(document.getElementById('top')).toHaveAttribute('data-light',light);
     }
-    expect(screen.getAllByRole('link', { name: 'Drive the 911' })[0]).toHaveAttribute('href', '/drive');
+    expect(screen.queryByRole('link', { name: 'Drive the 911' })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href="/drive"]')).toBeNull();
   });
 
   it('gives each featured project a direct link and a separate demo', () => {

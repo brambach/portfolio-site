@@ -63,9 +63,6 @@ export default function Hero({onNight}: {onNight:(night:boolean) => void}) {
         <button className="th-sun" type="button" onClick={() => choose(next)} aria-label={'Switch to ' + lights[next]}>
           <span className="th-tip">{lights[next]}</span>
         </button>
-        <a className="th-drive" href="/drive" aria-label="Drive the 911">
-          <span className="th-tip">Take the wheel</span>
-        </a>
       </div>
     </div>
     <div className="th-intro">
@@ -81,10 +78,6 @@ export default function Hero({onNight}: {onNight:(night:boolean) => void}) {
       </div>
     </div>
     <div className="th-controls">
-      <a className="th-wheel" href="/drive">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="3"/><path d="M3.4 13q12.6-3.5 25.2 0M3.1 15q10.5 0 11.1 13.8M28.9 15q-10.5 0-11.1 13.8"/></svg>
-        Drive the 911
-      </a>
       <div className="th-dial" role="group" aria-label="Lake light">
         {([2,0,1] as const).map((n,i) => <button key={n} type="button" aria-label={lights[n]} aria-pressed={light === n} onClick={() => choose(n)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
