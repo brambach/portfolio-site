@@ -14,3 +14,6 @@ coverage/
 
 # Local review evidence and video exports
 .codex/
+
+# The X launch film renders (scripts/film)
+video-exports/
