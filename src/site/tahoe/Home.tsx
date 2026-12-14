@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { markSeen, seenBefore } from '../navigate';
 import { Arrow, useAvenuePage } from '../avenue/Chrome';
 import { NAME } from '../avenue/copy';
 import { useArrivals } from './motion';
@@ -31,14 +32,11 @@ function About() {
 
 export default function Home() {
   const [night, setNight] = useState(atNight);
+  const [welcome] = useState(() => !seenBefore('tahoe') && !location.hash && !document.documentElement.dataset.nav);
+  useEffect(() => markSeen('tahoe'), []);
   useAvenuePage(NAME);
-  useArrivals();
-  useEffect(() => {
-    const hash = window.location.hash.slice(1);
-    // Direct visits need a landing after React mounts. In-app navigation restores its own scroll.
-    if (hash && typeof window.history.state?.y !== 'number') document.getElementById(hash)?.scrollIntoView();
-  }, []);
-  return <div className={'av th' + (night ? ' night' : '')}>
+  useArrivals('home');
+  return <div className={'av th' + (welcome ? ' th-welcome' : '') + (night ? ' night' : '')}>
     <Header home />
     <main id="main" tabIndex={-1}>
       <Hero onNight={setNight} />

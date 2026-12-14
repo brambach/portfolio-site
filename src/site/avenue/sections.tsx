@@ -19,17 +19,18 @@ const LATER = 'The same willow and lake later in the evening, drawn in glowing d
 const Figure = WORLD ? DotDigits : Odo;
 
 /** Adds "in" the first time an element is mostly on screen. */
-export function useArrive<T extends HTMLElement>(threshold = 0.25) {
+export function useArrive<T extends HTMLElement>(threshold = 0.25, enabled = true) {
   const ref = useRef<T>(null);
   const [inView, setIn] = useState(false);
   useEffect(() => {
+    if (!enabled) return;
     const el = ref.current;
     if (!el || typeof IntersectionObserver !== 'function') { setIn(true); return; }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold, rootMargin: '0px 0px -6% 0px' });
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold]);
-  return [ref, inView] as const;
+  }, [threshold, enabled]);
+  return [ref, !enabled || inView] as const;
 }
 
 /** Words that ink in one by one as the page scrolls through them. Each word comes up gradually across the two before it
@@ -39,7 +40,7 @@ export function Scrub({ text, className, as: Tag = 'p', quiet }: { text: string;
   const words = text.split(' ');
   useEffect(() => {
     const el = ref.current;
-    if (!el || reduced() || testing()) return;
+    if (!el || LOOK === 'tahoe' || reduced() || testing()) return;
     const n = el.querySelectorAll('.w').length;
     el.classList.add('scrub');
     let last = -1;

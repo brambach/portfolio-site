@@ -1,7 +1,7 @@
 .th-work,.th-about {scroll-margin-top:var(--th-anchor)}
 .th-other {display:grid;grid-template-columns:minmax(120px,1fr) 4fr;gap:clamp(20px,4vw,64px);margin-top:clamp(52px,7vw,104px)}
 .th-other h3 {align-self:start;font:400 clamp(36px,3.6vw,60px)/1.1 var(--serif);letter-spacing:-.03em}
-.th-other li {scroll-margin-top:110px;transition:opacity .3s}
+.th-other li {scroll-margin-top:110px}
 .th-other li>:is(a,button) {display:grid;width:100%;grid-template-columns:84px 1fr 2.3fr 74px;align-items:center;text-align:left;gap:clamp(12px,2vw,38px);padding-block:15px}
 .th-other picture {position:relative;border-radius:6px;transition:transform .4s var(--breeze);box-shadow:0 8px 16px -10px #13264655}
 .th-other img {width:100%;height:auto;aspect-ratio:1.6;object-fit:cover;border-radius:inherit}
@@ -75,8 +75,8 @@
 .th-other li:last-child {border-bottom:1px solid rgb(16 31 52 / .15)}
 .th-other li>:is(a,button) {transition:translate .55s var(--breeze)}
 .th-other li>:is(a,button):hover {translate:5px 0}
-.th-viewer[open] {animation:th-develop .52s cubic-bezier(.18,.88,.2,1)}
-.th-viewer[open]::backdrop {animation:th-dim .32s ease-out}
-@keyframes th-develop {from {opacity:0;transform:translateY(28px) scale(.958)}}
+.th-viewer[open] {animation:th-develop .32s cubic-bezier(.18,.88,.2,1)}
+.th-viewer[open]::backdrop {animation:th-dim .24s ease-out}
+@keyframes th-develop {from {opacity:0;transform:translateY(10px) scale(.986)}}
 @keyframes th-dim {from{opacity:0}}
 @media(prefers-reduced-motion:reduce) {.th-viewer[open]::backdrop {animation:none}}

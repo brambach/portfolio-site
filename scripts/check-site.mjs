@@ -42,6 +42,28 @@ for (const [size, opts] of Object.entries(SIZES)) {
       const where = `${path} on a ${size}${motion === 'reduce' ? ', reduced motion' : ''}`;
       await page.goto(BASE + path, { waitUntil: 'networkidle' });
       await page.waitForTimeout(1200);
+      // Scroll the first project just across the fold. Its opacity must never
+      // drop after the leading edge has appeared, even on a slow scroll.
+      if (path === '/' && await page.locator('.th-edition').count()) {
+        const samples = await page.locator('.th-edition').first().evaluate(async card => {
+          const opacity = () => Number(getComputedStyle(card).opacity);
+          const values = [opacity()];
+          const fold = card.getBoundingClientRect().top + scrollY - innerHeight;
+          for (let px = 0; px <= 64; px += 4) {
+            scrollTo(0, fold + px);
+            await new Promise(requestAnimationFrame);
+            values.push(opacity());
+          }
+          await new Promise(resolve => setTimeout(resolve, 600));
+          values.push(opacity());
+          scrollTo(0, 0);
+          return values;
+        });
+        if (samples.at(-1) !== 1 || samples.some((v, i) => i && v < samples[i - 1]) ||
+            (motion === 'reduce' && samples.some(v => v !== 1))) {
+          failures.push(`${where}: project flickered or stayed hidden (${samples.join(', ')})`);
+        }
+      }
       // Down the page the way a person would, so everything that arrives on scroll arrives.
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < height; y += 500) { await page.mouse.wheel(0, 500); await page.waitForTimeout(40); }

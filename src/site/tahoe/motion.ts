@@ -1,25 +1,64 @@
-import { useEffect } from 'react';
-import { reduced } from '../avenue/feel';
+import { useLayoutEffect } from 'react';
 
-// Leave the actual document visible. Only animate elements arriving from below,
-// so going back to a story or following a deep link never replays the entrance.
-export function useArrivals() {
-  useEffect(() => {
-    if (reduced() || typeof IntersectionObserver === 'undefined') return;
+// Prepare only offscreen boxes before paint. A late observer callback must never
+// take an already visible card back to the first frame of an animation.
+export function useArrivals(page: string) {
+  useLayoutEffect(() => {
+    if (!page) return;
+    const hash = window.location.hash.slice(1);
+    // The router places in-app visits itself, then fires site:settle.
+    if (hash && typeof window.history.state?.y !== 'number') document.getElementById(hash)?.scrollIntoView();
+
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (motion?.matches || typeof IntersectionObserver !== 'function') return;
+    const boxes = [...document.querySelectorAll('.th [data-arrive]')].filter(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.height > 0 && rect.top >= window.innerHeight && !el.matches(':focus-within');
+    });
     const observer = new IntersectionObserver(entries => {
-      let i = 0;
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const el = entry.target;
-        observer.unobserve(el);
-        if (reduced() || entry.boundingClientRect.top < 80 || document.documentElement.dataset.nav) continue;
-        const delay = Math.min(i++, 4) * 65;
-        el.animate([{opacity:0, translate:'0 29px'}, {opacity:1,translate:'0 0'}],
-          {duration:820,delay,fill:'backwards',easing:'cubic-bezier(.16,.77,.15,1)'});
-        el.classList.add('th-arriving');
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        // A jump into the middle of a section should land fully readable.
+        if (boundingClientRect.top < window.innerHeight * .7 || document.documentElement.dataset.nav) {
+          target.classList.remove('th-pending');
+        } else {
+          target.classList.replace('th-pending', 'th-arriving');
+        }
       }
-    },{rootMargin:'0px 0px -2% 0px'});
-    document.querySelectorAll('.th [data-arrive]').forEach(el => observer.observe(el));
-    return () => observer.disconnect();
-  },[]);
+    }, { rootMargin: '0px 0px 8px 0px' });
+
+    for (const el of boxes) {
+      el.classList.add('th-pending');
+      observer.observe(el);
+    }
+    function show(el: Element) {
+      observer.unobserve(el);
+      el.classList.remove('th-pending', 'th-arriving');
+    }
+    function settle() {
+      // Include everything above the restored position so scrolling back up
+      // never uncovers a hidden row.
+      boxes.filter(el => el.getBoundingClientRect().top < window.innerHeight).forEach(show);
+    }
+    function focus(event: FocusEvent) {
+      const box = event.target instanceof Element && event.target.closest('[data-arrive]');
+      if (box) show(box);
+    }
+    function finish() {
+      observer.disconnect();
+      boxes.forEach(show);
+    }
+    window.addEventListener('site:settle', settle);
+    window.addEventListener('hashchange', settle);
+    document.addEventListener('focusin', focus);
+    motion?.addEventListener?.('change', finish, { once: true });
+    return () => {
+      finish();
+      window.removeEventListener('site:settle', settle);
+      window.removeEventListener('hashchange', settle);
+      document.removeEventListener('focusin', focus);
+      motion?.removeEventListener?.('change', finish);
+    };
+  }, [page]);
 }

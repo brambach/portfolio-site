@@ -68,10 +68,6 @@
   border-radius:clamp(4px,1vw,16px);box-shadow:0 1px 2px #0b132938,0 1.5vw 4vw #07122252
 }
 @media (max-width:760px) {.th .pg-cover .pg-cover-in:is([data-handover="ai-teammate"],[data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"]) {--edge:4%}}
-@media (prefers-reduced-motion:no-preference) {
-  .th .pg-cover-in:not([data-landed]) img {animation:th-focus .98s var(--breeze) both}
-  @keyframes th-focus {from {opacity:0;transform:translateY(16px) scale(.977)}}
-}
 .th .pg-meta .av-bullet {display:none}
 .th .pg-meta {letter-spacing:.035em}
 .th .th-all,.th .th-invoice-link {text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}

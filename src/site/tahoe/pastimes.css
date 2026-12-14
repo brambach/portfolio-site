@@ -71,7 +71,7 @@
 #th-field-note {touch-action:pan-y pinch-zoom;user-select:none}
 .th-notes figure {
   position:relative;width:92%;margin:2% auto 0;transform:rotate(-3deg);
-  padding:2.6% 2.6% 0;background:#fffdf6;animation:th-pin .55s var(--breeze);
+  padding:2.6% 2.6% 0;background:#fffdf6;animation:th-pin .32s var(--breeze);
   box-shadow:0 1px 2px #32230c36,0 8px 14px -4px #33260936;
 }
 .th-notes figure::before,.th-person::before {
@@ -83,7 +83,7 @@
 .th-notes p {
   margin:clamp(26px,2.5vw,42px) auto 0;max-width:21em;min-height:3lh;
   font:400 clamp(17px,1.36vw,21px)/1.4 var(--sans);letter-spacing:-.016em;text-wrap:balance;
-  animation:th-note .4s var(--breeze);
+  animation:th-note .28s var(--breeze);
 }
 .th-page-turn {display:flex;align-items:center;justify-content:center;gap:20px;font:500 14px/1 var(--mono)}
 .th-page-turn span span {opacity:.5}
@@ -92,7 +92,7 @@
   border-radius:50%;font-size:20px;transition:background .22s,color .22s;
 }
 .th-page-turn button:hover {background:var(--ink);color:var(--paper)}
-@keyframes th-pin {from {opacity:0;transform:rotate(3deg) translateY(3%)}}
+@keyframes th-pin {from {opacity:0;transform:rotate(-1deg) translateY(1.5%)}}
 @keyframes th-note {from {opacity:0;translate:0 5px}}
 @media(min-width:781px) and (max-width:1090px){
   .th-notes {width:84%}

@@ -107,3 +107,23 @@
   }
 }
 @keyframes th-reading {from {transform:scaleX(0)}to {transform:scaleX(1)}}
+
+@media(prefers-reduced-motion:no-preference) {
+  .th .th-pending:not(:focus-within) {opacity:0}
+  .th .th-arriving {animation:th-arrive .46s var(--breeze) backwards}
+}
+@keyframes th-arrive {from {opacity:0;translate:0 12px}}
+
+/* Keep the incoming page fixed while the shared picture and title travel. */
+@media(prefers-reduced-motion:no-preference) {
+  html[data-nav]:has(.av.th)::view-transition-old(root) {animation:av-vt-out .24s ease-out both}
+  html[data-nav]:has(.av.th)::view-transition-new(root) {animation:av-fade .32s ease-out both .06s}
+  html[data-nav]:has(.av.th)::view-transition-group(handover),
+  html[data-nav]:has(.av.th)::view-transition-group(handover-title) {
+    animation-duration:.54s;animation-timing-function:cubic-bezier(.38,0,.16,1)
+  }
+  html[data-nav]:has(.av.th)::view-transition-old(handover),
+  html[data-nav]:has(.av.th)::view-transition-old(handover-title) {animation:av-vt-out .26s ease both .1s}
+  html[data-nav]:has(.av.th)::view-transition-new(handover),
+  html[data-nav]:has(.av.th)::view-transition-new(handover-title) {animation:av-fade .3s ease both .1s}
+}

@@ -41,16 +41,13 @@
 [data-light=moonlight] .th-sun::after {box-shadow:0 0 34px 10px #fff2c931}
 @keyframes th-breathe {50%{opacity:.23;transform:scale(.84)}}
 @keyframes th-shoot {0%{scale:0 1}2%{opacity:1}7%{translate:-175% 11cqh;opacity:0;scale:1 1}100%{opacity:0}}
+.th-intro h1 span,.th-intro h1 em {display:inline-block}
 @media(prefers-reduced-motion:no-preference){
-  .th-intro h1 span,.th-intro h1 em,.th-intro p,.th-down {animation:th-rise 1.04s cubic-bezier(.18,.78,.18,1) both}
-  .th-intro h1 span,.th-intro h1 em {display:inline-block}
-  .th-intro h1 em {animation-delay:85ms}
-  .th-intro p {animation-delay:185ms}
-  .th-down {animation-delay:290ms}
-  .th-view {animation:th-approach 2.4s cubic-bezier(.19,.8,.2,1) both}
+  .th-welcome .th-intro {animation:th-rise .55s var(--breeze) backwards}
+  .th-welcome .th-view {animation:th-approach 1.2s var(--breeze) backwards}
 }
-@keyframes th-rise {from {opacity:.8;translate:0 9px}}
-@keyframes th-approach {from {scale:1.038}}
+@keyframes th-rise {from {opacity:0;translate:0 8px}}
+@keyframes th-approach {from {scale:1.014}}
 
 /* The name, proof and link share a single clear patch of sky. The road and sun
    retain their own hit areas at every crop, including a short landscape phone. */
@@ -81,11 +78,6 @@
 .th-dial svg {width:19px}
 .th-sun .th-tip {text-transform:capitalize}
 .th-hero .th-flock {top:32%;left:67%;width:7.5%}
-@media(prefers-reduced-motion:no-preference){
-  .th-role,.th-actions,.th-controls {animation:th-rise .85s .12s var(--breeze) backwards}
-  .th-actions {animation-delay:.22s}
-  .th-controls {animation-delay:.27s}
-}
 @container (aspect-ratio > 1.82) {
   .th-intro {top:15%}
   .th-intro h1 {font-size:15cqh}

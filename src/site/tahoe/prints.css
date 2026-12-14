@@ -9,15 +9,15 @@
 .th-scenery {
   position:absolute;inset:-1% -1% -3%;background:url(/tahoe/places.webp) var(--frame)/200% 200%;
   transform:scale(var(--zoom)) translate(calc(-2% * var(--mx)),calc(-2% * var(--my)));
-  transition:transform 1.05s cubic-bezier(.17,.7,.23,1)
+  transition:transform .46s var(--breeze)
 }
 .th-stage {
   width:100%;position:relative;display:grid;place-items:center;pointer-events:none;
   transform:rotateX(calc(-10deg * var(--my))) rotateY(calc(10deg * var(--mx))) translate(calc(var(--mx)*3%),calc(var(--my)*9%));
-  transition:transform .72s cubic-bezier(.18,.74,.16,1)
+  transition:transform .28s var(--breeze)
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
-  .th-jacket:hover .th-art {--zoom:1.065}
+  .th-jacket:hover .th-art {--zoom:1.04}
 }
 .th-stage>div {font:500 3.3cqw/1.3 var(--sans);letter-spacing:-.025em}
 .th-stage small {font-size:2.5cqw}
@@ -51,7 +51,7 @@
 .th-stage .th-finder {
   position:relative;overflow:hidden;width:72%;margin-bottom:9cqw;padding:2.5cqw 3.8cqw;
   color:#24312a;background:#fffef8f5;border-radius:2cqw;
-  box-shadow:0 2cqw 6cqw #001a226b;animation:th-reply .5s var(--breeze);
+  box-shadow:0 2cqw 6cqw #001a226b;
 }
 .th-finder>div:first-child {display:flex;font:600 2.6cqw/1.2 var(--sans);gap:.9cqw;align-items:center}
 .th-finder i {background:#ec6c62;width:1.5cqw;aspect-ratio:1;border-radius:50%}
@@ -61,7 +61,7 @@
 .th-enlarge svg {width:max(16px,3.5cqw);transition:transform .3s}
 .th-enlarge:hover svg {transform:scale(1.2)}
 .th-finder .th-enlarge:focus-visible {outline-offset:-4px}
-.th-summary {animation:th-reply .45s var(--breeze)}
+.th-summary {animation:th-reply .28s var(--breeze)}
 .th-summary strong {display:block;margin:2.4cqw 0;font:400 6cqw/1 var(--serif)}
 .th-summary span {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #334c4324;padding-block:1.3cqw;font-size:3.15cqw}
 .th-summary small {font-size:2.8cqw;color:#3b5951}
@@ -83,14 +83,14 @@
 .th-trace b {font-weight:500;color:#fff}
 .th-trace code i {display:inline-block;width:.3cqw;height:1em;vertical-align:middle;background:#9ef6d1;margin-left:.6cqw}
 @media (prefers-reduced-motion:no-preference) {
- .th-arriving .th-chat span {animation:th-reply .82s cubic-bezier(.2,.98,.25,1.12) .16s backwards}
- .th-arriving .th-chat span:nth-child(2) {animation-delay:.42s}
- .th-arriving .th-chat span:last-child {animation-delay:.68s}
- .th-arriving .th-thread {animation:th-remember 1.25s .22s both}
- .th-arriving .th-trace code {animation:th-type .96s steps(35) .28s backwards}
+ .th-arriving .th-chat span {animation:th-reply .36s var(--breeze) .06s backwards}
+ .th-arriving .th-chat span:nth-child(2) {animation-delay:.17s}
+ .th-arriving .th-chat span:last-child {animation-delay:.28s}
+ .th-arriving .th-thread {animation:th-remember .68s .05s both}
+ .th-arriving .th-trace code {animation:th-type .58s steps(35) .08s backwards}
  .th-arriving .th-trace code i {animation:th-blink 1s steps(1) 4}
 }
-@keyframes th-reply {from {opacity:0;transform:translateY(2cqw) scale(.91)}}
+@keyframes th-reply {from {opacity:0;transform:translateY(1cqw) scale(.98)}}
 @keyframes th-remember {from {stroke-dashoffset:1}}
 @keyframes th-type {from {clip-path:inset(0 100% 0 0)}to {clip-path:inset(0)}}
 @keyframes th-blink {50%{opacity:0}}
@@ -113,7 +113,7 @@
       animation-timeline:--picture;
     }
     .th-scenery {inset:-4% -1%;--distance:2%}
-    .th-stage {--distance:-4%}
+    .th-stage {--distance:-1.5%}
   }
 }
 @keyframes th-depth {

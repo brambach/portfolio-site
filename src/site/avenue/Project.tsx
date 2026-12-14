@@ -25,6 +25,7 @@ import '../world/world.css';
 import { Footer as TahoeFooter, Header as TahoeHeader } from '../tahoe/Shared';
 import '../tahoe/story.css';
 import Pilot from '../tahoe/Pilot';
+import { useArrivals } from '../tahoe/motion';
 
 /** In the living world (LOOK 'world') the page is set in the lake's night, lit in the light the visit last saw there,
  *  and the cover comes up out of dots. */
@@ -92,8 +93,8 @@ function Cover({ c }: { c: ChapterData }) {
 
 /** A picture that opens from a slit as it arrives. */
 function Figure({ pic, wide }: { pic: Pic; wide?: boolean }) {
-  const [ref, inView] = useArrive<HTMLElement>(0.15);
-  return <figure ref={ref} className={`pg-fig${wide ? ' wide' : ''}${inView ? ' in' : ''}`}>
+  const [ref, inView] = useArrive<HTMLElement>(0.15, !TAHOE);
+  return <figure ref={ref} data-arrive="" className={`pg-fig${wide ? ' wide' : ''}${inView ? ' in' : ''}`}>
     <div className="pg-fig-in" style={{ aspectRatio: `${pic.w} / ${pic.h}` }}>
       <Picture src={pic.src} phone={pic.phone} alt={pic.alt} width={pic.w} height={pic.h} sizes={wide ? '(max-width: 1680px) 100vw, 1680px' : '(max-width: 1180px) 100vw, 1180px'} loading="lazy" decoding="async" />
     </div>
@@ -102,7 +103,7 @@ function Figure({ pic, wide }: { pic: Pic; wide?: boolean }) {
 }
 
 function Stats({ stats }: { stats: NonNullable<ChapterData['stats']> }) {
-  const [ref, inView] = useArrive<HTMLUListElement>(0.3);
+  const [ref, inView] = useArrive<HTMLUListElement>(0.3, !TAHOE);
   return <ul ref={ref} className={inView ? 'pg-stats in' : 'pg-stats'} aria-label="By the numbers">
     {stats.map((s, i) => {
       const shown = s.n.toLocaleString('en-US');
@@ -117,8 +118,8 @@ function Stats({ stats }: { stats: NonNullable<ChapterData['stats']> }) {
 }
 
 function Reveal({ className, children, as: Tag = 'section', label }: { className: string; children: ReactNode; as?: 'section' | 'div' | 'li'; label?: string }) {
-  const [ref, inView] = useArrive<HTMLElement>(0.12);
-  return <Tag ref={ref as never} className={`${className}${inView ? ' in' : ''}`} aria-label={label}>{children}</Tag>;
+  const [ref, inView] = useArrive<HTMLElement>(0.12, !TAHOE);
+  return <Tag ref={ref as never} data-arrive="" className={`${className}${inView ? ' in' : ''}`} aria-label={label}>{children}</Tag>;
 }
 
 function nextTahoe(id: string) {
@@ -145,13 +146,9 @@ export default function Project({ id }: { id: string }) {
   const [again] = useState(() => seenBefore(`p-${c.id}`));
   useEffect(() => markSeen(`p-${c.id}`), [c.id]);
   useAvenuePage(c.title);
+  useArrivals(TAHOE ? id : '');
   useEffect(() => {
-    if (TAHOE) {
-      if (typeof window.history.state?.y !== 'number') {
-        const hash = window.location.hash.slice(1);
-        if (hash) document.getElementById(hash)?.scrollIntoView();
-      }
-    } else window.scrollTo(0, 0);
+    if (!TAHOE) window.scrollTo(0, 0);
   }, [id, c.body]);
   useEffect(() => {
     const r = root.current;
