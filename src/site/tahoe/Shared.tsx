@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { EMAIL, NAME, SOCIAL } from '../avenue/copy';
 import { Arrow } from '../avenue/Chrome';
+import { onScroll } from '../avenue/feel';
 import { onSound, setSound, soundOn, tick } from '../avenue/tick';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
@@ -40,12 +41,18 @@ function Sound() {
 export function Header({ home = false }: {home?: boolean}) {
   const base = home ? '' : '/';
   const [pinned, setPinned] = useState(false);
+  const [active, setActive] = useState('');
   useEffect(() => {
-    const update = () => setPinned(window.scrollY > 24);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
+    const sections = home ? ['contact', 'about', 'work'].map(id => document.getElementById(id)) : [];
+    return onScroll((y, height) => {
+      const current = sections.find(el => el && (el.getBoundingClientRect().top <= height * .3 ||
+        (el.id === 'contact' && el.getBoundingClientRect().bottom <= height + 2)));
+      return () => {
+        setPinned(y > 24);
+        setActive(current?.id ?? '');
+      };
+    });
+  }, [home]);
   return <header className={`th-header${pinned ? ' pinned' : ''}`}>
     <a className="av-skip" href="#main">Skip to content</a>
     <a href={home ? '#top' : '/'} className="th-logo" aria-label={NAME + ', home'}>
@@ -55,9 +62,10 @@ export function Header({ home = false }: {home?: boolean}) {
       </svg>
     </a>
     <nav aria-label="Site">
-      <a href={base+'#work'}>Work</a>
-      <a href={base+'#about'}>About</a>
-      <a href={base+'#contact'}>Contact</a>
+      {['Work', 'About', 'Contact'].map(label => {
+        const id = label.toLowerCase();
+        return <a key={id} href={base+'#'+id} aria-current={active === id ? 'location' : undefined}>{label}</a>;
+      })}
       <Sound />
     </nav>
   </header>;
@@ -83,14 +91,14 @@ function Copy() {
   return <button type="button" className="th-copy" aria-label="Copy email" onClick={copy}>
     <svg viewBox="0 0 24 24" aria-hidden="true">{result === 'Copied' ?
       <path d="M4 12l5 5L20 6" /> : <><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M4 15V5q0-2 2-2h9" /></>}</svg>
-    <span aria-live="polite" className="th-tip">{result || 'Copy email'}</span>
+    <span aria-live="polite" className="th-tip" data-confirmed={!!result}>{result || 'Copy email'}</span>
   </button>;
 }
 
-export function Footer({ home = false }: {home?: boolean}) {
+export function Footer() {
   return <footer className="th-contact" id="contact" aria-labelledby="th-contact" tabIndex={-1}>
     <div className="th-wrap">
-      <h2 className="th-chapter" id="th-contact">{home && <span aria-hidden="true">03</span>}Contact</h2>
+      <h2 className="av-vh" id="th-contact">Contact</h2>
       <p className="th-contact-title">Tell me what <em>you’re building.</em></p>
       <div className="th-mail">
         <a id="th-email" href={'mailto:'+EMAIL}>{EMAIL}</a>

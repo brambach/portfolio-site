@@ -130,8 +130,9 @@ function nextTahoe(id: string) {
 function Next({ id }: { id: string }) {
   const n = TAHOE ? nextTahoe(id) : nextOf(id);
   const at = WORK.indexOf(n);
-  return <a href={n.href!} className="pg-next" aria-label={TAHOE ? 'Next project: ' + n.name : undefined}>
+  return <a href={n.href!} className="pg-next">
     <span className="pg-next-top"><span className="av-label">{TAHOE ? 'Next project' : AVENUE.next}</span>{!TAHOE && <span className="av-label">{nn(at)} / {nn(WORK.length - 1)}</span>}</span>
+    {' '}
     <span className="pg-next-name"><span data-handover-title={n.id}>{n.name}</span></span>
     <span className="pg-next-go" aria-hidden="true" data-magnet={!TAHOE ? '' : undefined}><Arrow dir="e" /></span>
     <span className="pg-next-pic" data-cursor=""><Picture src={n.img} alt={TAHOE ? '' : n.alt} sizes={TAHOE ? '(max-width: 640px) 40vw, 300px' : '(max-width: 1680px) 100vw, 1680px'} loading="lazy" decoding="async" data-handover={n.id} /></span>

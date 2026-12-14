@@ -57,7 +57,7 @@ describe('Tahoe', () => {
     expect(within(work).getAllByRole('article').map(a => a.getAttribute('aria-labelledby')))
       .toEqual(['title-ai-teammate','title-dervo','title-psyche','title-trace']);
     expect(screen.getByRole('link', {name:'Get in touch'})).toHaveAttribute('href', '#contact');
-    expect(within(screen.getByRole('region', {name:'About me'})).getByRole('region', {name:'Postcards from Tahoe'})).toBeVisible();
+    expect(within(screen.getByRole('region', {name:'About me'})).getByRole('region', {name:'Off the clock'})).toBeVisible();
   });
 
   it('gives case study readers two ways in and returns focus to Selected work', async () => {
@@ -79,7 +79,7 @@ describe('Tahoe', () => {
         expect(screen.getByRole('link', {name})).toHaveAttribute('href', anchor);
         expect(document.getElementById(anchor.slice(1))).toHaveAttribute('tabindex', '-1');
       }
-      expect(screen.getByRole('link', {name:'Next project: Dervo'})).toHaveAttribute('href', '/projects/dervo');
+      expect(screen.getByRole('link', {name:'Next project Dervo'})).toHaveAttribute('href', '/projects/dervo');
       fireEvent.click(within(document.getElementById('top')!).getByRole('link',{name:'All work'}));
       const work = await screen.findByRole('region', {name:'Selected work'});
       await waitFor(() => expect(work).toHaveFocus());
@@ -104,20 +104,29 @@ describe('Tahoe', () => {
 
   it('opens both Dervo screens', () => {
     render(<Home />);
+    const dialog = screen.getByRole('article', {name:'Dervo'}).querySelector('dialog')!;
+    expect(dialog.querySelector('img')).toHaveAttribute('src','/cobalt/dervo-home.jpg');
+    dialog.showModal = () => { dialog.open = true; };
     fireEvent.click(screen.getByRole('button',{name:'Thread report'}));
+    expect(screen.getByText('Not checked')).toBeVisible();
+    fireEvent.click(screen.getByRole('button',{name:'Enlarge Dervo screenshot'}));
     expect(screen.getByRole('img',{name:/A Dervo thread/})).toHaveAttribute('src','/cobalt/dervo-thread.jpg');
   });
 
-  it('selects each Tahoe postcard and advances the deck', () => {
+  it('selects stops on the Tahoe map and turns the notes in both directions', () => {
     render(<Home />);
-    const deck = within(screen.getByRole('region', { name: 'Postcards from Tahoe' }));
-    const running = deck.getByRole('button', { name: /^Running$/i });
-    const tennis = deck.getByRole('button', { name: /^Tennis$/i });
+    const map = within(screen.getByRole('region', { name: 'Off the clock' }));
+    const running = map.getByRole('button', { name: /^Running$/i });
+    const tennis = map.getByRole('button', { name: /^Tennis$/i });
     expect(running).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(deck.getByRole('button', { name: 'Next postcard' }));
+    fireEvent.click(map.getByRole('button', { name: 'Next note' }));
     expect(tennis).toHaveAttribute('aria-pressed', 'true');
+    expect(map.getByText(/Brisbane/)).toBeVisible();
+    fireEvent.click(map.getByRole('button', { name: 'Previous note' }));
+    fireEvent.click(map.getByRole('button', { name: 'Previous note' }));
+    expect(map.getByText('Last run of the day')).toBeVisible();
     for (const name of ['Coffee', 'Snowboarding', 'Running']) {
-      const card = deck.getByRole('button', { name: new RegExp('^' + name + '$', 'i') });
+      const card = map.getByRole('button', { name: new RegExp('^' + name + '$', 'i') });
       fireEvent.click(card);
       expect(card).toHaveAttribute('aria-pressed', 'true');
     }
