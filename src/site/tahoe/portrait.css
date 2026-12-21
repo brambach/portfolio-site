@@ -1,0 +1,39 @@
+.th-portrait {width:min(100%,410px);justify-self:center;perspective:1200px}
+.th-person {
+  padding:10px;border:1px solid #6045211a;border-radius:3px;
+  background:linear-gradient(130deg,#fffdf8,#fbf8f1 52%,#f8f3e9);
+  box-shadow:inset 1px 1px 0 #fff,0 2px 0 #d3c7b2,0 3px 4px #6a401929,
+    4px 10px 17px -8px #623c1b34,9px 25px 45px -19px #68442149;
+}
+.th-exposure {position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1;background:#eadac8}
+.th-exposure::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1px #361f122b,inset 1px 2px 5px #29180a38;
+  background:linear-gradient(135deg,#fffce61f,transparent 45%);
+}
+.th-ridge {
+  position:absolute;inset:-12%;background:
+    linear-gradient(155deg,#ffead244,#e1eaf34a 55%,#94adc32b),
+    url(/tahoe/sunset.webp) left 51% / 188% auto no-repeat;
+  filter:saturate(.65) blur(1.5px);
+}
+.th-face {position:absolute;width:104%;height:auto;bottom:-2%;left:-2%}
+@media(prefers-reduced-motion:no-preference) {
+  .th-person {
+    translate:0 calc(-5% * var(--pass));
+    transform:rotateY(calc(-2.3deg * var(--mx))) rotateX(calc(2deg * var(--my)));
+    transition:transform .45s var(--breeze);
+  }
+  .th-ridge {
+    translate:0 calc(6% * var(--pass));
+    transform:translate(calc(3% * var(--mx)),calc(2% * var(--my)));
+    transition:transform .55s var(--breeze);
+  }
+  .th-face {
+    transform:translate(calc(-1% * var(--mx)),calc(-.5% * var(--my)));
+    transition:transform .42s var(--breeze);
+  }
+}
+@media(max-width:760px) {
+  .th-portrait {width:clamp(220px,59vw,315px)}
+}

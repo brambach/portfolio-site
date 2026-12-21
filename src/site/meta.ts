@@ -30,7 +30,7 @@ export type PageMeta = {
   noindex?: boolean;
 };
 
-export const HOME_DESCRIPTION = 'Bryce Rambach builds AI systems and software that actually feel good to use. He runs Velenic, building custom AI teammates, tool syncs and internal ops software for growing teams in fixed 2 to 3 week sprints.';
+export const HOME_DESCRIPTION = 'Bryce Rambach is a Founding Engineer at Benchmark Motion and the founder of Velenic. Explore his work in 3D motion tracking, developer tools and AI software.';
 
 const firstSentence = (text: string) => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
 
@@ -41,8 +41,8 @@ export const HOME_META: PageMeta = {
   description: HOME_DESCRIPTION,
   // The card wears the same look as the home page, so switching LOOK switches it too.
   ...(LOOK === 'tahoe' ? {
-    image: '/og/home-tahoe.jpg',
-    imageAlt: 'Bryce Rambach above a print of a green 911 on a winding road high over Lake Tahoe, with the sun over the mountains',
+    image: '/og/tahoe-motion.jpg',
+    imageAlt: 'Bryce Rambach, Founding Engineer at Benchmark Motion, above a green 911 on the road overlooking Lake Tahoe',
   } : LOOK === 'world' ? {
     // A new name rather than a new ?v, so X and Slack drop the card they kept (scripts/og-home.cjs makes it).
     image: '/og-lakeside-v2.png',
@@ -143,8 +143,8 @@ export const PAGES = [HOME_META, ...PROJECT_META, ...stories, TEAMMATE_META, PSY
 const attr = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const PERSON = {
-  '@type': 'Person', '@id': `${ORIGIN}/#bryce`, name: NAME, url: `${ORIGIN}/`, jobTitle: 'Founder', email: `mailto:${VELENIC.email}`,
-  worksFor: { '@type': 'Organization', name: VELENIC.name, url: VELENIC.href }, sameAs: [VELENIC.href, ...SOCIAL.map(s => s.href)],
+  '@type': 'Person', '@id': `${ORIGIN}/#bryce`, name: NAME, url: `${ORIGIN}/`, jobTitle: 'Founding Engineer', email: `mailto:${VELENIC.email}`,
+  worksFor: { '@type': 'Organization', name: 'Benchmark Motion', url: 'https://www.benchmarksports.com/' }, sameAs: SOCIAL.map(s => s.href),
 };
 
 /** What the page is, for search engines: the home is Bryce, and a project page is a piece of Bryce's work. */

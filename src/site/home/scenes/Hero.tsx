@@ -1,6 +1,6 @@
 import { HEADER, HERO } from '../copy';
 import { useMotionMode } from '../motion-mode';
-import Vignette from '../art/Vignette';
+import Vignette from '../art/Vignette.tsx';
 import Contents from './Contents';
 
 /* The first screen: the line, who's saying it, the engraving with its rising sun, and the contents. The words

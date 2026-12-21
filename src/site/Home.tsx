@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import Vignette from './home/art/Vignette';
+import Vignette from './home/art/Vignette.tsx';
 import { EMAIL, HERO } from './home/copy';
 import './simple.css';
 

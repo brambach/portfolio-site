@@ -24,6 +24,23 @@ const coverPreload = (path: string | null) => {
   return `    <link rel="preload" as="image" type="image/avif" imagesrcset="${set}" imagesizes="(max-width: 1680px) 100vw, 1680px" fetchpriority="high" />\n  `;
 };
 
+// Use the same first-screen preloads locally that sitePages emits for production.
+const tahoePreview = (): Plugin => ({
+  name: 'tahoe-preview',
+  apply: 'serve',
+  transformIndexHtml(html, ctx) {
+    const path = (ctx.originalUrl ?? ctx.path).split('?')[0];
+    if (LOOK !== 'tahoe' || (path !== '/' && path !== '/index.html')) return;
+    const fonts = [
+      '/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2',
+      '/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2',
+      '/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
+    ];
+    return html.replace('[/* home-fonts */]', JSON.stringify(fonts))
+      .replace('</head>', coverPreload('/') + '</head>');
+  },
+});
+
 /** Writes a copy of index.html for every page of the site with its own title, description, address and picture
  *  (src/site/meta.ts), the not-found page the host serves for unknown addresses, and the sitemap. */
 const sitePages = (): Plugin => ({
@@ -43,7 +60,9 @@ const sitePages = (): Plugin => ({
     const font = (re: RegExp) => Object.keys(bundle).find(f => re.test(f));
     const faces = (list: RegExp[]) => list.map(font).filter(Boolean).map(f => JSON.stringify(`/${f}`));
     const fonts = faces(look.fonts), pageFonts = faces(look.pageFonts ?? look.fonts);
-    const home = Object.values(bundle).find(c => c.type === 'chunk' && c.facadeModuleId?.endsWith(look.home));
+    // Rollup can omit the facade when the lazy golfer also imports the home's swing data.
+    const home = Object.values(bundle).find(c => c.type === 'chunk' &&
+      (c.facadeModuleId?.endsWith(look.home) || (c.isDynamicEntry && c.moduleIds.some(id => id.endsWith(look.home)))));
     if (!home || home.type !== 'chunk') throw new Error(`site-pages: no chunk for ${look.home}`);
     // A chunk, the chunks it imports, and the stylesheets any of them bring.
     const withCss = (c: typeof home) => {
@@ -71,8 +90,8 @@ const sitePages = (): Plugin => ({
           <main style="min-height:100svh;background:#faedcf url(/tahoe/sunset.webp) center bottom/cover;color:#101f34;padding:9vw 6vw">
             <section style="background:#fff9edeb;max-width:40rem;padding:2rem;font:18px/1.5 system-ui">
               <h1 style="font:normal 3rem/1.1 Georgia,serif">Bryce <em>Rambach</em></h1>
-              <p>Product engineer and founder of <a href="https://velenic.com">Velenic</a>.</p>
-              <p>I took an AI teammate from a Slack prototype to a live pilot with small businesses in three weeks. I also built Dervo, a Mac workspace for Claude Code and Codex.</p>
+              <p>Founding Engineer at <a href="https://www.benchmarksports.com/">Benchmark Motion</a>.</p>
+              <p>We build software that tracks how people move in 3D. I also founded <a href="https://velenic.com">Velenic</a>.</p>
               <p><a href="mailto:bryce@velenic.com">bryce@velenic.com</a></p>
               <p>Turn on JavaScript to explore the case studies and demos.</p>
             </section>
@@ -93,7 +112,7 @@ export default defineConfig(({mode})=>{
   // Lines in src/site/voice.ts marked draft are guesses for Bryce to confirm. They show in dev, tests and Vercel
   // previews, and never in a production build, so merging can't publish one.
   define: { __DRAFTS__: JSON.stringify(mode !== 'production' || process.env.VERCEL_ENV === 'preview') },
-  plugins: [react(), tailwindcss(), sitePages(), {name:"local-race-api",configureServer(server){server.middlewares.use("/api/race",raceHandler);server.middlewares.use("/api/admin",adminHandler);server.middlewares.use("/api/journey",journeyHandler);},configurePreviewServer(server){server.middlewares.use("/api/race",raceHandler);server.middlewares.use("/api/admin",adminHandler);server.middlewares.use("/api/journey",journeyHandler);}}],
+  plugins: [react(), tailwindcss(), tahoePreview(), sitePages(), {name:"local-race-api",configureServer(server){server.middlewares.use("/api/race",raceHandler);server.middlewares.use("/api/admin",adminHandler);server.middlewares.use("/api/journey",journeyHandler);},configurePreviewServer(server){server.middlewares.use("/api/race",raceHandler);server.middlewares.use("/api/admin",adminHandler);server.middlewares.use("/api/journey",journeyHandler);}}],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),

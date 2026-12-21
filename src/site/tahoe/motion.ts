@@ -1,8 +1,10 @@
+import { useParallax } from './parallax';
 import { useLayoutEffect } from 'react';
 
 // Prepare only offscreen boxes before paint. A late observer callback must never
 // take an already visible card back to the first frame of an animation.
-export function useArrivals(page: string) {
+export function usePageMotion(page: string) {
+  const light = useParallax(page);
   useLayoutEffect(() => {
     if (!page) return;
     const hash = window.location.hash.slice(1);
@@ -10,7 +12,7 @@ export function useArrivals(page: string) {
     if (hash && typeof window.history.state?.y !== 'number') document.getElementById(hash)?.scrollIntoView();
 
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (motion?.matches || typeof IntersectionObserver !== 'function') return;
+    if (page === 'home' || motion?.matches || typeof IntersectionObserver !== 'function') return;
     const boxes = [...document.querySelectorAll('.th [data-arrive]')].filter(el => {
       const rect = el.getBoundingClientRect();
       return rect.height > 0 && rect.top >= window.innerHeight && !el.matches(':focus-within');
@@ -61,4 +63,5 @@ export function useArrivals(page: string) {
       motion?.removeEventListener?.('change', finish);
     };
   }, [page]);
+  return light;
 }

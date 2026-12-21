@@ -1,45 +1,45 @@
-import { useEffect, useState } from 'react';
-import { markSeen, seenBefore } from '../navigate';
-import { Arrow, useAvenuePage } from '../avenue/Chrome';
-import { NAME } from '../avenue/copy';
-import { useArrivals } from './motion';
-import { Header, Footer } from './Shared';
-import Hero, { atNight } from './Hero';
+import { useState } from 'react';
+import BallFlight, { type BallFrame } from './BallFlight';
+import { useAvenuePage } from '../avenue/Chrome';
+import { NAME, VELENIC } from '../avenue/copy';
+import { usePageMotion } from './motion';
+import { BenchmarkMotion, Header, Footer } from './Shared';
+import { postcard } from './parallax';
+import ScrollLight from './ScrollLight';
+import Hero from './Hero';
+import Benchmark from './Benchmark';
 import Work from './Work';
 import Chapter from './Chapter';
-import Pastimes from './Pastimes';
+import Portrait from './Portrait';
 import './home.css';
 
 function About() {
-  return <section id="about" aria-labelledby="th-about" className="th-about th-wrap" tabIndex={-1}>
-    <Chapter about />
-    <div className="th-bio" data-arrive="">
-      <p>I like owning everything from the API to the <em>words on the buttons.</em></p>
-      <p>I spent 18 months connecting HR and payroll systems. That work taught me to sweat the details people only notice when something breaks.</p>
-      <p>Now I run Velenic, building custom AI teammates and connecting the tools small teams use every day.</p>
-      <div className="th-bio-links">
-        <a href="#contact">Get in touch <Arrow dir="s" /></a>
-        <a href="#th-postcards">Off the clock <Arrow dir="s" /></a>
+  return <section id="about" aria-labelledby="th-about" className="th-about" tabIndex={-1}>
+    <div className="th-wrap th-spread">
+      <Chapter about />
+      <div className="th-bio">
+        <p>I like owning everything from the API to the <em>words on the buttons.</em></p>
+        <p>I’m a Founding Engineer at <BenchmarkMotion /> in Irvine. Our golf app lets you practice at home, track range sessions and get feedback on your swing.</p>
+        <p>Lake Tahoe is home. I also started <a href={VELENIC.href} target="_blank" rel="noreferrer">Velenic</a> to build custom AI teammates for small teams.</p>
+        <p className="th-colophon">Irvine, CA · Lake Tahoe, NV</p>
       </div>
+      <Portrait />
     </div>
-    <figure className="th-person" data-arrive="">
-      <img src="/home/headshot.webp" alt="" width="480" height="480" loading="lazy" />
-      <figcaption>{NAME}</figcaption>
-    </figure>
-    <Pastimes />
+    <div className="th-dusk" aria-hidden="true" />
   </section>;
 }
 
 export default function Home() {
-  const [night, setNight] = useState(atNight);
-  const [welcome] = useState(() => !seenBefore('tahoe') && !location.hash && !document.documentElement.dataset.nav);
-  useEffect(() => markSeen('tahoe'), []);
   useAvenuePage(NAME);
-  useArrivals('home');
-  return <div className={'av th' + (welcome ? ' th-welcome' : '') + (night ? ' night' : '')}>
+  const light = usePageMotion('home');
+  const [report, connect] = useState<BallFrame>();
+  return <div className={postcard ? "av th th-cut" : "av th"}>
+    <ScrollLight light={light} />
+    {postcard && <BallFlight connect={connect} />}
     <Header home />
     <main id="main" tabIndex={-1}>
-      <Hero onNight={setNight} />
+      <Hero />
+      <Benchmark onBallFrame={report} />
       <Work />
       <About />
     </main>

@@ -45,7 +45,7 @@ function Basin({ index, choose }: { index: number; choose: (next: number) => voi
     e.currentTarget.querySelectorAll('button')[next].focus({ preventScroll: true });
   }
   return <div className="th-basin" role="group" aria-label="Explore the Tahoe map" onKeyDown={move}>
-    <img src="/tahoe/basin.webp" alt="" width="1254" height="1254" loading="lazy" draggable={false}/>
+    <div className="th-map"><img src="/tahoe/basin.webp" alt="" width="1254" height="1254" loading="lazy" draggable={false}/></div>
     <div className="th-lake-name" aria-hidden="true">Lake<br/>Tahoe
       <svg viewBox="0 0 70 16" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M1 5q6-5 12 0t12 0t12 0t12 0t12 0M8 12q6-5 12 0t12 0t12 0t12 0"/>
@@ -88,7 +88,7 @@ export default function Pastimes() {
         }}
         onPointerCancel={() => { start.current = null; }}>
         <figure key={active.photo}>
-          <img src={'/tahoe/postcards/' + active.photo + '.webp'} alt={active.alt} loading="lazy" draggable={false} width="768" height="512"/>
+          <div className="th-photo"><img src={'/tahoe/postcards/' + active.photo + '.webp'} alt={active.alt} loading="lazy" draggable={false} width="768" height="512"/></div>
           <figcaption>{active.caption}</figcaption>
         </figure>
         <p key={active.name}><span className="av-vh">{active.name}. </span>{active.note}</p>

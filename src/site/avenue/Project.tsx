@@ -25,7 +25,7 @@ import '../world/world.css';
 import { Footer as TahoeFooter, Header as TahoeHeader } from '../tahoe/Shared';
 import '../tahoe/story.css';
 import Pilot from '../tahoe/Pilot';
-import { useArrivals } from '../tahoe/motion';
+import { usePageMotion } from '../tahoe/motion';
 
 /** In the living world (LOOK 'world') the page is set in the lake's night, lit in the light the visit last saw there,
  *  and the cover comes up out of dots. */
@@ -146,7 +146,7 @@ export default function Project({ id }: { id: string }) {
   const [again] = useState(() => seenBefore(`p-${c.id}`));
   useEffect(() => markSeen(`p-${c.id}`), [c.id]);
   useAvenuePage(c.title);
-  useArrivals(TAHOE ? id : '');
+  usePageMotion(TAHOE ? id : '');
   useEffect(() => {
     if (!TAHOE) window.scrollTo(0, 0);
   }, [id, c.body]);

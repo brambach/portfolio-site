@@ -9,6 +9,7 @@
   --mono: var(--font-mono);
   --breeze: cubic-bezier(.2,.7,.2,1);
   --sky-ink: var(--ink);
+  --midnight:#081930;
   --th-anchor: 64px;
   color:var(--ink);
   background:var(--paper);
@@ -18,21 +19,24 @@
 .th.night { --sky-ink:#fff6de; }
 .th .th-wrap {width: min(100% - var(--pad)*2, 1330px);margin-inline:auto}
 .th .th-label {font: 500 12px/1.45 var(--mono);letter-spacing:.055em;text-transform:uppercase}
-.th :is(#work,#about,#th-postcards,#contact,#invoice,#how-i-built-it,#top,#main):focus {outline:none}
+.th :is(#motion,#work,#about,#contact,#invoice,#how-i-built-it,#top,#main):focus {outline:none}
 .th-header {
   display:flex; align-items:center; justify-content:space-between;
   position:fixed; inset:0 0 auto; z-index:60;
   height:clamp(82px,11.5svh,116px); padding:0 var(--pad);
   color: var(--sky-ink); transition:color .45s, height .32s var(--breeze);
 }
-.th-header::before {content:"";position:absolute;inset:0;z-index:-1;background:rgb(250 247 239 / .94);backdrop-filter:blur(20px);opacity:0;transition:opacity .25s}
-.th-header.pinned {height:64px;color:var(--ink)}
+.th-header::before {content:"";position:absolute;inset:0;z-index:-1;background:rgb(250 247 239 / .94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transition:opacity .25s,background-color .45s}
+.th-header.pinned {height:64px;color:var(--ink);box-shadow:0 1px #142c4312}
 .th-header.pinned::before {opacity:1}
+.th-header.pinned.night {color:var(--paper);box-shadow:none}
+.th-header.pinned.night::before {background-color:rgba(8,25,48,.72)}
 .th-header .av-skip {top:10px}
 .th-header .th-logo {display:flex;align-items:center;width:clamp(49px,4.4vw,74px);height:52px;transition:transform .32s var(--breeze);transform-origin:left}
 .th-logo svg {width:100%;overflow:visible}
 .th-header.pinned .th-logo {transform:scale(.78)}
 .th-logo:hover {transform:rotate(-5deg)}
+.th-header.pinned .th-logo:hover {transform:scale(.78) rotate(-5deg)}
 .th-header nav,.th-baseline nav,.th-baseline>div {display:flex;align-items:center;gap:clamp(22px,2.8vw,54px)}
 .th-header nav {font-size:clamp(16px,1.25vw,21px);font-weight:500;letter-spacing:-.018em}
 .th-header nav>a, .th-baseline a {position:relative;display:flex;align-items:center;min-height:44px}
@@ -55,7 +59,7 @@
 }
 .th .th-sound .th-tip {bottom:auto;top:calc(100% + 8px)}
 .th :is(:hover,:focus-visible)>.th-tip,.th .th-tip[data-confirmed=true] {transform:translate(-50%,0);opacity:1}
-.th-contact {position:relative;background:var(--ink);color:var(--paper);padding:clamp(56px,7vw,108px) 0 26px;scroll-margin-top:var(--th-anchor)}
+.th-contact {position:relative;background:var(--midnight);color:var(--paper);padding:clamp(56px,7vw,108px) 0 26px;scroll-margin-top:var(--th-anchor)}
 .th-contact-title {font:400 clamp(52px,6.4vw,104px)/.99 var(--serif);letter-spacing:-.028em;margin-block:0 24px;text-wrap:pretty}
 .th-mail {display:flex;align-items:center;gap:12px}
 .th-mail a {display:inline-flex;align-items:center;min-height:44px;font-size:clamp(19px,2vw,30px);letter-spacing:-.02em;text-decoration:underline;text-underline-offset:5px;overflow-wrap:anywhere}
@@ -86,25 +90,51 @@
   .th *, .th *::before, .th *::after {transition:none!important;animation:none!important}
 }
 /* Finish the same drive after nightfall. */
-.th-contact {isolation:isolate;background:#081930;display:flex;min-height:calc(100svh - var(--th-anchor))}
+.th-contact {isolation:isolate;display:flex;min-height:calc(100svh - var(--th-anchor))}
 .th-contact .th-wrap {display:flex;flex-direction:column}
-.th-contact .th-baseline {margin-top:auto}
-.th-contact::before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081930b8,transparent 78%),linear-gradient(180deg,#081930bc 0%,#0819301c 54%,#081930eb 100%),url(/tahoe/night.webp) center 64% / cover}
+.th-signoff {margin-top:auto;display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap;font:400 30px/1 var(--serif);letter-spacing:-.02em;padding:16px 0;text-shadow:0 1px 7px #081930}
+.th-signoff span {font:500 16px/1.4 var(--sans);letter-spacing:-.01em}
+.th-signoff a:hover {text-decoration:underline;text-underline-offset:4px}
+.th-header nav .th-now {white-space:pre}
+@media(max-width:760px){
+  .th-header nav .th-now span {display:none}
+  .th-header nav {gap:clamp(12px,4.1vw,26px)}
+  .th-signoff {flex-direction:column;gap:6px}
+  .th-signoff span {font-size:14px}
+}
+@media(max-width:385px){
+  .th-header nav {gap:10px;font-size:14px}
+  .th-header .th-logo {width:37px}
+  .th-header nav .th-sound {width:32px;height:32px}
+}
+.th-lake {position:absolute;inset:0;width:100%;height:100%;opacity:0}
+[data-lake=live] :is(.th-print,.th-night)>img {opacity:0}
+[data-lake=live] .th-lake {opacity:1}
+.th-night {position:absolute;inset:0 0 5svh;z-index:-2;overflow:hidden;container-type:size;mask-image:linear-gradient(transparent 1%,#000 22% 87%,transparent);pointer-events:none}
+.th-night img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 68%}
+.th-night canvas {
+  position:absolute;inset:68% auto auto 64%;translate:-64% -68%;
+  width:max(100%,135cqh);height:max(100%,52cqw);
+}
+.th-contact::before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081930a8,transparent 66%),linear-gradient(180deg,#081930bc 0%,#0819300c 54%,#08193026 81%,#081930eb 100%)}
 .th-contact .th-mail {margin-bottom:clamp(120px,17vw,256px)}
 .th-contact .th-mail a:hover {text-underline-offset:8px}
 .th .tm-lines li:not(.on) .v {visibility:hidden}
 .th :is(a,button):focus-visible {outline:2px solid currentColor;outline-offset:4px}
-.th .th-primary:focus-visible {outline-color:var(--sky-ink)}
 @media(max-width:860px) {
-  .th-contact::before {background:linear-gradient(180deg,#081930dd,#08193077 36%,#08193015 60%,#081930ef 100%),url(/tahoe/night.webp) 66% center / cover}
+  #contact .th-night {bottom:10svh}
+  .th-contact::before {background:linear-gradient(180deg,#081930dd,#08193077 36%,#0819300a 60%,#0819306b 76%,#081930ef 100%)}
 }
-.th-header.pinned {box-shadow:0 1px #142c4312}
-.th-header.pinned::before {background:rgb(250 247 239 / .98)}
+@media(max-width:650px) and (orientation:portrait) {
+  #contact .th-night {top:clamp(92px,15svh,150px);bottom:clamp(140px,20svh,190px)}
+  #contact .th-night canvas {width:max(100%,145cqh)}
+}
 @supports (animation-timeline: scroll()) {
   .av-pg.th .th-header.pinned::after {
     position:absolute;content:"";inset:auto 0 0;height:2px;transform-origin:left;
     background:#bf602c;animation:th-reading linear both;animation-timeline:scroll(root);
   }
+  .th .th-header.pinned.night::after {background:rgba(255,246,222,.35)}
 }
 @keyframes th-reading {from {transform:scaleX(0)}to {transform:scaleX(1)}}
 

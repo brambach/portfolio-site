@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { EMAIL, NAME, SOCIAL } from '../avenue/copy';
+import { NAME, SOCIAL } from '../avenue/copy';
 import { Arrow } from '../avenue/Chrome';
 import { onScroll } from '../avenue/feel';
 import { onSound, setSound, soundOn, tick } from '../avenue/tick';
+import { mountSoundscape } from './soundscape';
+import { useLake } from './lake/useLake';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../avenue/avenue.css';
 import './shared.css';
+
+const EMAIL = 'bryce.rambach@gmail.com';
+
+export function BenchmarkMotion() {
+  return <a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark Motion</a>;
+}
 
 function Sound() {
   const [on, setOn] = useState(soundOn);
@@ -39,11 +47,12 @@ function Sound() {
 }
 
 export function Header({ home = false }: {home?: boolean}) {
+  useEffect(() => { if (home) return mountSoundscape(); }, [home]);
   const base = home ? '' : '/';
   const [pinned, setPinned] = useState(false);
   const [active, setActive] = useState('');
   useEffect(() => {
-    const sections = home ? ['contact', 'about', 'work'].map(id => document.getElementById(id)) : [];
+    const sections = home ? ['contact', 'about', 'work', 'motion'].map(id => document.getElementById(id)) : [];
     return onScroll((y, height) => {
       const current = sections.find(el => el && (el.getBoundingClientRect().top <= height * .3 ||
         (el.id === 'contact' && el.getBoundingClientRect().bottom <= height + 2)));
@@ -53,7 +62,8 @@ export function Header({ home = false }: {home?: boolean}) {
       };
     });
   }, [home]);
-  return <header className={`th-header${pinned ? ' pinned' : ''}`}>
+  const night = active === 'contact';
+  return <header className={`th-header${pinned ? ' pinned' : ''}${night ? ' night' : ''}`} data-night={night || undefined}>
     <a className="av-skip" href="#main">Skip to content</a>
     <a href={home ? '#top' : '/'} className="th-logo" aria-label={NAME + ', home'}>
       <svg viewBox="0 0 68 49" fill="currentColor" aria-hidden="true">
@@ -62,6 +72,9 @@ export function Header({ home = false }: {home?: boolean}) {
       </svg>
     </a>
     <nav aria-label="Site">
+      <a className="th-now" href={base+'#motion'} aria-current={active === 'motion' ? 'location' : undefined}>
+        <span>Benchmark </span>Motion
+      </a>
       {['Work', 'About', 'Contact'].map(label => {
         const id = label.toLowerCase();
         return <a key={id} href={base+'#'+id} aria-current={active === id ? 'location' : undefined}>{label}</a>;
@@ -96,7 +109,12 @@ function Copy() {
 }
 
 export function Footer() {
-  return <footer className="th-contact" id="contact" aria-labelledby="th-contact" tabIndex={-1}>
+  const { root, canvas, print } = useLake('night');
+  return <footer ref={root} className="th-contact" id="contact" aria-labelledby="th-contact" tabIndex={-1}>
+    <div className="th-night" aria-hidden="true">
+      <img ref={print} src="/tahoe/night.webp" alt="" loading="lazy" />
+      <canvas ref={canvas} className="th-lake" />
+    </div>
     <div className="th-wrap">
       <h2 className="av-vh" id="th-contact">Contact</h2>
       <p className="th-contact-title">Tell me what <em>you’re building.</em></p>
@@ -104,6 +122,7 @@ export function Footer() {
         <a id="th-email" href={'mailto:'+EMAIL}>{EMAIL}</a>
         <Copy />
       </div>
+      <div className="th-signoff">Bryce Rambach <span>Founding Engineer at <BenchmarkMotion /></span></div>
       <div className="th-baseline">
         <nav aria-label="Elsewhere">{SOCIAL.map(s => <a key={s.href} href={s.href} target="_blank" rel="noreferrer">{s.label}</a>)}</nav>
         <div><a href="#top">Back to top <Arrow dir="n" /></a></div>

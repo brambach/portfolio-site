@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from '../../Home';
 import { HERO } from '../copy';
-import Vignette from './Vignette';
+import Vignette from './Vignette.tsx';
 
 class Observer {
   static all: Observer[] = [];
