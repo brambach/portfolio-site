@@ -23,6 +23,8 @@ describe('the not-found page', () => {
 
   it('is what the site shows for an address it doesn’t know', async () => {
     render(<SiteApp route={{ name: 'missing' }} />);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Nothing here.' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'That one’s in the lake.' })).toBeInTheDocument();
+    expect(screen.getByText(/This page doesn’t exist/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'back home' })).toHaveAttribute('href', '/');
   });
 });

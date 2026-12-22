@@ -78,11 +78,35 @@ describe('Tahoe', () => {
     expect(screen.getByText('01 / WORK')).toHaveAttribute('aria-hidden','true');
     expect(screen.getByText('02 / ABOUT')).toHaveAttribute('aria-hidden','true');
     const art = [...container.querySelectorAll('.th-art')];
-    expect(art).toHaveLength(4);
-    expect(art[0]).toHaveTextContent('Approved once');
-    expect(art[1].querySelector('img')).toHaveAttribute('src','/projects/dervo/decision.png');
-    expect(art[2].querySelector('img')).toHaveAttribute('src','/projects/psyche/coast.jpg');
-    expect(art[3]).toHaveTextContent('pnpm vitest run');
+    // Without WebGL every sheet is its finished picture, with what happens on it already done.
+    expect(art.map(a => a.querySelector('.th-plate img')?.getAttribute('src')))
+      .toEqual(['ai-teammate','dervo','psyche','trace'].map(id => `/tahoe/prints/${id}.webp`));
+    for (const sheet of art) {
+      expect(sheet).toHaveAttribute('data-act','done');
+      expect(sheet).not.toHaveAttribute('data-press');
+      expect(within(sheet as HTMLElement).getByRole('img', {name:/Example|One real choice/})).toBeInTheDocument();
+    }
+    expect(art[0]).toHaveTextContent('this invoice only');
+    expect(art[1]).toHaveTextContent('Wants your review');
+    expect(art[2]).toHaveTextContent('21 years earlier');
+    expect(art[3]).toHaveTextContent('Run tests with pnpm vitest run.');
+  });
+
+  it('numbers and signs the series in order', () => {
+    render(<Home />);
+    const work = screen.getByRole('region', {name:'Selected work'});
+    expect([...work.querySelectorAll('.th-pencil')].map(el => el.textContent))
+      .toEqual(['1/4Paid pilot','2/4Mac app','3/4AI simulation','4/4Developer tool']);
+    expect(work.querySelectorAll('.th-signed svg')).toHaveLength(4);
+  });
+
+  it('shows the proof for the row under the keyboard', () => {
+    render(<Home />);
+    const shown = () => document.querySelector('.th-proof [data-on]')?.getAttribute('data-handover');
+    fireEvent.focus(within(document.getElementById('more-dryline')!).getByRole('link'));
+    expect(shown()).toBe('dryline');
+    fireEvent.focus(within(document.getElementById('more-receipts')!).getByRole('button'));
+    expect(shown()).toBe('receipts');
   });
 
   it('leaves the golfer in charge without WebGL or with reduced motion', () => {

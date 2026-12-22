@@ -125,9 +125,17 @@
   #contact .th-night {bottom:10svh}
   .th-contact::before {background:linear-gradient(180deg,#081930dd,#08193077 36%,#0819300a 60%,#0819306b 76%,#081930ef 100%)}
 }
+/* On a phone the picture gets a band of its own: the moon rises clear of the address, and the name signs off on the dark
+   road under the car. */
 @media(max-width:650px) and (orientation:portrait) {
-  #contact .th-night {top:clamp(92px,15svh,150px);bottom:clamp(140px,20svh,190px)}
+  .th-contact {padding:clamp(24px,5.2svh,46px) 0 12px}
+  .th-contact-title {font-size:clamp(42px,13.2vw,64px);margin-bottom:clamp(8px,1.6svh,18px)}
+  .th-contact .th-mail {margin-bottom:clamp(200px,40svh,360px)}
+  #contact .th-night {top:clamp(84px,17.2svh,170px);bottom:clamp(104px,16.4svh,150px)}
   #contact .th-night canvas {width:max(100%,145cqh)}
+  .th-signoff {padding:0 0 12px;font-size:28px}
+  .th-baseline {flex-direction:row;align-items:center;gap:10px;padding-top:6px}
+  .th-baseline nav {gap:clamp(14px,5vw,24px)}
 }
 @supports (animation-timeline: scroll()) {
   .av-pg.th .th-header.pinned::after {

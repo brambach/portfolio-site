@@ -1,68 +1,116 @@
+/* A sheet of the series: cotton paper, the scene printed on it, lettering in the scene's own darkest ink, and a margin
+   numbered and signed in pencil. */
+@font-face {font-family:"Pencil";src:url(./press/pencil.woff2) format("woff2");font-display:swap}
+.th-jacket {
+  --rim:clamp(9px,1.4vw,20px);
+  position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;
+  padding:var(--rim) var(--rim) 0;border-radius:2px;
+  background:linear-gradient(128deg,#fffdf8,#fbf8f0 46%,#f7f2e7);
+  box-shadow:inset 1px 1px 0 #fff,0 1px 0 #d8cdb9,0 3px 4px #6a401922,
+    5px 12px 20px -9px #623c1b38,12px 34px 60px -24px #68442152;
+}
 .th-art {
-  position:relative; isolation:isolate; overflow:hidden; aspect-ratio:1.6;
-  background:#121519; border-radius:1px;container-type:inline-size;
+  position:relative;isolation:isolate;overflow:hidden;container-type:size;
+  background:var(--ground);color:var(--type);
 }
-.th-mat {
-  position:absolute;inset:0;display:grid;place-items:center;
-  background:radial-gradient(ellipse at 40% 20%,#494942,#202422 64%,#171919);
+/* The whole plate, cropped by the sheet around a point of its own. Anything drawn on it in the plate's coordinates
+   lands in the right place at every size. */
+.th-plate {
+  --across:max(100cqw,150cqh);--down:max(100cqh,66.6667cqw);
+  position:absolute;z-index:-1;pointer-events:none;
+  width:var(--across);height:var(--down);
+  left:calc((100cqw - var(--across))*var(--fx,.5));top:calc((100cqh - var(--down))*var(--fy,.5) + var(--sky,0cqh));
 }
-.th-mat :is(picture,img) {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.th-mat [role=img] {width:76%}
-.th-art[data-scene=psyche] {border:clamp(4px,.58vw,9px) solid #1c1c1a}
-.th-art[data-scene=psyche] img {object-position:52% 53%}
-.th-art[data-scene=dervo] img {object-position:center}
-.th-art[data-scene=dervo] {aspect-ratio:1.43}
-.th-art::after {
-  content:""; position:absolute; inset:0;
-  box-shadow:inset 0 0 0 1px #16181455,inset 1px 3px 9px #16181757;
-  background:linear-gradient(118deg,#fffce612,transparent 42%);
-  pointer-events:none;
+.th-plate>:is(img,svg) {position:absolute;inset:0;width:100%;height:100%}
+.th-ink {position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:0}
+.th-art[data-press] .th-plate>img {opacity:0}
+/* Back from a project's page this one is already printed, so its picture stands in until the press is warm. */
+.th-art[data-press=wait][data-act=done] .th-plate>img {opacity:1}
+.th-art[data-press=on] .th-ink {opacity:1}
+/* The ink prints its own ground. Left on, the box's would show as a line down one edge wherever the two round to
+   different pixels. */
+.th-art[data-press=on] {background:none}
+
+.th-lettering {padding:3.7cqh 4.4cqw}
+.th-lettering h3 {
+  width:max-content;font:400 min(14.4cqw,25cqh)/.86 var(--serif);letter-spacing:-.04em;
+  margin:0 0 .16em -.018em;
+}
+.th-lettering p {
+  font-size:clamp(16px,1.74cqw,23px);line-height:1.42;letter-spacing:-.014em;font-weight:480;
+  max-width:21.5em;text-wrap:pretty;
+}
+.th-read {
+  display:inline-flex;align-items:center;gap:.4em;min-height:44px;margin-top:1.4cqh;
+  font-size:clamp(16px,1.6cqw,21px);font-weight:600;letter-spacing:-.012em;
+  text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.28em;
+}
+/* The print is the link. */
+.th-read::after {content:"";position:absolute;inset:0;z-index:1}
+.th-read .ar {width:1.1em;height:1.1em;transition:translate .32s var(--breeze)}
+.th-read:hover .ar {translate:.25em 0}
+/* Its focus ring is drawn on the paper around the print, where every scene leaves it readable. */
+.th .th-read:focus-visible {outline:none}
+.th-jacket:has(.th-read:focus-visible) .th-art {outline:3px solid #0d1f38;outline-offset:3px}
+
+.th-margin {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  height:clamp(46px,6.4svh,60px);color:#5c554a;
+}
+.th-margin>* {flex:1}
+.th-pencil {font:400 clamp(21px,1.75vw,26px)/1 "Pencil",cursive;letter-spacing:.01em;white-space:nowrap}
+.th-pencil span {margin-left:.95em}
+.th-margin button {
+  flex:none;min-height:44px;padding-inline:8px;font-size:15px;letter-spacing:-.01em;color:#4b463d;
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:#4b463d66;
+  transition:text-decoration-color .2s;
+}
+.th-margin button:hover {text-decoration-color:currentColor}
+.th-signed {display:flex;justify-content:flex-end}
+.th-signed svg {width:clamp(36px,3.1vw,44px);overflow:visible;rotate:-4deg;translate:0 -2px;opacity:.82}
+
+/* Where each scene likes to be cropped, and where its sky leaves room for the name. The wave's sky is one flat ink, so
+   it can be pushed down the sheet until the lettering clears the water. */
+.th-art[data-scene=ai-teammate]>.th-plate {--fy:.5}
+.th-art[data-scene=dervo]>.th-plate {--fy:.3}
+.th-art[data-scene=dervo] .th-lettering {padding-left:46cqw}
+.th-art[data-scene=dervo] .th-lettering p {max-width:19.4em}
+.th-art[data-scene=ai-teammate] h3 {margin-left:.012em}
+.th-art[data-scene=psyche]>.th-plate {--fy:.2}
+.th-art[data-scene=trace]>.th-plate {--fy:0;--sky:17cqh}
+/* The type stops shrinking before the forest does, so on a small sheet it keeps left of the bough. */
+@container (aspect-ratio > 1) and (max-width:900px) {
+  .th-art[data-scene=dervo] .th-lettering {padding-left:44cqw}
+  .th-art[data-scene=dervo] .th-lettering p {max-width:34cqw}
+  .th-art[data-scene=dervo] .sl-mac {left:44cqw}
+}
+@container (aspect-ratio > 1) and (max-height:490px) {
+  .th-lettering p {font-size:15px}
+  .th-lettering h3 {font-size:min(12.6cqw,23cqh)}
+}
+@container (aspect-ratio < 1) {
+  .th-lettering {padding:3.2cqh 5cqw}
+  .th-lettering h3 {font-size:min(20.4cqw,17cqh);margin-bottom:.14em}
+  .th-lettering p {font-size:clamp(15px,4.75cqw,max(22px,2.9cqw));line-height:1.36;max-width:none}
+  .th-read {font-size:clamp(16px,4.9cqw,max(22px,2.8cqw));margin-top:.4cqh}
+  .th-art[data-scene=dervo] .th-lettering {padding-left:5cqw}
+  .th-art .th-lettering p {max-width:none}
+  .th-art[data-scene=ai-teammate]>.th-plate {--fx:.02}
+  .th-art[data-scene=dervo]>.th-plate {left:max(var(--across)*-.432,100cqw - var(--across));--fy:0} /* just past the last of the sun */
+  .th-art[data-scene=psyche]>.th-plate {left:calc(100cqw - var(--across)*.828)} /* just short of the moon */
+  .th-art[data-scene=trace]>.th-plate {--fx:.66;--sky:33cqh}
 }
 
-/* Approval slip and code diff. */
-.th-art .st-inlay {position:relative;letter-spacing:-.025em}
-.th-art[data-scene=ai-teammate] .th-mat {
-  background:linear-gradient(135deg,#1c302b,#31584e 46%,#1a342e 80%,#11251f);
+@media(max-width:400px) {
+  .th-margin {gap:8px}
+  .th-pencil {font-size:19px}
+  .th-pencil span {margin-left:.6em}
+  .th-margin button {padding-inline:2px;font-size:14px}
 }
-.th-art[data-scene=ai-teammate] .st-inlay {
-  padding:4.5cqw 5.2cqw 3.8cqw;background:linear-gradient(108deg,#fffef6,#f6f2e6);
-  color:#213932;box-shadow:0 1px 0 #c7baa0,0 3px 0 #e3dcc8,0 6px 9px #08110b52,1cqw 3cqw 6cqw #08110b63;
-}
-.th-art[data-scene=ai-teammate] .st-inlay h2 {
-  font:500 2.05cqw/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;
-}
-.th-art .st-deboss {margin-block:2cqw 3.3cqw;padding-bottom:3.6cqw;border-bottom:1px dashed #304c4466}
-.th-art .st-deboss p:first-child {font:400 14cqw/1.15 var(--serif);letter-spacing:-.03em;white-space:nowrap}
-.th-art .st-deboss p span {font:italic 400 5.8cqw/1 var(--serif);color:#686e61}
-.th-art .st-deboss p+p {font:500 3.6cqw/1.4 var(--sans);letter-spacing:-.025em;color:#205747}
-.th-art .st-tally {display:block;font:400 2.25cqw/1.25 var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.th-art[data-scene=trace] .th-mat {background:linear-gradient(135deg,#f4f0e7,#d6cfc3)}
-.th-art[data-scene=trace] [role=img] {width:83%}
-.th-art[data-scene=trace] .st-inlay {color:#1c201e}
-.th-art[data-scene=trace] header {
-  display:flex;align-items:baseline;justify-content:space-between;
-  padding-bottom:2.8cqw;border-bottom:2px solid;margin-bottom:4.2cqw;
-}
-.th-art[data-scene=trace] h2 {font:600 7.8cqw/1 var(--sans);letter-spacing:-.07em}
-.th-art[data-scene=trace] header span {font:500 2.65cqw/1.4 var(--mono);letter-spacing:.04em}
-.th-art .st-diff code {display:block;font:500 6.8cqw/1.48 var(--mono);letter-spacing:-.045em;white-space:pre}
-.th-art .st-diff code:first-child {color:#a43320}
-.th-art .st-diff code+code {color:#174f37}
 
-@media(prefers-reduced-motion:no-preference) {
-  .th-mat {
-    inset:-4.5%;
-    translate:calc(-1.8% * var(--mx)) calc(2.4% * var(--pass) - 1.2% * var(--my) - .6% * var(--vel,0));
-    transition:scale .64s var(--breeze);
-  }
-  .th-art::before {
-    content:""; position:absolute; inset:-28%; z-index:1; pointer-events:none;
-    background:linear-gradient(119deg,transparent 27%,#fff7dc1f 47%,transparent 60%);
-    transform:translate3d(calc(21% * var(--mx)),calc(12% * var(--pass)),0);
-    opacity:.22;transition:opacity .45s var(--breeze);
-  }
+/* Each sheet slides over the last one, which sinks into the pile. */
+.th-shade {
+  position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+  background:linear-gradient(170deg,#1b1424,#070c1c);
 }
-@media(hover:hover) and (prefers-reduced-motion:no-preference) {
-  .th-jacket:hover .th-mat {scale:1.035}
-  .th-jacket:hover .th-art::before {opacity:1}
-}
+.th-bevel {display:none}

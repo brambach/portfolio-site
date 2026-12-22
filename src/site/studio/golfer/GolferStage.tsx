@@ -38,6 +38,8 @@ export type GolferStageProps = {
   onImpact?: () => void;
   /** Report the rendered ball in canvas coordinates. The caller draws it from impact onward. */
   onBallFrame?: (t: number, u: number, v: number) => void;
+  /** The time of the pose just drawn, springs and all. */
+  onPose?: (t: number) => void;
 };
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
@@ -465,6 +467,7 @@ function connect(element: HTMLDivElement, canvas: HTMLCanvasElement, initial: Go
         ? inspect
         : inspect + (reveal - inspect) * Math.exp(-dt * 15);
     view?.draw(clamp(shown), orbit, tilt, reveal, props, frozen);
+    props.onPose?.(clamp(shown));
     if (replay || auto() || shown !== t || yaw !== orbit || tilt !== pitch || reveal !== inspect) request();
     else last = undefined;
   }

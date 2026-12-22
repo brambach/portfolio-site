@@ -19,8 +19,8 @@ function About() {
       <Chapter about />
       <div className="th-bio">
         <p>I like owning everything from the API to the <em>words on the buttons.</em></p>
-        <p>I’m a Founding Engineer at <BenchmarkMotion /> in Irvine. Our golf app lets you practice at home, track range sessions and get feedback on your swing.</p>
-        <p>Lake Tahoe is home. I also started <a href={VELENIC.href} target="_blank" rel="noreferrer">Velenic</a> to build custom AI teammates for small teams.</p>
+        <p>I’m a Founding Engineer at <BenchmarkMotion /> in Irvine. Lake Tahoe is home.</p>
+        <p>I also started <a href={VELENIC.href} target="_blank" rel="noreferrer">Velenic</a> to build custom AI teammates for small teams.</p>
         <p className="th-colophon">Irvine, CA · Lake Tahoe, NV</p>
       </div>
       <Portrait />

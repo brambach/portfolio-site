@@ -1,0 +1,158 @@
+/* What's laid on each print. Sized in ems from one font size per slip, so a slip keeps its proportions at any width.
+   The plain styles are how each one ends up; the act at the bottom of the file is how it gets there. */
+.sl {position:absolute;pointer-events:none;font-size:clamp(13px,1.4cqw,19px);line-height:1.4;letter-spacing:-.012em}
+.sl p {margin:0}
+.sl-paper,.sl-mac,.sl-again li,.sl-line {box-shadow:0 1px 0 #ffffff80 inset,0 .1em .2em #1a0d0a33,.3em 1em 2.2em -.6em #1a0d0a73}
+
+/* An invoice, changed and signed off by one text. */
+.sl-invoice {right:7cqw;bottom:9.5cqh}
+.sl-paper {
+  position:relative;width:21.5em;padding:1.35em 1.55em 1.15em;rotate:2.4deg;
+  background:linear-gradient(120deg,#fffdf6,#f8f1e2);color:#2a1a17;
+}
+.sl-top {display:flex;justify-content:space-between;padding-bottom:.75em;border-bottom:1px solid #2a1a1726}
+.sl-top span+span {color:#6a5a52}
+.sl .sl-sum {font:400 5.1em/1 var(--serif);letter-spacing:-.035em;margin:.17em 0 .03em -.03em}
+.sl-for {color:#6a5a52}
+.sl .sl-due {display:flex;align-items:baseline;gap:.45em;margin-top:.9em;font-size:1.24em;white-space:nowrap}
+.sl-due s {position:relative;text-decoration:none;color:#6a5a52}
+.sl-due s::after {content:"";position:absolute;left:-.15em;right:-.15em;top:54%;height:.11em;border-radius:1em;background:#2350a8;rotate:-2deg;transform-origin:left}
+.sl-due em {font:400 1.75em/.7 "Pencil",cursive;color:#2350a8;rotate:-4deg}
+.sl .sl-foot {margin-top:1.35em;padding-top:.75em;border-top:1px dashed #2a1a1740;color:#6a5a52}
+.sl-foot u {margin-left:.5em;color:#2a1a17;text-underline-offset:.2em}
+.sl-stamp {
+  position:absolute;right:1.1em;top:3.6em;rotate:-10deg;padding:.42em .85em .5em;text-align:center;
+  color:#1c6b52;border:.17em solid;border-radius:.5em;outline:.07em solid;outline-offset:-.36em;mix-blend-mode:multiply;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
+}
+.sl-stamp b {display:block;font:700 2.1em/.95 var(--sans);letter-spacing:.02em;text-transform:uppercase}
+.sl-stamp span {display:block;font-size:.82em;font-weight:650;line-height:1.15;white-space:nowrap}
+.sl .sl-text {
+  position:absolute;right:17.6em;top:1.05em;padding:.66em 1.05em .74em;white-space:nowrap;
+  font-size:1.16em;font-weight:500;border-radius:1.35em 1.35em .3em 1.35em;
+  background:var(--type);color:#fff3dc;box-shadow:.2em .8em 1.6em -.5em #1a0d0a8c;
+}
+
+/* A Mac window, the morning after. */
+.sl-mac {
+  left:46cqw;bottom:5.6cqh;width:23em;border-radius:.85em;overflow:hidden;
+  background:#fbfaf6;color:#1b231f;
+}
+.sl-bar {position:relative;display:flex;align-items:center;gap:.5em;height:2.3em;padding:0 .95em;background:#f0eee7;border-bottom:1px solid #1b231f14}
+.sl-bar i {width:.78em;height:.78em;border-radius:50%;background:#ec6a5e}
+.sl-bar i+i {background:#f4bf50}
+.sl-bar i+i+i {background:#61c454}
+.sl-bar span {position:absolute;inset:0;display:grid;place-items:center;font-size:.92em;font-weight:600;color:#5d655f}
+.sl .sl-hello {font:400 2.05em/1.1 var(--serif);letter-spacing:-.02em;padding:.4em .68em .14em}
+.sl-mac ol {padding:0 .55em .55em}
+.sl-mac li {display:grid;grid-template-columns:1.5em 1fr;gap:.75em;align-items:start;padding:.36em .85em .46em;border-radius:.6em;color:#2d6b55}
+.sl-mac li svg {width:1.42em;height:1.42em;margin-top:.02em}
+.sl-mac li p {display:grid;color:#1b231f}
+.sl-mac li b {font-weight:600}
+.sl-mac li span {color:#59625c;font-size:.94em}
+.sl-mac li[data-you] {background:#fbe9cd;color:#a34a11}
+.sl-mac li[data-you] span {color:#6d4a25}
+
+/* One choice walked back through the town, window to window. */
+.sl-walk {overflow:visible}
+.sl-walk.tall {display:none}
+.sl-walk path {fill:none;stroke:#ffe2ae;stroke-width:1.35;stroke-linecap:round;stroke-dasharray:1}
+.sl-walk .glow {stroke:#ffb845;stroke-width:6;opacity:.24}
+.sl-walk circle {fill:#fff3d4}
+.sl-walk .ring {fill:none;stroke:#ffe2ae;stroke-width:1.1}
+.sl-town {inset:0}
+.sl-town li {position:absolute;max-width:13em;font:400 1.5em/1.12 var(--serif);letter-spacing:-.015em;color:#fff1d6;text-wrap:balance;text-shadow:0 0 .5em #170e33,0 0 .2em #170e33}
+.sl-town span {display:block;margin-bottom:.22em;font:500 .62em/1.3 var(--sans);letter-spacing:0;color:#ffd79a}
+.sl-town li:nth-child(1) {left:81.6cqw;top:85.5cqh;max-width:none}
+.sl-town li:nth-child(2) {right:43.6cqw;bottom:24.4cqh;max-width:none;text-align:right}
+.sl-town li:nth-child(3) {left:4.4cqw;bottom:6cqh;max-width:11.4em}
+
+/* The same correction three times, then one line that ends it. */
+.sl-again {left:4.4cqw;bottom:7.5cqh;width:27em;color:#0a1f3e}
+.sl-again ol {display:grid;gap:.5em}
+.sl-again li {display:flex;gap:.85em;width:max-content;max-width:100%;padding:.62em 1em .7em;background:#fdfaf1;border-radius:.15em}
+.sl-again li>span {color:#5a6d86}
+.sl-again li:nth-child(1) {rotate:-.9deg}
+.sl-again li:nth-child(2) {margin-left:1.5em;rotate:.7deg}
+.sl-again li:nth-child(3) {margin-left:3.2em;rotate:-.5deg}
+.sl-again mark {position:relative;background:none;color:inherit;font-weight:650;white-space:nowrap}
+.sl-again mark svg {position:absolute;left:-.1em;bottom:-.3em;width:calc(100% + .2em);height:.42em;overflow:visible}
+.sl-again mark path {fill:none;stroke:#d43d21;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:1}
+.sl .sl-line {display:flex;align-items:center;gap:1em;width:max-content;margin-top:1.05em;background:#082350;color:#eaf2fb;border-radius:.5em;padding:.78em 1.1em .85em}
+.sl-line span {color:#9fbbdc;font-size:.92em}
+.sl-line code {font:400 1em/1.4 var(--mono);letter-spacing:-.02em;white-space:nowrap}
+.sl-line i {font-style:normal;color:#7fe0ae}
+.sl-line b {font-weight:600;color:#fff}
+
+/* A short print: the news from the night is the last two lines anyway. */
+@container (aspect-ratio > 1) and (max-height:565px) {
+  .sl-mac li:first-child {display:none}
+  .sl-mac {bottom:4.4cqh}
+}
+@container (aspect-ratio > 1) and (max-height:490px) {
+  .sl-bar {display:none}
+}
+
+@container (aspect-ratio < 1) {
+  .sl {font-size:clamp(11.5px,3.72cqw,max(19px,2.6cqw))}
+  .sl-invoice {right:5cqw;bottom:4.5cqh}
+  .sl-paper {width:20.4em}
+  .sl .sl-text {right:auto;left:-1.4em;top:-2.2em}
+  .sl .sl-sum {font-size:4.7em}
+  .sl-stamp {right:.7em;top:4em}
+  .sl-mac {right:5cqw;left:5cqw;bottom:4cqh;width:auto}
+  .sl-walk.wide {display:none}
+  .sl-walk.tall {display:block}
+  .sl-town li {font-size:1.42em;max-width:none}
+  .sl-town li:nth-child(1) {right:5cqw;left:auto;top:50.5cqh;text-align:right}
+  .sl-town li:nth-child(2) {display:none}
+  .sl-town li:nth-child(3) {left:5cqw;right:auto;bottom:29.6cqh;max-width:11.4em}
+  .sl-again {left:4cqw;right:4cqw;bottom:4.5cqh;width:auto}
+  .sl-again li:nth-child(2) {margin-left:.6em}
+  .sl-again li:nth-child(3) {margin-left:1.6em}
+  .sl .sl-line {display:grid;gap:.05em;margin-top:.8em;padding:.55em 1em .65em}
+}
+
+/* The act. It waits for the last ink, plays once, and is over inside four seconds. */
+@media (prefers-reduced-motion:no-preference) {
+  .th-art[data-press]:not([data-act]) .sl,.th-art[data-press]:not([data-act]) .sl-walk {opacity:0}
+  [data-act=on] {--land:cubic-bezier(.2,1.35,.4,1);--draw:cubic-bezier(.62,.02,.3,1)}
+
+  [data-act=on] .sl-paper {animation:sl-lay .62s var(--breeze) both .05s,sl-knock .3s ease-out 2.72s}
+  [data-act=on] .sl-text {transform-origin:92% 100%;animation:sl-pop .46s var(--land) both .72s}
+  [data-act=on] .sl-due s::after {animation:sl-across .26s var(--draw) both 1.5s}
+  [data-act=on] .sl-due em {animation:sl-write .5s linear both 1.78s}
+  [data-act=on] .sl-stamp {animation:sl-press .2s cubic-bezier(.5,0,.9,.5) both 2.54s}
+
+  [data-act=on] .sl-mac {animation:sl-rise .6s var(--breeze) both .05s}
+  [data-act=on] .sl-mac li {animation:sl-rise .42s var(--breeze) both calc(.62s + var(--i,0)*.5s)}
+  [data-act=on] .sl-mac li:nth-child(2) {--i:1}
+  [data-act=on] .sl-mac li:nth-child(3) {--i:2.2}
+  [data-act=on] .sl-mac li[data-you] {animation:sl-rise .42s var(--breeze) both 1.72s,sl-you .5s ease both 2.05s}
+
+  [data-act=on] .sl-walk path {animation:sl-thread 2.5s var(--draw) both .55s}
+  [data-act=on] .sl-walk g {transform-box:fill-box}
+  [data-act=on] .sl-walk g circle {transform-box:fill-box;transform-origin:center;animation:sl-pop .5s var(--land) both var(--at,.1s)}
+  [data-act=on] .sl-walk g:nth-of-type(2) {--at:1.66s}
+  [data-act=on] .sl-walk g:nth-of-type(3) {--at:2.9s}
+  [data-act=on] .sl-town li {animation:sl-rise .6s var(--breeze) both .2s}
+  [data-act=on] .sl-town li:nth-child(2) {animation-delay:1.74s}
+  [data-act=on] .sl-town li:nth-child(3) {animation-delay:2.96s}
+
+  [data-act=on] .sl-again li {animation:sl-wash .6s var(--breeze) both calc(.05s + var(--i,0)*.56s)}
+  [data-act=on] .sl-again mark path {animation:sl-thread .34s var(--draw) both calc(.42s + var(--i,0)*.56s)}
+  [data-act=on] .sl-again li:nth-child(2) {--i:1}
+  [data-act=on] .sl-again li:nth-child(3) {--i:2}
+  [data-act=on] .sl-line {animation:sl-pop .5s var(--land) both 2.05s;transform-origin:0 50%}
+}
+@keyframes sl-lay {from {opacity:0;translate:.8em -1.5em;scale:1.06;rotate:7deg}40% {opacity:1}}
+@keyframes sl-knock {30% {rotate:3.1deg;translate:.06em .12em}}
+@keyframes sl-pop {from {opacity:0;scale:.55}50% {opacity:1}}
+@keyframes sl-across {from {scale:0 1}}
+@keyframes sl-write {from {clip-path:inset(-60% 100% -60% -10%)}to {clip-path:inset(-60% -10% -60% -10%)}}
+@keyframes sl-press {from {opacity:0;scale:1.75}60% {opacity:.9}}
+@keyframes sl-rise {from {opacity:0;translate:0 1em}}
+@keyframes sl-you {from {background-color:#fbe9cd00}}
+@keyframes sl-thread {from {stroke-dashoffset:1}to {stroke-dashoffset:0}}
+@keyframes sl-wash {from {opacity:0;translate:-2.6em .5em}}

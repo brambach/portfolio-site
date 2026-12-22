@@ -12,6 +12,14 @@ import './shared.css';
 
 const EMAIL = 'bryce.rambach@gmail.com';
 
+/** His initials, the way he writes them. In the header, and signed in pencil under each print. */
+export function Monogram() {
+  return <svg viewBox="0 0 68 49" fill="currentColor" aria-hidden="true">
+    <path d="M3 12C9 6 26 2 36 4c7 1 8 6 4 11-3 4-10 7-16 9 11-1 13 6 6 12-5 5-16 9-23 9-6 0-7-4-3-9 1-2 5-5 7-6l3-5C19 14 22 10 25 10c2 1 2 2 1 3l-8 13c7-2 18-8 21-13 4-6-8-6-16-4-7 1-16 5-19 7-3 1-4-1-1-4ZM15 31l-4 8c-1 1-3 1-3-1l1-3c-9 8-1 8 9 4 10-4 18-14 2-10l-5 2Z" fillRule="evenodd"/>
+    <path d="M37 19C44 12 58 6 64 8c5 1 5 7-1 12-5 4-12 7-19 9 4 5 12 11 20 13 3 1 2 3-2 3-8-1-17-7-22-12l-6 11c-1 2-4 1-4-1 0-3 7-15 13-23 1-2 4-3 5-2 1 1 0 3-3 7 8-3 21-11 19-13-3-2-18 5-25 10-3 2-5 0-2-3Z"/>
+  </svg>;
+}
+
 export function BenchmarkMotion() {
   return <a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark Motion</a>;
 }
@@ -66,10 +74,7 @@ export function Header({ home = false }: {home?: boolean}) {
   return <header className={`th-header${pinned ? ' pinned' : ''}${night ? ' night' : ''}`} data-night={night || undefined}>
     <a className="av-skip" href="#main">Skip to content</a>
     <a href={home ? '#top' : '/'} className="th-logo" aria-label={NAME + ', home'}>
-      <svg viewBox="0 0 68 49" fill="currentColor" aria-hidden="true">
-        <path d="M3 12C9 6 26 2 36 4c7 1 8 6 4 11-3 4-10 7-16 9 11-1 13 6 6 12-5 5-16 9-23 9-6 0-7-4-3-9 1-2 5-5 7-6l3-5C19 14 22 10 25 10c2 1 2 2 1 3l-8 13c7-2 18-8 21-13 4-6-8-6-16-4-7 1-16 5-19 7-3 1-4-1-1-4ZM15 31l-4 8c-1 1-3 1-3-1l1-3c-9 8-1 8 9 4 10-4 18-14 2-10l-5 2Z" fillRule="evenodd"/>
-        <path d="M37 19C44 12 58 6 64 8c5 1 5 7-1 12-5 4-12 7-19 9 4 5 12 11 20 13 3 1 2 3-2 3-8-1-17-7-22-12l-6 11c-1 2-4 1-4-1 0-3 7-15 13-23 1-2 4-3 5-2 1 1 0 3-3 7 8-3 21-11 19-13-3-2-18 5-25 10-3 2-5 0-2-3Z"/>
-      </svg>
+      <Monogram />
     </a>
     <nav aria-label="Site">
       <a className="th-now" href={base+'#motion'} aria-current={active === 'motion' ? 'location' : undefined}>

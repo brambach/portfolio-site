@@ -1,0 +1,9 @@
+.th-hero.th-lost {height:100vh;height:100svh}
+.th-lost .th-intro h1 {font-size:min(9.8cqw,17cqh,196px);white-space:normal;max-width:8.4em;line-height:.95;text-wrap:balance}
+.th-lost-ball {
+  position:absolute;z-index:3;left:6%;top:-12%;width:clamp(8px,.72vw,12px);aspect-ratio:1;translate:-50% -100%;border-radius:50%;opacity:0;
+  background:radial-gradient(circle at 34% 28%,#fff,#f4ead2 46%,#c79b63);box-shadow:0 1px 3px #2a1c1066;
+}
+@container (aspect-ratio < .81) {
+  .th-lost .th-intro h1 {font-size:14.6cqw;margin-block:0 .2em}
+}

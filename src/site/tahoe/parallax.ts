@@ -33,7 +33,6 @@ export function useParallax(page: string) {
     )];
     const prints = panels.filter(panel => panel.matches('.th-edition'));
     const home = page === 'home';
-    const heading = document.querySelector<HTMLElement>('.th-series .th-heading');
     const anchors = home ? ['#motion','#work','#about','.th-dusk','#contact'].map(
       selector => document.querySelector<HTMLElement>(selector)!
     ) : [];
@@ -98,10 +97,6 @@ export function useParallax(page: string) {
           }
           dirty = false;
         }
-        // The sticky heading exits at the same speed as the final print.
-        const lastPrint = bounds[prints.length-1];
-        const exit = heading && lastPrint && hinge && vh > 725
-          ? clamp(lastPrint.top - hinge,-hinge,0) : 0;
         const draw = light.current;
         return () => {
           if (draw) draw({ now, width, vh, scroll, progress: clamp(scroll/end), marks, vel, mx, my });
@@ -111,7 +106,6 @@ export function useParallax(page: string) {
           if (settling || (draw && !midnight)) nudge();
           if (!moved && !settling && !changed) return;
           changed = settling;
-          if (moved && heading) heading.style.setProperty('--exit',exit+'px');
           panels.forEach((panel, i) => {
             const { top, height, bottom } = bounds[i];
             if (bottom < -80 || top > vh+80 || !height) return;
@@ -131,7 +125,6 @@ export function useParallax(page: string) {
       });
       return () => {
         stop();
-        heading?.style.removeProperty('--exit');
         if (resize) resize.disconnect();
         document.removeEventListener('visibilitychange',invalidate);
         window.removeEventListener('resize', invalidate);

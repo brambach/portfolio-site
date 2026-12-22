@@ -1,6 +1,8 @@
 /* The stories share the paper, type and navigation of the print. Product surfaces keep their own styles. */
 .th.av-pg .av-wrap {max-width:1480px}
 .th .pg-case .tm {--t-muted:color-mix(in srgb,var(--fgc) 68%,var(--bgc))}
+/* The case studies were written in the black and white look, which points --serif at a sans. Here they get the lake's. */
+.th .pg-case .cb.tm {--serif:"Instrument Serif",Georgia,serif}
 .th .pg-hero {
   display:grid;grid-template-columns:1fr .9fr;gap:32px 4%;align-items:end;
   padding-top:clamp(114px,16svh,190px);padding-bottom:clamp(40px,5vw,80px)
@@ -54,12 +56,12 @@
   .th .pg-main .av-label,.th .pg-main .av-mono,.th .pg-meta {font-size:13px}
 }
 /* Let the print expand from the index, with the original product screen resting inside. */
-.th .pg-cover-in[data-handover="ai-teammate"] {--scene:0 0}
-.th .pg-cover-in[data-handover="psyche"] {--scene:100% 0}
-.th .pg-cover-in[data-handover="dervo"] {--scene:0 100%}
-.th .pg-cover-in[data-handover="trace"] {--scene:100% 100%}
+.th .pg-cover-in[data-handover="ai-teammate"] {--print:url(/tahoe/prints/ai-teammate.webp)}
+.th .pg-cover-in[data-handover="dervo"] {--print:url(/tahoe/prints/dervo.webp);background-color:#5a9d84}
+.th .pg-cover-in[data-handover="psyche"] {--print:url(/tahoe/prints/psyche.webp);background-color:#48298a}
+.th .pg-cover-in[data-handover="trace"] {--print:url(/tahoe/prints/trace.webp);background-color:#5a98d4}
 .th .pg-cover-in:is([data-handover="ai-teammate"],[data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"]) {
-  background-image:url('/tahoe/places.webp');background-size:201% 201%;background-position:var(--scene);
+  background-image:var(--print);background-size:cover;background-position:center;
   --edge:10%;
 }
 .th .pg-cover-in img {
@@ -75,13 +77,13 @@
 .th #invoice,.th #how-i-built-it {scroll-margin-top:var(--th-anchor)}
 .th-story-links {display:flex;flex-wrap:wrap;gap:0 clamp(12px,2vw,30px)}
 .th-story-links a:hover {text-underline-offset:.4em}
-.th .pg-cover .pg-cover-in.th-pilot {height:auto;aspect-ratio:auto;background:#10223b;color:#fff5e4;position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 2fr;align-items:center;padding:clamp(18px,3.4vw,60px);gap:3%}
-.th-pilot::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#08182a 2%,#0d2746c0 62%,#12234188),url(/tahoe/night.webp) 50% 58% / cover}
+.th .pg-cover .pg-cover-in.th-pilot {height:auto;aspect-ratio:auto;background:#2b0f14;color:#fff1dc;position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 2fr;align-items:center;padding:clamp(18px,3.4vw,60px);gap:3%}
+.th-pilot::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(98deg,#240a10e8 4%,#3a1216c4 40%,#5a1f1a5c 74%,#4a1a1a3d),var(--print) 50% 60% / cover}
 .th-review {max-width:29em}
-.th-review .th-label {color:#ffcf97}
+.th-review .th-label {color:#ffd08a}
 .th-review h2 {font:400 clamp(54px,5vw,84px)/1 var(--serif);letter-spacing:-.025em;margin:18px 0}
 .th-review>p:last-child {font-size:clamp(17px,1.35vw,23px);max-width:22em;letter-spacing:-.014em;line-height:1.44}
-.th-pilot .th-demo {height:clamp(470px,56svh,550px);position:relative;container-type:inline-size;background:#0a172de8;border-radius:17px;box-shadow:0 16px 70px #09152e70}
+.th-pilot .th-demo {height:clamp(470px,56svh,550px);position:relative;container-type:inline-size;background:#1f0b10f2;border-radius:17px;box-shadow:0 16px 70px #1a060a80}
 .th .pg-stats .big {font:400 clamp(39px,4.4vw,70px)/1 var(--serif);letter-spacing:-.02em}
 .th .pg-main .pg-facts dd {font-size:16px}
 .th .pg-meta,.th .pg-main .av-label,.th .pg-main .av-mono {font-size:13px}

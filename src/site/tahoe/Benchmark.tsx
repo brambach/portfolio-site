@@ -3,6 +3,7 @@ import { clamp, nudge, onScroll, reduced } from '../avenue/feel';
 import { strike } from './soundscape';
 import { impact, phase } from './swing/pose';
 import type { BallFrame } from './BallFlight';
+import Readout, { type Reader } from './swing/Readout';
 import Study from './swing/Study';
 import './swing/study.css';
 
@@ -20,7 +21,11 @@ export default function Benchmark({onBallFrame}:{onBallFrame?: BallFrame}) {
     replay.current = 0;
     seek(next);
   }, []);
+  const readout = useRef<Reader>(null);
+  const read = useCallback((t:number) => readout.current?.read(t), []);
   const previous = useRef(time);
+  // The golfer says which pose it's showing. The drawn study shows the time it's given.
+  useEffect(() => { if (!webgl) read(time); }, [read,time,webgl]);
   useEffect(() => {
     if (!webgl && previous.current < impact && time >= impact) strike();
     previous.current = time;
@@ -121,10 +126,14 @@ export default function Benchmark({onBallFrame}:{onBallFrame?: BallFrame}) {
   return <section className="th-motion" id="motion" aria-labelledby="th-motion" ref={stage} tabIndex={-1}>
     <div className="th-motion-frame">
       <div className="th-motion-layout th-wrap">
-        <h2 id="th-motion"><a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark <em>Motion</em></a></h2>
+        <div className="th-motion-words">
+          <h2 id="th-motion"><a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark <em>Motion</em></a></h2>
+          <p>Our golf app lets you practice at home, track range sessions and get feedback on your swing.</p>
+        </div>
+        <Readout ref={readout} start={time} />
         <figure className="th-study">
           {webgl ? ready && <Suspense fallback={null}>
-            <GolferStage time={time} interactive={true} sun={0.54} choreographed={true} onBallFrame={onBallFrame} onImpact={strike} onTimeChange={onTimeChange}/>
+            <GolferStage time={time} interactive={true} sun={0.54} choreographed={true} onBallFrame={onBallFrame} onImpact={strike} onTimeChange={onTimeChange} onPose={read}/>
           </Suspense> : <div className="th-inspect" role="slider" aria-label="Golf swing"
             aria-description="Left and right step through the swing. Up and down rotate the view. Enter replays it."
             aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(time*100)} aria-valuetext={phase(time)}
@@ -168,7 +177,7 @@ export default function Benchmark({onBallFrame}:{onBallFrame?: BallFrame}) {
             }}>
             <Study time={time} orbit={orbit}/>
           </div>}
-          <figcaption className="av-vh">An original 3D illustration using motion capture from the Carnegie Mellon Graphics Lab, golf study 64, funded by NSF EIA-0196217.</figcaption>
+          <figcaption className="av-vh">An original 3D illustration using motion capture from the Carnegie Mellon Graphics Lab, golf study 64, funded by NSF EIA-0196217. At the top of this swing the shoulders have turned 90 degrees and the hips 49.</figcaption>
         </figure>
       </div>
     </div>

@@ -3,8 +3,10 @@ import './edition.css';
 import './deck.css';
 import './gallery.css';
 import { Arrow } from '../avenue/Chrome';
+import { onScroll } from '../avenue/feel';
 import Pic from '../avenue/Pic';
 import Print from './Print';
+import { Monogram } from './Shared';
 import Monograph from '../studio/Monograph';
 import Chapter from './Chapter';
 import { WORK, workById, type Work as Project } from '../avenue/work';
@@ -41,16 +43,56 @@ function Viewer({project, close}: {project:Project; close:()=>void}) {
   </dialog>;
 }
 
+const REST = WORK.slice(FEATURED.length).filter(p => p.id !== 'arro');
+
 function Index({project, view}: {project:Project; view:()=>void}) {
   const content = <>
-    <Pic src={project.img} alt="" loading="lazy" sizes="94px" />
-    <span>{project.name}</span>
+    <Pic src={project.img} alt="" loading="lazy" sizes="112px" data-handover={project.id} />
+    <span data-handover-title={project.id}>{project.name}</span>
     <span>{project.line}</span>
     {project.href ? <span className="th-read-more">Read <Arrow /></span> : <span className="th-private">Preview <span aria-hidden="true">+</span></span>}
   </>;
   return <li id={'more-'+project.id}>
     {project.href ? <a href={project.href}>{content}</a> : <button type="button" onClick={view} aria-haspopup="dialog">{content}</button>}
   </li>;
+}
+
+/** The rest of the work: an index, and one proof beside it that shows the project you're on. The pointer or the keyboard
+ *  says which; otherwise it's the row nearest where you're reading. On a phone each row keeps its own picture. */
+function Rest({view}: {view: (p: Project) => void}) {
+  const [at, show] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
+  const held = useRef(false);
+  useEffect(() => {
+    let last = NaN;
+    return onScroll((y, vh) => {
+      if (held.current || y === last) return;
+      last = y;
+      const { top, bottom } = list.current!.getBoundingClientRect();
+      if (bottom < 0 || top > vh) return;
+      const row = Math.floor((vh * .46 - top) / (bottom - top) * REST.length);
+      return () => show(Math.min(REST.length - 1, Math.max(0, row)));
+    });
+  }, []);
+  const pick = (target: EventTarget) => {
+    const row = target instanceof Element && target.closest('li');
+    if (!row) return;
+    held.current = true;
+    show([...list.current!.children].indexOf(row));
+  };
+  return <div className="th-other">
+    <div className="th-aside">
+      <h3>More <em>work</em></h3>
+      <div className="th-proof" aria-hidden="true">
+        <div>{REST.map((p, i) => <Pic key={p.id} src={p.img} alt="" loading="lazy" sizes="(min-width: 1001px) 400px, 1px"
+          data-handover={p.id} data-on={i === at || undefined} />)}</div>
+      </div>
+    </div>
+    <ul ref={list} onPointerOver={e => { if (e.pointerType === 'mouse') pick(e.target); }}
+      onPointerLeave={() => { held.current = false; }} onFocus={e => pick(e.target)} onBlur={() => { held.current = false; }}>
+      {REST.map(p => <Index key={p.id} project={p} view={() => view(p)} />)}
+    </ul>
+  </div>;
 }
 
 const details = {
@@ -60,23 +102,22 @@ const details = {
   trace: ['Developer tool', 'Inside Trace'],
 } as const;
 
-function Feature({id, view}: {id: typeof FEATURED[number]; view: (p: Project) => void}) {
+function Feature({id, at, view}: {id: typeof FEATURED[number]; at: number; view: (p: Project) => void}) {
   const project = workById(id)!;
   const [category, action] = details[id];
   return <article className="th-edition" aria-labelledby={'title-'+id}>
-    <Print id={id}>
-      <span className="th-bevel" aria-hidden="true" />
-      <div className="th-caption">
+    <Print id={id}
+      lettering={<div className="th-lettering">
         <h3 id={'title-'+id} data-handover-title={id}>{project.name}</h3>
-        <span>{category}</span>
-      </div>
-      <p>{lines[id]}</p>
-      <div className="th-feature-actions">
+        <p>{lines[id]}</p>
         <a className="th-read" href={project.href}>{action} <Arrow dir="e"/></a>
+      </div>}
+      margin={<>
+        <span className="th-pencil">{at+1}/{FEATURED.length}<span>{category}</span></span>
         <button type="button" onClick={() => view(project)} aria-haspopup="dialog"
           aria-label={'Inspect plates for '+project.name}>Inspect plates</button>
-      </div>
-    </Print>
+        <span className="th-signed" aria-hidden="true"><Monogram /></span>
+      </>} />
   </article>;
 }
 
@@ -108,13 +149,10 @@ export default function Work() {
       <div className="th-series">
         <Chapter />
         <div className="th-editions" onFocus={revealPrint}>
-          {FEATURED.map(id => <Feature key={id} id={id} view={view}/>)}
+          {FEATURED.map((id, at) => <Feature key={id} id={id} at={at} view={view}/>)}
         </div>
       </div>
-      <div className="th-other">
-        <h3>More <em>work</em></h3>
-        <ul>{WORK.slice(FEATURED.length).filter(p=>p.id!=='arro').map(p => <Index key={p.id} project={p} view={() => view(p)} />)}</ul>
-      </div>
+      <Rest view={view} />
     </div>
     {open && <Viewer project={open} close={()=>view(null)} />}
   </section>;
