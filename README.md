@@ -2,14 +2,14 @@
 
 <a href="https://brycerambach.com"><img src="public/og/home-tahoe.jpg" alt="Bryce Rambach above a green 911 on the road overlooking Lake Tahoe at sunset" width="100%"></a>
 
-My portfolio opens on a stretch of road above Lake Tahoe. The light fades as you scroll. Tap the sun for another time of day, switch on the forest sounds, or click the car to take the wheel.
+My portfolio opens on a stretch of road above Lake Tahoe. The light fades as you scroll, and each project comes up the page as a screen print, inked one color at a time. Switch on the forest sounds, or go to [`/drive`](https://brycerambach.com/drive) and take the wheel.
 
 ## What's in it
 
 | Where | What it is |
 | --- | --- |
-| `/` | The lake, four illustrated project demos, and a collection of objects with handwritten notes. |
-| `/#work` | Try AI teammate, Psyche, Dervo and Trace with example data. The demos run locally in the browser. Two private projects have previews only. |
+| `/` | The lake at sunset, a golf swing with its shoulder and hip turn measured as you scroll, four projects as screen prints, more work, and the lake at night. |
+| `/#work` | AI teammate, Dervo, Psyche and Trace. Once a print is dry it plays one small scene from the project, then holds still. Two private projects have previews only. |
 | `/projects/<name>` | Eight project stories with a shared layout and their original examples, product screens and interactive studies. |
 | `/?edition=winter` | The earlier winter lake. Butterfly links with a seed still lead here. |
 | `/work` | The old road. Scrolling drives the 911 past a billboard per project, with the archive in the glovebox at the end. |
@@ -64,8 +64,9 @@ The race times and admin functions need Upstash/KV environment variables that ar
 
 | Path | What's there |
 | --- | --- |
-| `src/site/tahoe/` | The lake, illustrated work gallery, personal objects, shared navigation, 404 and story styles. |
-| `public/tahoe/` | Three aligned AI-generated lake illustrations, four landscape prints, and a transparent sheet of objects. Keep the sky, sun and car aligned when replacing them. Their hit areas live in `hero.css`. |
+| `src/site/tahoe/` | The lake, the golf swing, the screen prints, shared navigation, 404 and story styles. |
+| `src/site/tahoe/press/` | How the prints are made. `inks.json` names each print's inks and the order they go down, `press.ts` prints them with WebGL, and `Slips.tsx` holds the small scenes. |
+| `public/tahoe/` | Three aligned AI-generated lake illustrations, four landscape prints, and a transparent sheet of objects. Keep the sky, sun and car aligned when replacing them. `prints/` is cut from `places.webp`, so run `python3 scripts/cut-prints.py` again after changing the artwork or the inks. |
 | `src/site/avenue/` | Project data, stories and the interactive demos. |
 | `src/site/look.ts`, `src/site/SiteApp.tsx` | Theme choice and route handling. New routes also need rewrites in `vercel.json`. |
 | `src/site/meta.ts`, `public/og/` | Page metadata and link previews. |
@@ -74,4 +75,4 @@ The race times and admin functions need Upstash/KV environment variables that ar
 
 ## Licence
 
-No open-source licence is attached, so treat it as all rights reserved. The 3D, audio and texture assets carry their own terms, credited in the drive. If you want to reuse something, ask.
+No open-source licence is attached, so treat it as all rights reserved. The 3D, audio and texture assets carry their own terms, credited in the drive. The pencil lettering on the prints is a subset of Caveat, under the SIL Open Font License in `src/site/tahoe/press/pencil-OFL.txt`. If you want to reuse something, ask.

@@ -140,3 +140,25 @@ screen, and one snowball rolls the whole page down to be the snowman's head.
 With reduced motion it's Christmas Eve standing still: no falling snow and no snowball, the lights on, the snow
 already down on every panel, and tapping the tree still trims it. Without GSAP the caps are down and the snowman
 already has its head.
+
+## The lake (Tahoe)
+
+The look that's live, `src/site/tahoe`. It takes the oldest idea on the site at its word: **the page is printed in
+front of you, then it holds still.** Every project is a screen print, and the scroll pulls it.
+
+| Move | Verb | How |
+|---|---|---|
+| A print goes down one ink at a time, darks first and lights last | Scroll | `press/press.ts`. A plate stores which ink goes where, not a picture, so the edges stay sharp at any size. Scrolling back takes the inks off again |
+| The next sheet slides over the last, which sinks into the pile | Scroll | Sticky, with a small scale and a shade |
+| One scene per project: an invoice gets a yes, a Mac reports back, a choice is walked back through a town, a rule gets written down | Arrive | CSS in `press/slips.css`. Starts when the last ink is down, plays once, and is over inside four seconds. Come back from the project's page and it's already done |
+| Leaves, fog, lit windows and the swell | Drift | Twelve frames a second, and only on the sheet in front of you |
+| The light rakes across the ink as you move over it | Answer | Pointer only |
+| Shoulders and hips count along with the swing | Scroll | `swing/Readout.tsx` measures the same pose the golfer is drawn from, so the numbers can't drift from the picture |
+| On the 404, a ball skips and goes in the lake | Arrive | Once, through the water that's already there |
+
+All four prints share one WebGL context and each keeps its own canvas, because a phone only allows a few contexts. If
+frames start coming late the press prints a little softer until it keeps up. Without WebGL, or with reduced motion,
+every print is finished and nothing plays.
+
+One trap, since it cost the hero its mountains in Safari's engine: a picture draws nothing to a canvas while a
+`decode()` of it is running, even when it says it's complete. Check with `drawable()` in `lake/landscape.ts` first.
