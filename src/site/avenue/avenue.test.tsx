@@ -255,3 +255,17 @@ describe('The avenue words', () => {
     }
   });
 });
+
+describe('The demos’ styles', () => {
+  // Both live on one page: the playable Psyche up top and the case study under it. A bare .ps-node in the demo once
+  // turned the study's boxes into 44px circles and piled its diagram onto the next heading.
+  it('never reach a class the case studies use', () => {
+    const css = (f: string) => readFileSync(path.join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const named = (s: string) => new Set([...s.matchAll(/\.([a-z][\w-]*)/g)].map(m => m[1]));
+    const studies = new Set([...named(css('../block/psyche.css')), ...named(css('../block/teammate.css'))]);
+    const loose = [...css('demos/demos.css').matchAll(/(?:^|[{}])\s*([^{}@;]+)\{/g)]
+      .flatMap(m => m[1].split(',')).map(s => s.trim())
+      .filter(s => !/^\.(dm|th-demo|tm-phone)\b/.test(s) && [...named(s)].some(c => c.includes('-') && studies.has(c)));
+    expect(loose).toEqual([]);
+  });
+});
