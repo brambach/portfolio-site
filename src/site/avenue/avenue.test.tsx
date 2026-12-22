@@ -53,6 +53,26 @@ describe('The avenue home', () => {
     expect(document.activeElement).toBe(tune);
   });
 
+  it('closes on an Escape pressed the moment the sandbox opens', async () => {
+    await import('./sandbox/Sandbox');
+    render(<Home />);
+    const tune = screen.getByRole('button', { name: 'feel good to use' });
+    // The observer runs as soon as the open state lands, before the browser gets to anything queued behind it. The
+    // listener used to be queued there too, so an early Escape went nowhere, and the test above failed on a busy build.
+    const opened = new Promise<void>(done => {
+      const watch = new MutationObserver(() => {
+        if (tune.getAttribute('aria-expanded') !== 'true') return;
+        watch.disconnect();
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        done();
+      });
+      watch.observe(tune, { attributes: true, attributeFilter: ['aria-expanded'] });
+    });
+    act(() => tune.click());
+    await opened;
+    await vi.waitFor(() => expect(tune).toHaveAttribute('aria-expanded', 'false'), { timeout: 5000 });
+  });
+
   it('opens the command bar on Ctrl K or its key, runs a row, and gives focus back when it closes', async () => {
     await import('./palette/Palette');
     const write = vi.fn(() => Promise.resolve());

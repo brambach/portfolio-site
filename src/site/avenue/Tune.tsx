@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { onScroll, reduced, scrollToY } from './feel';
 import { offset, springCss, type Spring } from './spring';
@@ -114,8 +114,9 @@ export default function Tune({ label = TUNE }: { label?: string } = {}) {
     return () => cancelAnimationFrame(id);
   }, [open, ready]);
 
-  // Escape, a click outside, a scroll away, or a new window size.
-  useEffect(() => {
+  // Escape, a click outside, a scroll away, or a new window size. Before paint, so there's never a frame that looks
+  // open and doesn't hear the key.
+  useLayoutEffect(() => {
     if (!open) return;
     const key = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') hide(true); };
     const down = (e: PointerEvent) => {
