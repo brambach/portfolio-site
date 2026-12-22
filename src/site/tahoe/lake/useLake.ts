@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { landscape, nextFrame, prepareNight } from './landscape';
+import { drawable, landscape, nextFrame, prepareNight } from './landscape';
 import { mountLake } from './camera';
 
 export function useLake(light: 'sunset' | 'night') {
@@ -32,7 +32,7 @@ export function useLake(light: 'sunset' | 'night') {
         if (night && !mask.src) mask.src = '/tahoe/sunset.webp';
         // Yield before building the layers so Strict Mode can cancel its first mount.
         if (night) await Promise.all([image.decode(), mask.decode()]);
-        else if (image.complete && image.naturalWidth) await Promise.resolve();
+        else if (drawable(image)) await Promise.resolve();
         else await image.decode();
         if (request !== version) return;
         const art = night ? await prepareNight(image,mask) : landscape(image,mask);

@@ -9,6 +9,16 @@ function surface(w: number, h: number, read = false) {
   return canvas.getContext('2d', { willReadFrequently: read })!;
 }
 
+/** Whether a picture will really draw. In Safari's engine one that says it's complete still draws nothing while a
+ *  decode() of it is running, and the scroll light starts one as the page mounts. Cut from that, the hero has no ridge
+ *  and no road, and its lake is black. */
+export function drawable(image: HTMLImageElement) {
+  if (!image.complete || !image.naturalWidth) return false;
+  const c = surface(1, 1, true);
+  c.drawImage(image, 0, 0, 1, 1);
+  return c.getImageData(0, 0, 1, 1).data[3] > 0;
+}
+
 // The dark ink on the sunset plate gives us the individual needles and
 // gaps between branches.
 const silhouettes = new WeakMap<HTMLImageElement,HTMLCanvasElement>();
