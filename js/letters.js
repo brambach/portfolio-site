@@ -48,7 +48,7 @@ function bake(shapes, seed) {
   q.setTransform(k, 0, 0, -k, -LEFT * k, n + LOW * k); q.beginPath();
   const draw = p => { const s = p.getPoints(16); q.moveTo(s[0].x, s[0].y); for (const v of s) q.lineTo(v.x, v.y); q.closePath(); };
   for (const s of shapes) { draw(s); s.holes.forEach(draw); } q.fill('evenodd');
-  const px = q.getImageData(0, 0, n, n).data, ink = new Uint8Array(n * n); for (let i = 0; i < n * n; i++) ink[i] = px[i * 4 + 3] > 110;
+  const px = q.getImageData(0, 0, n, n).data, ink = new Uint8Array(n * n); for (let i = 0; i < n * n; i++) ink[i] = +(px[i * 4 + 3] > 110);
   const d = distance(ink, n), h = new Float32Array(n * n), w = 74 * k; // the edge rounds over 74 units
   for (let i = 0; i < n * n; i++) { const e = Math.min(1, Math.sqrt(d[i]) / w); h[i] = Math.sqrt(1 - (1 - e) ** 2) * w * .5; }
   blur(h, n, 2);
@@ -128,7 +128,7 @@ export function ends(ch, g) {
 }
 
 /** Tidy an extrusion: drop the back nobody sees, smooth the rounded edge, and put face and sides in separate groups. */
-export function finish(src, place = plainUV, bevel = 9.5) {
+export function finish(src, /** @type {(x: number, y: number) => number[]} */ place = plainUV, bevel = 9.5) {
   const P = src.attributes.position, N = src.attributes.normal, n = P.count, sum = new Map(), key = i => `${Math.round(P.getX(i) * 2)},${Math.round(P.getY(i) * 2)},${Math.round(P.getZ(i) * 2)}`;
   const flat = i => Math.abs(N.getZ(i)) > .999, front = [], side = [];
   src.computeBoundingBox(); const back = src.boundingBox.min.z;
@@ -156,7 +156,7 @@ export function finish(src, place = plainUV, bevel = 9.5) {
 }
 
 /** Every letter of a heading, with springs. */
-export function solidify(el, material, group, { depth, lastDotless = false } = {}) {
+export function solidify(el, material, group, { depth = 40, lastDotless = false } = {}) {
   const size = n => parseFloat(getComputedStyle(n.parentElement).fontSize), mid = document.documentElement.clientWidth / 2, near = 1 - depth / DIST, letters = [], lines = [], zk = depth / 204;
   let fs = 0;
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange();
@@ -166,7 +166,7 @@ export function solidify(el, material, group, { depth, lastDotless = false } = {
     range.setStart(node, i); range.setEnd(node, i + 1);
     const r = range.getClientRects()[0]; if (!r || !r.width) continue;
     const x = r.left + scrollX, base = r.top + scrollY + r.height * FONT.ascent / (FONT.ascent + FONT.descent);
-    if (lineY === null || Math.abs(base - lineY) > f * .3) { lineY = base; fs = Math.max(fs, f); line = { base, letters: [], fs: f }; lines.push(line); }
+    if (lineY === null || Math.abs(base - lineY) > f * .3) { lineY = base; fs = Math.max(fs, f); line = /** @type {any} */ ({ base, letters: [], fs: f }); lines.push(line); }
     const last = lastDotless && ch === 'i', g = glyph(ch, { dotless: last }), mesh = new THREE.Mesh(g.geo, material);
     mesh.castShadow = mesh.receiveShadow = true; group.add(mesh);
     // up: 0 is flat ink on the page, 1 is standing. y and z are how far it is pushed down and in.

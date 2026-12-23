@@ -16,6 +16,7 @@ function drift(w, h, d, seed) {
 }
 
 // name, high point in feet; from trails.yaml in the dryline repo
+/** @type {[string, number][]} */
 export const TRAILS = [['Mount Rose Summit', 10785], ['Mount Tallac', 9739], ['Castle Peak', 9109], ['Mr. Toad’s Wild Ride', 8954], ['Brockway to Martis Peak', 8736], ['Ellis Peak', 8730], ['Echo Lakes to Lake Aloha', 8337], ['Mount Judah Loop', 8243], ['Marlette Lake', 8168], ['Flume Trail', 8143], ['Big Meadow to Round Lake', 8117], ['Van Sickle', 7792], ['Donner Lake Rim', 7689], ['Five Lakes', 7579], ['Corral Trail', 7054], ['Eagle Lake', 7023], ['Page Meadows', 7002], ['Cascade Falls', 6927], ['Rubicon Trail', 6602], ['Sawtooth Trail', 6469]];
 
 export function posts(C) {
@@ -53,7 +54,7 @@ export function posts(C) {
       return busy;
     },
     draft(pen, note) {
-      const y = ft => foot - (ft - 6050) / (10785 - 6050) * tall; for (let ft = 6500; ft <= 10500; ft += 500) { pen.line(b.x - 6, y(ft), 2, b.x + b.w, y(ft), 2, ft % 1000 ? .8 : 1, ft % 1000 ? .22 : .5, ft % 1000 ? 5 : 0); if (ft % 1000 === 0 && !mobile) note('f' + ft, b.x + b.w, y(ft) - 18, `${ft.toLocaleString('en-US')} ft`, 'r'); }
+      const y = ft => foot - (ft - 6050) / (10785 - 6050) * tall; for (let ft = 6500; ft <= 10500; ft += 500) { pen.line(b.x - 6, y(ft), 2, b.x + b.w, y(ft), 2, ft % 1000 ? .8 : 1, ft % 1000 ? .22 : .5, ft % 1000 ? 5 : 0); if (ft % 1000 === 0 && !mobile && ft < 9500) note('f' + ft, b.x + b.w, y(ft) - 18, `${ft.toLocaleString('en-US')} ft`, 'r'); }
       list.forEach((p, k) => { const x = p.x - w / 2, h = p.h, t = foot + p.dip; pen.rect(x, t - h, w, h, d, 1.6, 1, p.is === 'u' ? 6 : 0); pen.line(x + w, t - h, d, x + w, t - h, 0, 1, .5); pen.line(x + w, t, d, x + w, t, 0, 1, .5); if (p.is === 's') for (let q = 0; q < 5; q++) pen.line(x + w * q / 5, t - h - 3, d, x + w * (q + 1) / 5, t - h - 3 - w * .28, d, 1.2, .9); if (p.is === 'm') for (let q = 0; q < 4; q++) pen.line(x + w * (q + .5) / 4, t - h + 5, d, x + w * (q + .5) / 4, t - h + 5 + w * (.2 + .3 * (q % 2)), d, 1.2, .9); note('l' + k, p.x, t - h - w * .55 - 14, WORD[p.is][0].toUpperCase(), 'c'); });
     },
   };

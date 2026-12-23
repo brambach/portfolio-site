@@ -20,8 +20,9 @@ import { createPen, lineMaterial, view as screen } from './pen.js';
 const root = document.documentElement; root.classList.remove('dead');
 const $ = s => document.querySelector(s), canvas = $('#gl');
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const keep = {}; // what a visitor changed, kept when the page is laid out again
-let stage, mat, C = null, wakeUp = () => {};
+/** @type {any} */ const keep = {}; // what a visitor changed, kept when the page is laid out again
+/** @type {any} */ let stage; /** @type {any} */ let mat; /** @type {any} */ let C = null;
+let wakeUp = () => {};
 const pointer = { x: 0, y: 0, cx: 0, cy: 0, on: false };
 const sound = createSound(), dock = createDock({ wake: () => wakeUp(), sound }), drawing = createDrawing({ wake: () => wakeUp(), sound });
 
@@ -32,7 +33,7 @@ function layout() {
   const R = mobile ? Math.max(9.5, W * .0305) : Math.min(27, Math.max(17, W * .0165)), group = new THREE.Group(); stage.scene.add(group);
   const box = s => { const r = $(s).getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
   const maxScroll = root.scrollHeight - vh;
-  C = { W, vh, mobile, dpr, R, z: R * 1.25, group, mat, box, still, keep, pointer, maxScroll, words: {}, wake: () => wakeUp(), note: (n, v) => sound.note(n, v) };
+  C = /** @type {any} */ ({ W, vh, mobile, dpr, R, z: R * 1.25, group, mat, box, still, keep, pointer, maxScroll, words: {}, wake: () => wakeUp(), note: (n, v) => sound.note(n, v), crack: v => sound.crack(v) });
   for (const el of document.querySelectorAll('.solid')) { const fs = parseFloat(getComputedStyle(el).fontSize); C.words[el.closest('[data-name]').dataset.name] = solidify(el, mat.blue, group, { depth: Math.max(fs * .19, R * 1.9), lastDotless: !!el.closest('#hi') }); }
   const m = box('.more'); C.gutter = mobile ? W - R - 5 : m.x + m.w / 2;
   C.machines = { swing: swing(C), messages: messages(C), minds: minds(C), abacus: abacus(C), loop: loop(C), curve: curve(C), posts: posts(C), cat: cat(C) };
@@ -42,9 +43,10 @@ function layout() {
   if (old) for (const [k, w] of Object.entries(C.words)) w.letters.forEach((l, i) => { l.up = l.on = old.words[k]?.letters[i]?.on ?? 0; });
   ball.scale.setScalar(R);
   C.at = {}; C.p = Math.min(maxScroll, scrollY); drawing.laid(C);
+  { const i = C.run.find(C.p), o = C.run.at(i, {}); for (const m of Object.values(C.machines)) m.update(i, time, .001, o); } // so nothing waits at the corner of the page
 }
 
-let ball, nib;
+let ball, nib, time = 0;
 function boot() {
   stage = createStage(canvas, { mobile: root.clientWidth <= 820 }); drawing.attach(stage);
   nib = createPen(lineMaterial('#1b3fb5'), 4000); nib.mesh.renderOrder = 5; stage.scene.add(nib.mesh);
@@ -55,7 +57,7 @@ function boot() {
 }
 
 // --- One frame ------------------------------------------------------------------------------------------------------
-let last = 0, prevI = 0, time = 0;
+let last = 0, prevI = 0;
 // The opening: the ball drops in, and where it lands is what knocks the name up off the page.
 const LAND = .62, BOUNCES = [[.40, 2.9], [.27, 1.25], [.17, .45]];
 let intro = 99, waiting = false, held = null;
@@ -155,7 +157,7 @@ if (C) {
   if (show) { intro = 0; waiting = true; }
   wakeUp(); await nap(60); await Promise.race([stage.renderer.compileAsync(stage.scene, stage.camera).catch(() => {}), nap(2500)]);
   await shown(); await opening.brim(); opening.open();
-  if (show) { waiting = false; wakeUp(); } else root.classList.remove('loading');
+  if (show) { waiting = false; wakeUp(); setTimeout(() => { if (scrollY < 30) drawing.wink(); }, 3600); } else root.classList.remove('loading');
 }
 
 // --- Touching things -------------------------------------------------------------------------------------------------
@@ -182,5 +184,5 @@ if (C) {
 }
 const SPRING = springCSS(), copy = (btn, text) => btn.addEventListener('click', async () => { sound.note(7, .8); sound.note(11, .7, .07); btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit'); let ok = true; try { await navigator.clipboard.writeText(text()); } catch { ok = false; } btn.textContent = ok ? 'Copied' : 'Select it instead'; clearTimeout(btn.t); btn.t = setTimeout(() => { btn.textContent = 'Copy'; }, 1600); });
 copy($('#copymail'), () => 'bryce.rambach@gmail.com'); copy($('#copy'), () => $('#bezier').textContent); copy($('#copyspring'), () => SPRING.css); $('#spring').textContent = SPRING.css.split(', ').slice(0, 4).join(', ') + ', …)';
-export const site = { get C() { return C; }, get stage() { return stage; }, frame, wake: () => wakeUp(), stop() { cancelAnimationFrame(raf); raf = 1; } };
+export const site = { drawing, get C() { return C; }, get stage() { return stage; }, frame, wake: () => wakeUp(), stop() { cancelAnimationFrame(raf); raf = 1; } };
 window.site = site; window.ready = true;

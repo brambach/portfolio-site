@@ -51,7 +51,7 @@ export class Run {
   line(x, y, rail, z) { const { px: a, py: b } = this; return this.curve([a + (x - a) / 3, b + (y - b) / 3, a + (x - a) * 2 / 3, b + (y - b) * 2 / 3, x, y], rail, z); }
 
   /** Roll across the tops of a line of letters. Where the outline drops away the ball flies, on the arc it would really take. */
-  over(line, dir, { from = -Infinity, to = Infinity, land = false, word } = {}) {
+  over(line, dir, { from = -Infinity, to = Infinity, land = false, word = '' } = {}) {
     const e = tops(line, this.R).filter(p => p[0] >= from && p[0] <= to), k = this.sag, reach = Math.ceil(190 / 3);
     if (dir < 0) e.reverse();
     const arc = e.map(([x, y], i) => { let m = y; for (let j = Math.max(0, i - reach); j < Math.min(e.length, i + reach); j++) { const d = e[j][0] - x, v = e[j][1] + k * d * d; if (v < m) m = v; } return [x, m]; });

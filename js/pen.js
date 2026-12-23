@@ -12,14 +12,14 @@ export function lineMaterial(color, o = {}) {
       void main() {
         vec4 p = projectionMatrix * modelViewMatrix * vec4(a, 1.), q = projectionMatrix * modelViewMatrix * vec4(b, 1.);
         vec2 s = p.xy / p.w * view.xy * .5, t = q.xy / q.w * view.xy * .5, d = t - s; float l = length(d); d = l > .0001 ? d / l : vec2(1., 0.);
-        float w = pen.x * .5 + .75; vec2 at = mix(s, t, position.x) + d * (position.x * 2. - 1.) * pen.x * .3 + vec2(-d.y, d.x) * position.y * w;
-        vPen = pen; vAt = vec2(position.x * l, position.y * w); vLen = l;
+        float w = pen.x * .5 + .75, e = pen.x * (pen.z < 0. ? .5 : .3); vec2 at = mix(s, t, position.x) + d * (position.x * 2. - 1.) * e + vec2(-d.y, d.x) * position.y * w;
+        vPen = pen; vAt = vec2(position.x * l + (position.x * 2. - 1.) * e, position.y * w); vLen = l;
         gl_Position = vec4(at / view.xy * 2., mix(p.z / p.w, q.z / q.w, position.x), 1.);
       }`,
     fragmentShader: `
       uniform vec3 view, ink, hot; uniform float fade; varying vec4 vPen; varying vec2 vAt; varying float vLen;
       void main() {
-        float edge = smoothstep(vPen.x * .5 + .5 / view.z, vPen.x * .5 - .5 / view.z, abs(vAt.y));
+        float off = vPen.z < 0. ? length(vec2(max(0., max(-vAt.x, vAt.x - vLen)), vAt.y)) : abs(vAt.y), edge = smoothstep(vPen.x * .5 + .5 / view.z, vPen.x * .5 - .5 / view.z, off);
         if (vPen.z > .5) edge *= smoothstep(.0, .8, vPen.z * .56 - abs(mod(vAt.x, vPen.z) - vPen.z * .5) * 1.);
         gl_FragColor = vec4(mix(ink, hot, vPen.w), edge * vPen.y * fade); if (gl_FragColor.a < .004) discard;
       }`,

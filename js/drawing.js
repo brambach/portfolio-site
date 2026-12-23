@@ -2,7 +2,7 @@
 // One control cuts a hole and the hole can grow to the size of the window. Everything on the sheet is measured from the
 // same numbers that draw the page, at the moment you're looking at it.
 import * as THREE from 'three';
-import { createPen, lineGeometry, lineMaterial, view } from './pen.js';
+import { createPen, lineMaterial, view } from './pen.js';
 import { ends } from './letters.js';
 
 const SHEET = '#2144b8', PAPER = '#f3efe6', LINE = '#e6ebf6';
@@ -10,7 +10,8 @@ const SHEET = '#2144b8', PAPER = '#f3efe6', LINE = '#e6ebf6';
 export function createDrawing({ wake, sound }) {
   const $ = s => document.querySelector(s), root = document.documentElement, btn = $('#draw'), notes = $('#notes'), plate = $('#plate'), under = [...document.querySelectorAll('.under')], theme = $('meta[name=theme-color]');
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let stage = null, C = null, pen = null, hole = null, ink = null, marks = null, built = null, wiping = false;
+  /** @type {any} */ let stage = null; /** @type {any} */ let C = null;
+  let winked = false, pen = null, hole = null, ink = null, marks = null, built = null, wiping = false;
   const s = { on: false, r: 0, v: 0, x: 0, y: 0, lens: false, t: 1, from: 0, to: 0, held: 0 };
   const far = () => Math.hypot(Math.max(s.x, innerWidth - s.x), Math.max(s.y, innerHeight - s.y)) + 60;
 
@@ -40,7 +41,7 @@ export function createDrawing({ wake, sound }) {
   const cover = () => { const c = `circle(${Math.max(0, s.r).toFixed(1)}px at ${s.x.toFixed(1)}px ${s.y.toFixed(1)}px)`; for (const u of under) u.style.clipPath = c; };
 
   function go(on, x, y) {
-    if (!stage || !C) return;
+    if (!stage || !C) return; winked = true;
     if (x !== undefined) { s.x = x; s.y = y; }
     s.on = on; s.lens = false; build(); btn.setAttribute('aria-pressed', on); root.classList.toggle('drafting', on);
     if (!wiping) { root.classList.remove('drawn'); if (!on) s.r = far(); } 
@@ -78,7 +79,11 @@ export function createDrawing({ wake, sound }) {
   }
 
   return {
-    attach, toggle, get on() { return s.on; }, get seen() { return s.r > 0; }, get wiping() { return wiping; },
+    attach, toggle,
+    /** Once, at the start: the ball lets you see there's something under the paper. */
+    wink() { if (still || winked || s.on || s.lens || s.r > 0 || !C?.ball) return; winked = true; build(); s.x = C.ball.x + C.R * 2; s.y = C.ball.y + C.R * 3; s.from = 0; s.to = C.mobile ? 74 : 132; s.t = 0; wake(); setTimeout(() => { if (s.on || s.lens || down) return; s.from = s.r; s.to = 0; s.t = 0; wake(); }, 1900); },
+    /** Hold the hole open at one size, for taking pictures. */
+    peek(x, y, r) { build(); s.x = s.tx = x; s.y = s.ty = y; s.from = s.to = s.r = r; s.t = 1; s.on = false; s.lens = false; }, get on() { return s.on; }, get seen() { return s.r > 0; }, get wiping() { return wiping; },
     /** Called when the page has been laid out again. */
     laid(c) { C = c; built = null; if (s.r > 0) build(); },
     /** Before the frame: how big is the hole. */
@@ -110,7 +115,7 @@ export function createDrawing({ wake, sound }) {
       for (const [k, m] of Object.entries(C.machines)) if (m.draft && (!m.b || (m.b.y < y1 + 200 && m.b.y + m.b.h > y0 - 200))) m.draft(pen, (key, ...r) => note(k + key, ...r), i, at);
       pen.end(); for (const [k, n] of pool) if (!used.has(k) && !n.hidden) n.hidden = true;
       times[ti] = speed.gap; ti = (ti + 1) % times.length; work += (speed.work - work) * .1;
-      if (s.on && ++tick % 6 === 0) { graph(); put('sheet', speed.sheet); put('ms', `${work.toFixed(1)} ms of work a frame`); put('ball', `${Math.round(v).toLocaleString('en-US')} px/s`); put('at', `${Math.round(scrollY).toLocaleString('en-US')} px down`); }
+      if (s.on && ++tick % 6 === 0) { graph(); put('sheet', speed.sheet); put('ms', `${work.toFixed(1)} ms a frame`); }
     },
   };
   // What each word is measured by: how wide, how deep, and the spring in whichever letter is moving most.

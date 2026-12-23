@@ -6,7 +6,7 @@ export function loop(C) {
   const said = [...document.querySelectorAll('.said li')], hub = document.querySelector('.hub'), rule = document.querySelector('.rule'), tally = document.querySelector('#tally'), me = C.keep.trace ??= { out: false, n: 3 };
   hub.style.left = `${cx - b.x}px`; hub.style.top = `${cy - b.y}px`;
   const m = R * .7, marble = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), mat.bone), rr = r + R - m, z = C.z + R * 1.7 * 1.5; marble.castShadow = marble.receiveShadow = true; marble.visible = false; C.group.add(marble); let a = 0, w = 0, size = 0;
-  const count = () => { const t = me.out ? `Said ${me.n} times` : 'Not said again since'; if (tally._t !== t) tally.textContent = tally._t = t; rule.setAttribute('aria-pressed', !me.out); hub.classList.toggle('torn', me.out); };
+  const count = () => { const t = me.out ? `Said ${me.n} times` : 'Not said since. Tap it to take it out.'; if (tally._t !== t) tally.textContent = tally._t = t; rule.setAttribute('aria-pressed', String(!me.out)); hub.classList.toggle('torn', me.out); };
   rule.onclick = () => { me.out = !me.out; if (me.out) { a = 0; w = 0; me.n = 3; } C.note(me.out ? 2 : 9, .9); count(); C.wake(); }; count();
   return {
     b, cx, cy, r,

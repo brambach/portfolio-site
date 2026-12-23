@@ -17,7 +17,7 @@ function unpack({ PARTS, DATA }) {
 }
 
 export function cat(C) {
-  const word = C.words.comehome, H = word.lines[0], { R, mat, mobile } = C, S = word.fs * (mobile ? 2.05 : 1.82);
+  const word = C.words.comehome, H = word.lines[0], { mat, mobile } = C, S = word.fs * (mobile ? 2.05 : 1.82);
   const seatX = H.letters[0].x + S * (mobile ? .5 : .52), seatY = H.base - word.fs * .508, stop = seatX + S * .435;
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(), arm = new THREE.Group(); root.add(body); body.add(head, arm);
   const mesh = g => { const m = new THREE.Mesh(g, mat.fur); m.castShadow = m.receiveShadow = true; return m; };
@@ -42,7 +42,7 @@ export function cat(C) {
     for (let i = 0; i <= RINGS; i++) {
       const u = i / RINGS; line.getPoint(u, c); line.getTangent(u, t0); n0.crossVectors(up, t0).normalize(); b0.crossVectors(t0, n0);
       const r = (.047 - .012 * u) * (u > .94 ? Math.sqrt(Math.max(0, 1 - ((u - .94) / .06) ** 2)) : 1);
-      for (let j = 0; j <= SIDES; j++) { const a = j / SIDES * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), o = (i * (SIDES + 1) + j) * 3; for (const [q, v] of [[0, 'x'], [1, 'y'], [2, 'z']]) { const m = n0[v] * x + b0[v] * y; tn[o + q] = m; tp[o + q] = c[v] + m * r; } }
+      for (let j = 0; j <= SIDES; j++) { const a = j / SIDES * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), o = (i * (SIDES + 1) + j) * 3; for (const [q, v] of /** @type {[number, 'x' | 'y' | 'z'][]} */ ([[0, 'x'], [1, 'y'], [2, 'z']])) { const m = n0[v] * x + b0[v] * y; tn[o + q] = m; tp[o + q] = c[v] + m * r; } }
     }
     tg.attributes.position.needsUpdate = tg.attributes.normal.needsUpdate = true;
   }
@@ -55,7 +55,7 @@ export function cat(C) {
   let prints = seen.length ? trail() : [];
   const says = () => { const n = seen.length; told.textContent = n === 0 ? 'Tap where you think you saw her.' : n === 1 ? 'One sighting. That’s a place.' : n === 2 ? 'Two sightings. That’s a direction.' : `${n} sightings. That’s a trail home.`; }; says();
   field.onclick = e => { if (seen.length >= 6) seen.length = 0; const q = field.getBoundingClientRect(); seen.push([(e.clientX - q.left) / q.width || .5, (e.clientY - q.top) / q.height || .5]); prints = trail(); walk = 0; s.pet = 0; look = 3; C.note(4 + seen.length * 2, .8); says(); C.wake(); };
-  let look = 0; const paw = (nib, [x, y, h, side], a) => { const c = Math.cos(h), n = Math.sin(h), at = (u, v) => [x + c * u - n * (v + side * 5), y + n * u + c * (v + side * 5)], dot = (u, v, w) => { const p = at(u - .6, v), q = at(u + .6, v); nib.line(...p, 3, ...q, 3, w, a); }; dot(-1.5, 0, 7.5); dot(5, -4.3, 3.2); dot(7.2, -1.5, 3.4); dot(7.2, 1.5, 3.4); dot(5, 4.3, 3.2); };
+  let look = 0; const paw = (nib, /** @type {any} */ [x, y, h, side], a) => { const c = Math.cos(h), n = Math.sin(h), at = (u, v) => [x + c * u - n * (v + side * 5), y + n * u + c * (v + side * 5)], dot = (u, v, w) => { const p = at(u - .6, v), q = at(u + .6, v); nib.line(...p, 3, ...q, 3, w, a, -1); }; dot(-1.5, 0, 7.5); dot(5, -4.3, 3.2); dot(7.2, -1.5, 3.4); dot(7.2, 1.5, 3.4); dot(5, 4.3, 3.2); };
   const btn = document.querySelector('#boots'), hb = document.querySelector('#comehome').getBoundingClientRect(); Object.assign(btn.style, { left: `${seatX - S * .36 - hb.left - scrollX}px`, top: `${seatY - S * 1.0 - hb.top - scrollY}px`, width: `${S * .72}px`, height: `${S}px` }); btn.hidden = false;
   const box = { x: seatX - S * .45, y: seatY - S, w: S * .9, h: S * 1.4 };
   return {
@@ -63,11 +63,11 @@ export function cat(C) {
     thread(nib) { const n = Math.min(prints.length, walk); for (let k = 0; k < n; k++) paw(nib, prints[k], Math.min(1, walk - k) * .92); }, seatX, seatY, ambient: true,
     pet() { s.pet = 1.6; },
     drawn(add, ink) { // her mesh, with the far side hidden the way a draughtsman would leave it out
-      const go = G => { for (const [k, to] of [['body', body], ['head', head], ['arm', arm]]) { const h = new THREE.Mesh(G[k], new THREE.MeshBasicMaterial({ color: 0x214bb3, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, toneMapped: false })), l = new THREE.LineSegments(new THREE.WireframeGeometry(G[k]), new THREE.LineBasicMaterial({ color: 0xe6ebf6, transparent: true, opacity: .34, toneMapped: false })); h.renderOrder = 15; l.renderOrder = 16; add(h); add(l); to.add(h, l); } C.wake(); }; void ink; (parts ? Promise.resolve(parts) : callBoots()).then(go);
+      const go = G => { for (const [k, to] of /** @type {[string, THREE.Group][]} */ ([['body', body], ['head', head], ['arm', arm]])) { const h = new THREE.Mesh(G[k], new THREE.MeshBasicMaterial({ color: 0x214bb3, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, toneMapped: false })), l = new THREE.LineSegments(new THREE.WireframeGeometry(G[k]), new THREE.LineBasicMaterial({ color: 0xe6ebf6, transparent: true, opacity: .34, toneMapped: false })); h.renderOrder = 15; l.renderOrder = 16; add(h); add(l); to.add(h, l); } C.wake(); }; void ink; (parts ? Promise.resolve(parts) : callBoots()).then(go);
       const t = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', tg.attributes.position), new THREE.LineBasicMaterial({ color: 0xe6ebf6, transparent: true, opacity: .5, toneMapped: false })), q = []; for (let i = 0; i < RINGS; i++) for (let j = 0; j < SIDES; j++) { const a = i * (SIDES + 1) + j; q.push(a, a + 1, a, a + SIDES + 1); } t.geometry.setIndex(q); t.frustumCulled = false; t.renderOrder = 16; add(t); body.add(t);
     },
     draft(pen, note, i, o) {
-      const hx = seatX + S * .12, hy = seatY - S * .84, d = Math.hypot(o.x - hx, o.y - hy); if (d < S * 3.4) { pen.line(hx, hy, S * .25, o.x, o.y, o.z, 1.2, .9, 7); note('see', (hx + o.x) / 2, (hy + o.y) / 2 - 20, `${Math.round(d)} px away`, 'c'); }
+      const hx = seatX + S * .12, hy = seatY - S * .84, d = Math.hypot(o.x - hx, o.y - hy); if (d < S * 2.2 && i > C.run.marks.cat - 420) { pen.line(hx, hy, S * .25, o.x, o.y, o.z, 1.2, .9, 7); note('see', (hx + o.x) / 2, (hy + o.y) / 2 - 20, `${Math.round(d)} px away`, 'c'); }
       if (parts) note('tri', seatX - S * .2, seatY - S * 1.12, `Boots, ${Math.round(['body', 'head', 'arm'].reduce((n, k) => n + parts[k].index.count / 3, 0)).toLocaleString('en-US')} triangles`); this.thread(pen);
     },
     update(i, t, dt, o) {

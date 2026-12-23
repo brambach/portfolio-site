@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { BALL, golfer, measure, speeds, TIMES } from '../golfer.js';
 
 const { top: T1, impact: T2, finish: T3 } = TIMES, STROBE = 58;
-const limb = new THREE.LatheGeometry([[.001, 0], [.7, .001], [.92, .12], [1, .34], [.86, .66], [.66, .97], [.6, .999], [.001, 1]].map(p => new THREE.Vector2(...p)), 18), rod = new THREE.CylinderGeometry(1, 1, 1, 8), orb = new THREE.SphereGeometry(1, 26, 18);
+const limb = new THREE.LatheGeometry([[.001, 0], [.7, .001], [.92, .12], [1, .34], [.86, .66], [.66, .97], [.6, .999], [.001, 1]].map(([x, y]) => new THREE.Vector2(x, y)), 18), rod = new THREE.CylinderGeometry(1, 1, 1, 8), orb = new THREE.SphereGeometry(1, 26, 18);
 for (const g of [limb, rod, orb]) g.userData.shared = true;
 const SPEED = speeds(120);
 
@@ -23,16 +23,16 @@ export function swing(C) {
   const stick = (im, p, c, r, k = 1) => { v3(A, p); v3(B, c); V.subVectors(B, A); const l = V.length() || 1; q.setFromUnitVectors(Y, V.divideScalar(l)); const mid = im === limbs ? A : A.addScaledVector(V, l / 2); m4.compose(mid, q, s3.set(r * S, l, r * S * k)); im.setMatrixAt(im.count++, m4); };
   const ball = (im, p, r, c) => { v3(A, p); m4.makeScale(r * S, r * S, r * S).setPosition(A); im.setMatrixAt(im.count, m4); if (c) im.setColorAt(im.count, c); im.count++; };
   const egg = (p, ex, ey, r, c) => { // an ellipsoid facing the way the body does
-    const o = at(p), e = v => { const w = at([p[0] + v[0], p[1] + v[1], p[2] + v[2]]); return [w[0] - o[0], -(w[1] - o[1]), (w[2] - o[2]) / DEEP]; }; X.set(...e(ex)).normalize(); V.set(...e(ey)).normalize(); Z.crossVectors(X, V).normalize(); V.crossVectors(Z, X);
+    const o = at(p), e = v => { const w = at([p[0] + v[0], p[1] + v[1], p[2] + v[2]]); return [w[0] - o[0], -(w[1] - o[1]), (w[2] - o[2]) / DEEP]; }; X.fromArray(e(ex)).normalize(); V.fromArray(e(ey)).normalize(); Z.crossVectors(X, V).normalize(); V.crossVectors(Z, X);
     basis.makeBasis(X.multiplyScalar(r[0] * S), V.multiplyScalar(r[1] * S), Z.multiplyScalar(r[2] * S)); basis.elements[2] *= .8; basis.elements[6] *= .8; basis.elements[10] *= .8; basis.setPosition(o[0], -o[1], o[2]); orbs.setMatrixAt(orbs.count, basis); orbs.setColorAt(orbs.count++, c);
   };
-  const BACK = 22, trail = Array.from({ length: STROBE }, (_, i) => golfer(i < BACK ? T1 * (i + .5) / BACK : T1 + (T3 - T1) * (i - BACK + .5) / (STROBE - BACK))); let G = golfer(0), dressed = '', fine = null;
+  const BACK = 22, trail = Array.from({ length: STROBE }, (_, i) => golfer(i < BACK ? T1 * (i + .5) / BACK : T1 + (T3 - T1) * (i - BACK + .5) / (STROBE - BACK))); let G = golfer(0), dressed = -1, fine = null;
   const BONES = g => [[g.HL, g.KL, .042], [g.HR, g.KR, .042], [g.KL, g.AL, .034], [g.KR, g.AR, .034], [g.SL, g.EL, .029], [g.SR, g.ER, .029], [g.EL, g.gl, .025], [g.ER, g.gr, .025]];
 
   function pose(t) {
     G = golfer(t); for (const im of [limbs, orbs, club, ghosts, dots]) im.count = 0;
-    const L = (a, c, r) => stick(limbs, a, c, r), J = (p, r) => ball(orbs, p, r, BLUE);
-    for (const k of BONES(G)) L(...k); L(G.C, G.skull, .024);
+    const L = (/** @type {any} */ [a, c, r]) => stick(limbs, a, c, r), J = (p, r) => ball(orbs, p, r, BLUE);
+    for (const k of BONES(G)) L(k); L([G.C, G.skull, .024]);
     for (const p of [G.KL, G.KR]) J(p, .0265); for (const p of [G.EL, G.ER]) J(p, .021); for (const p of [G.AL, G.AR]) J(p, .02); for (const p of [G.SL, G.SR]) J(p, .032); for (const p of [G.HL, G.HR]) J(p, .032); for (const p of [G.gl, G.gr]) J(p, .019);
     egg(G.C.map((v, i) => v - G.U[i] * .045), G.sx, G.U, [.1, .112, .07], WHITE); egg(G.pelvis.map((v, i) => v + G.U[i] * .008), G.hx, [0, 1, 0], [.09, .066, .068], WHITE); egg(G.mid.map((v, i) => v - G.U[i] * .012), G.sx, G.U, [.056, .05, .046], BLUE);
     egg(G.skull, [G.look[2], 0, -G.look[0]], [0, 1, 0], [.05, .066, .058], WHITE);
@@ -68,7 +68,7 @@ export function swing(C) {
   turn.onpointerup = turn.onpointercancel = () => { spin = null; turn.classList.remove('held'); C.wake(); };
 
   let last = -9, lastYaw = 9;
-  const say = () => { const m = measure(G); [m.shoulders, m.hips, m.wrist].forEach((v, i) => { const t = `${v}°`; if (read[i]._t !== t) read[i].textContent = read[i]._t = t; }); const k = me.shown < T1 * .5 ? 0 : me.shown < (T1 + T2) / 2 ? 1 : me.shown < T2 + .2 ? 2 : 3; if (dressed !== k) { dressed = k; marks.forEach((n, i) => n.classList.toggle('on', i === k)); } dial.setAttribute('aria-valuenow', Math.round(me.shown / T3 * 100)); dial.setAttribute('aria-valuetext', marks[k].textContent); };
+  const say = () => { const m = measure(G); [m.shoulders, m.hips, m.wrist].forEach((v, i) => { const t = `${v}°`; if (read[i]._t !== t) read[i].textContent = read[i]._t = t; }); const k = me.shown < T1 * .5 ? 0 : me.shown < (T1 + T2) / 2 ? 1 : me.shown < T2 + .2 ? 2 : 3; if (dressed !== k) { dressed = k; marks.forEach((n, i) => n.classList.toggle('on', i === k)); } dial.setAttribute('aria-valuenow', String(Math.round(me.shown / T3 * 100))); dial.setAttribute('aria-valuetext', marks[k].textContent); };
   return {
     b, tee: tee[0], ground: tee[1] - R + 1, z: zt,
     update(i, time, dt, ob) {

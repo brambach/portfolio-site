@@ -34,7 +34,7 @@ export function messages(C) {
   let y = b.y + R * (mobile ? 4 : 5);
   for (let i = 0; i < 3; i++) { const m = { i, y, up: 0, v: 0, dip: 0, vd: 0, tilt: 0, vt: 0 }; paint(m, i === 0 ? ASK : i === 1 ? REPLY[me.say][0] : last()); out.push(m); y += m.h + Math.max(R * 2.5, gap - m.h); }
   const bar = document.querySelector('.replies'), btns = [...bar.querySelectorAll('[data-say]')], undo = bar.querySelector('#undo'), law = document.querySelector('#law'), end = out[2].y + out[2].h + (mobile ? 26 : 30); bar.style.top = `${end - b.y}px`;
-  const show = () => { btns.forEach(n => n.setAttribute('aria-pressed', n.dataset.say === me.say)); undo.hidden = !(me.say !== 'hold' && me.state === 'wait'); law.textContent = REPLY[me.say][3]; };
+  const show = () => { btns.forEach(n => n.setAttribute('aria-pressed', String(n.dataset.say === me.say))); undo.hidden = !(me.say !== 'hold' && me.state === 'wait'); law.textContent = REPLY[me.say][3]; };
   const drop = m => { m.up = 0; m.v = 0; m.vd = 0; };
   for (const n of btns) n.onclick = () => { me.say = n.dataset.say; me.left = 30; me.state = 'wait'; me.mine = true; paint(out[1], REPLY[me.say][0]); paint(out[2], last()); drop(out[1]); drop(out[2]); out[2].wait = .34; C.note(3, .8); show(); C.wake(); };
   undo.onclick = () => { me.state = 'undone'; paint(out[2], last()); drop(out[2]); C.note(1, .9); show(); C.wake(); }; show();
@@ -56,9 +56,9 @@ export function messages(C) {
       return busy;
     },
     draft(pen, note) {
-      for (const m of out) { const x = m.cx - m.fw / 2, y = m.y + m.dip; pen.rect(x, y, m.fw, m.h, depth, 1.6, 1); pen.rect(x, y, m.fw, m.h, 0, 1, .35); const l = m.text; note('t' + m.i, x + 14, y + m.h / 2 - 9, l.length > 30 ? l.slice(0, 28) + '…' : l); }
+      for (const m of out) { const x = m.cx - m.fw / 2, y = m.y + m.dip; pen.rect(x, y, m.fw, m.h, depth, 1.6, 1); pen.rect(x, y, m.fw, m.h, 0, 1, .35); const l = [['asks about 1 invoice'], me.say === 'hold' ? ['no'] : me.say === 'send' ? ['yes'] : ['yes, with 1 change'], [me.state === 'undone' ? 'nothing sent' : me.say === 'hold' ? 'stays a draft' : 'that invoice, nothing else']][m.i][0]; note('t' + m.i, x + 14, y + m.h / 2 - 9, l); }
       const [a, c, d] = out, ax = a.cx + a.fw / 2, cy = c.y + c.h / 2; pen.line(c.cx - c.fw / 2, cy, depth, ax - 30, cy, depth, 1.6, 1); pen.line(ax - 30, cy, depth, ax - 30, a.y + a.h, depth, 1.6, 1); pen.circle(ax - 30, a.y + a.h, depth, 4, 1.4, 1, 0, 12);
-      note('k', ax - 38, cy - 22, me.say === 'hold' ? 'no approval' : me.state === 'wait' ? '1 approval, unused' : '1 approval, spent', 'r'); if (me.say !== 'hold') { const w = d.fw, k = me.state === 'sent' ? 0 : me.left / 30, yy = d.y + d.h + 12, x = d.cx - w / 2; pen.line(x, yy, 2, x + w, yy, 2, 1, .4); pen.line(x, yy, 2, x + w * k, yy, 2, 3, 1); note('s', x + w + 10, yy - 8, me.state === 'undone' ? 'canceled' : `${me.left.toFixed(1)} s to cancel`); }
+      note('k', ax - 40, a.y + a.h + 8, me.say === 'hold' ? 'no approval' : me.state === 'wait' ? '1 approval, unused' : '1 approval, spent', 'r'); if (me.say !== 'hold') { const w = d.fw, k = me.state === 'sent' ? 0 : me.left / 30, yy = d.y + d.h + 12, x = d.cx - w / 2; pen.line(x, yy, 2, x + w, yy, 2, 1, .4); pen.line(x, yy, 2, x + w * k, yy, 2, 3, 1); note('s', x + w + 10, yy - 8, me.state === 'undone' ? 'canceled' : `${me.left.toFixed(1)} s to cancel`); }
     },
   };
 }

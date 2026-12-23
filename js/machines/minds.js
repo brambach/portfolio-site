@@ -109,12 +109,12 @@ export function minds(C) {
   function fill(p, h, T) {
     const c = h.c ?? [], up = c[1], own = c.length && c[0][0] === p.i && !up, last = c.at(-1);
     Q('h3').textContent = `${p.first} ${p.last}`; Q('.is').textContent = `${p.craft === 'child' ? `${p.age}, in ${p.town}` : `${p.age}, ${p.craft} in ${p.town}`}`;
-    Q('.creed').textContent = p.creed ? `“${p.creed}.”` : 'Too young to believe anything much.'; Q('.creed').hidden = false;
+    Q('.creed').textContent = p.creed ? `“${p.creed}.”` : 'Holds no core belief yet.'; Q('.creed').hidden = false;
     let y = ''; if (own) y = `<p>${esc(p.first)} was there, in year ${c[0][3]}:</p><p class="said">${esc(h.s[c[0][2]])}</p>`; else if (up) y = `<p>${esc(up[1])} told ${esc(p.first)}, in year ${c[0][3]}:</p><p class="said">${esc(h.s[c[0][2]])}</p>`; Q('.why').innerHTML = y;
     const b = Q('.back'); b.hidden = !up; if (up) b.textContent = c.length > 2 ? `Follow it back to ${last[1]}` : `Ask ${up[1]}`; b.onclick = () => walk(c, 1);
     Q('.trail').innerHTML = me.path.length ? me.path.map(n => `<li>${esc(n)}</li>`).join('') + `<li><b>${esc(p.first)}</b></li>` : '';
     const m = (h.m ?? []).slice(0, 4); Q('.fades').innerHTML = m.length ? `<h4>What ${esc(p.first)} remembers</h4>` + m.map(([s, yr, k, from]) => `<p style="--k:${(.16 + k / 100 * .84).toFixed(2)}">${esc(h.s[s])}<i>${from ? `from ${esc(from)}, ` : ''}year ${yr}${k < 22 ? ', nearly gone' : ''}</i></p>`).join('') : '';
-    Q('.did').innerHTML = h.a ? `<h4>What it made ${esc(p.first)} do</h4><p>Year ${h.a[0]}. ${esc(h.s[h.a[1]])}</p>${h.a.slice(2).map(s => `<p class="because">${esc(h.s[s])}</p>`).join('')}` : h.g ? `<h4>A grudge</h4><p>${esc(h.s[h.g[0]])}.</p><p class="because">${esc(h.s[h.g[1]])}</p>` : '';
+    Q('.did').innerHTML = h.a ? `<h4>What ${esc(p.first)} did, and why</h4><p>Year ${h.a[0]}. ${esc(h.s[h.a[1]])}</p>${h.a.slice(2).map(s => `<p class="because">${esc(h.s[s])}</p>`).join('')}` : h.g ? `<h4>A grudge</h4><p>${esc(h.s[h.g[0]])}.</p><p class="because">${esc(h.s[h.g[1]])}</p>` : '';
   }
   // Back along the chain, one head at a time, to whoever lived it.
   async function walk(c, k) {
@@ -130,7 +130,7 @@ export function minds(C) {
   const enter = (i, path) => { from = i; return visit(i, path); };
   function leave() { if (!el.classList.contains('in')) return; clearTimeout(stay); el.classList.remove('in'); card.hidden = true; me.i = -1; dead = null; me.last = -1; names.replaceChildren(); go(cx, b.y + H / 2, 1, null); C.wake(); }
   function believe(k) {
-    me.creed = me.creed === k ? -1 : k; [...list.querySelectorAll('button')].forEach((n, j) => n.setAttribute('aria-pressed', j === me.creed)); leave();
+    me.creed = me.creed === k ? -1 : k; [...list.querySelectorAll('button')].forEach((n, j) => n.setAttribute('aria-pressed', String(j === me.creed))); leave();
     if (me.creed >= 0 && town) { for (let i = 0; i < COUNT; i++) hold[i] = town.mask[i] >> k & 1; g.attributes.hold.needsUpdate = true; U.creed.value.z = 0; U.creed.value.w = 1; }
     C.note(4 + k, .8); C.wake();
   }

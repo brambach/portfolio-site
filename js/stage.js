@@ -112,7 +112,7 @@ function studio(renderer) {
   const pm = new THREE.PMREMGenerator(renderer);
   const t = pm.fromScene(s, 0.012, 0.1, 100).texture;
   pm.dispose();
-  s.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
+  s.traverse((/** @type {any} */ o) => { o.geometry?.dispose(); o.material?.dispose(); });
   return t;
 }
 
