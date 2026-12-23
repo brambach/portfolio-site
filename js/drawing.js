@@ -59,7 +59,7 @@ export function createDrawing({ wake, sound }) {
   btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
   btn.addEventListener('click', () => { if (btn.dataset.skip) { delete btn.dataset.skip; return; } toggle(); });
   function toggle() { const b = C?.ball ?? { x: innerWidth / 2, y: innerHeight / 2 }; go(!s.on, Math.min(innerWidth, Math.max(0, b.x)), Math.min(innerHeight, Math.max(0, b.y))); }
-  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return; if (e.key === 'd' || e.key === 'D') toggle(); else if (e.key === 'Escape' && s.on) toggle(); });
+  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return; if (e.key === 'd' || e.key === 'D') toggle(); else if (e.key === 'Escape' && s.on && $('#index-list').hidden) toggle(); });
 
   // --- Notes: small type that follows what it measures
   const pool = new Map(); let used = new Set();
@@ -106,7 +106,7 @@ export function createDrawing({ wake, sound }) {
     draw(i, at, ball, speed) {
       if (!(s.r > 0) || !C) return; const { run, R, vh, W } = C, y0 = scrollY - 90, y1 = scrollY + vh + 90; used = new Set(); pen.begin();
       // the whole route: solid where the ball has been, dashed where it's going, and an outline for every 26 px you scroll
-      let last = -1; for (let k = 3; k < run.n; k += 3) { const y = run.y[k]; if (y < y0 || y > y1 || run.w[k]) continue; pen.line(run.x[k - 3], run.y[k - 3], run.z[k - 3], run.x[k], y, run.z[k], k <= i ? 1.5 : 1.1, k <= i ? .95 : .55, k <= i ? 0 : 0); }
+      let last = -1; for (let k = 3; k < run.n; k += 3) { const y = run.y[k]; if (y < y0 || y > y1 || run.w[k]) continue; pen.line(run.x[k - 3], run.y[k - 3], run.z[k - 3], run.x[k], y, run.z[k], k <= i ? 1.5 : 1.1, k <= i ? .95 : .55); }
       const a = Math.max(0, C.p - vh * 1.1), b = Math.min(C.maxScroll, C.p + vh * 1.1); for (let p = Math.ceil(a / 26) * 26; p < b; p += 26) { const k = Math.round(run.find(p)); if (k === last || run.y[k] < y0 || run.y[k] > y1) continue; if (last >= 0 && Math.hypot(run.x[k] - run.x[last], run.y[k] - run.y[last]) < 3) continue; last = k; pen.circle(run.x[k], run.y[k], run.z[k], R, .9, k < i ? .42 : .2, 0, 22); }
       pen.circle(ball.x, ball.y, at.z, ball.r, 2, 1, 1, 40); const c = Math.cos(-at.roll), n = Math.sin(-at.roll); pen.line(ball.x - c * ball.r, ball.y - n * ball.r, at.z, ball.x + c * ball.r, ball.y + n * ball.r, at.z, 1.3, 1, 0, 1);
       const v = Math.hypot(at.vx, at.vy); if (v > 30) { const f = Math.min(150, v * .11) / v, ex = ball.x + at.vx * f, ey = ball.y + at.vy * f, h = Math.atan2(at.vy, at.vx); pen.line(ball.x, ball.y, at.z, ex, ey, at.z, 1.8, 1, 0, 1); for (const d of [2.6, -2.6]) pen.line(ex, ey, at.z, ex + Math.cos(h + d) * 9, ey + Math.sin(h + d) * 9, at.z, 1.8, 1, 0, 1); }

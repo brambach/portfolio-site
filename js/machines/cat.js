@@ -85,12 +85,12 @@ export function cat(C) {
       // the paw: up, a pause to think about it, then the swat
       const u = C.still ? 0 : r.part('cat', 'catEnd', i), after = C.still ? 0 : Math.min(1, Math.max(0, (i - end) / 60)), lift = u < .55 ? sm(u / .55) : u < .84 ? 1 + Math.sin((u - .55) * 40) * .03 : 1, swat = u > .84 ? sm((u - .84) / .16) : 0;
       arm.rotation.z = (lift * 1.9 - swat * 1.28) * (1 - after); arm.rotation.y = -swat * .15 * (1 - after); arm.position.x = .155 + .03 * lift * (1 - after); body.rotation.z = -(lift * .035 + swat * .07) * (1 - after);
-      const breathe = Math.sin(t * 1.9) * .006; body.scale.set(1 - breathe * .6, 1 + breathe - happy * .02, 1 - breathe * .6);
-      s.next -= dt; if (s.next < 0) { s.blink = .16; s.next = 2.2 + Math.random() * 3.5; } s.blink = Math.max(0, s.blink - dt);
+      const breathe = C.still ? 0 : Math.sin(t * 1.9) * .006; body.scale.set(1 - breathe * .6, 1 + breathe - happy * .02, 1 - breathe * .6);
+      s.next -= C.still ? 0 : dt; if (s.next < 0) { s.blink = .16; s.next = 2.2 + Math.random() * 3.5; } s.blink = Math.max(0, s.blink - dt);
       const open = Math.max(.08, 1 - Math.max(happy * .95, s.blink ? Math.sin(s.blink / .16 * Math.PI) : 0));
       for (const [k, { e, pupil }] of eyes.entries()) { e.scale.set(1, open, 1); pupil.position.set(.0148, .001, (k ? 1 : -1) * .003); pupil.scale.set(1, 1.08, ball ? 1.02 : .78); }
       swish(C.still ? 0 : t * (ball ? 2.1 : 1), ball ? 1.25 : 1);
-      return true;
+      return !C.still || happy > .01;
     },
   };
 }

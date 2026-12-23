@@ -104,7 +104,11 @@ function frame(dt) {
 
   const grow = still ? 1 : run.part('hi', 'end', i), dot = c.words['Say hi'].letters.at(-1).dot, r = c.R + (dot.r * 1.04 - c.R) * grow * grow; // by the time it lands it is exactly a dot
   ball.scale.setScalar(r * (1 + nudge.y)); nudge.v += (-nudge.y * 420 - nudge.v * 14) * dt; nudge.y += nudge.v * dt; if (Math.abs(nudge.v) + Math.abs(nudge.y) > .002) busy = true;
-  if (grip) grip.style.transform = `translate3d(${Math.max(0, Math.min(c.W - 56, bx - 28))}px,${by - 28}px,0)`;
+  if (grip) {
+    grip.style.transform = `translate3d(${Math.max(0, Math.min(c.W - 56, bx - 28))}px,${by - 28}px,0)`;
+    const inside = Object.values(c.machines).some(({ b }) => b && bx > b.x - 20 && bx < b.x + b.w + 20 && by > b.y - 20 && by < b.y + b.h + 20) ? 'none' : ''; // over an instrument, your hand gets the instrument
+    if (grip.style.pointerEvents !== inside) grip.style.pointerEvents = inside;
+  }
   ball.position.set(bx, -by, at.z); ball.rotation.set(0, 0, 0); ball.rotateX(.5); ball.rotateY(.35); ball.rotateOnWorldAxis(Z, roll);
   for (const m of Object.values(c.machines)) if (!m.b || (m.b.y < view[1] + 300 && m.b.y + m.b.h > view[0] - 300)) { if (m.update(i, time, dt, at)) busy = true; }
   stage.lean.x += ((pointer.on ? pointer.cx / c.W - .5 : 0) - stage.lean.x) * Math.min(1, dt * 4); stage.lean.y += ((pointer.on ? .5 - pointer.cy / c.vh : 0) - stage.lean.y) * Math.min(1, dt * 4);
@@ -184,5 +188,5 @@ if (C) {
 }
 const SPRING = springCSS(), copy = (btn, text) => btn.addEventListener('click', async () => { sound.note(7, .8); sound.note(11, .7, .07); btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit'); let ok = true; try { await navigator.clipboard.writeText(text()); } catch { ok = false; } btn.textContent = ok ? 'Copied' : 'Select it instead'; clearTimeout(btn.t); btn.t = setTimeout(() => { btn.textContent = 'Copy'; }, 1600); });
 copy($('#copymail'), () => 'bryce.rambach@gmail.com'); copy($('#copy'), () => $('#bezier').textContent); copy($('#copyspring'), () => SPRING.css); $('#spring').textContent = SPRING.css.split(', ').slice(0, 4).join(', ') + ', …)';
-export const site = { drawing, get C() { return C; }, get stage() { return stage; }, frame, wake: () => wakeUp(), stop() { cancelAnimationFrame(raf); raf = 1; } };
+export const site = { drawing, replay() { intro = 0; for (const l of C.words['Bryce Rambach'].letters) l.up = l.vup = l.on = 0; }, get C() { return C; }, get stage() { return stage; }, frame, wake: () => wakeUp(), stop() { cancelAnimationFrame(raf); raf = 1; } };
 window.site = site; window.ready = true;
