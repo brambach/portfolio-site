@@ -115,7 +115,7 @@ export function createDrawing({ wake, sound }) {
       for (const [k, m] of Object.entries(C.machines)) if (m.draft && (!m.b || (m.b.y < y1 + 200 && m.b.y + m.b.h > y0 - 200))) m.draft(pen, (key, ...r) => note(k + key, ...r), i, at);
       pen.end(); for (const [k, n] of pool) if (!used.has(k) && !n.hidden) n.hidden = true;
       times[ti] = speed.gap; ti = (ti + 1) % times.length; work += (speed.work - work) * .1;
-      if (s.on && ++tick % 6 === 0) { graph(); put('sheet', speed.sheet); put('ms', `${work.toFixed(1)} ms a frame`); }
+      if (s.on && ++tick % 6 === 0) { graph(); put('sheet', speed.sheet); put('ms', `${work.toFixed(1)} ms of script a frame`); }
     },
   };
   // What each word is measured by: how wide, how deep, and the spring in whichever letter is moving most.

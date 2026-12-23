@@ -4,7 +4,7 @@ Plain HTML, CSS and JavaScript modules, with three.js vendored. There's no build
 
 ```bash
 python3 -m http.server 8000     # then open http://localhost:8000
-npm i --no-save typescript @types/three && npx tsc -p .   # type check
+npm i --no-save typescript@7 @types/three@0.180 && npx tsc -p .   # type check
 ```
 
 ## How it works
@@ -18,7 +18,7 @@ One CSS pixel is one world unit, and the page itself is the wall at z = 0. The b
 
 ## Where the data comes from
 
-- `assets/minds/`: one run of [Psyche](https://github.com/brambach/psyche), seed 11. Names, beliefs, memories, who told whom and the reasons are the engine's own records.
+- `assets/minds/`: one run of [Psyche](https://github.com/brambach/psyche), seed 11, stopped in year 348. Names, beliefs, memories, who told whom and the reasons are the engine's own records.
 - `js/season.js`: the calls [dryline](https://github.com/brambach/dryline) published each day, from its `data/lines` archive.
 - The bakery conversation, the agent runs and the pnpm corrections are made up. So is the golfer.
 
