@@ -15,7 +15,8 @@ import { cat } from './machines/cat.js';
 import { createSound } from './sound.js';
 import { createDock } from './dock.js';
 
-const root = document.documentElement, $ = s => document.querySelector(s), canvas = $('#gl');
+const root = document.documentElement; root.classList.remove('dead');
+const $ = s => document.querySelector(s), canvas = $('#gl');
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const keep = {}; // what a visitor changed, kept when the page is laid out again
 let stage, mat, C = null, wakeUp = () => {};
@@ -46,7 +47,7 @@ function boot() {
   stage = createStage(canvas, { mobile: root.clientWidth <= 820 });
   mat = createMaterials(glazeMap());
   ball = createBall(mat.ball, root.clientWidth <= 820); stage.scene.add(ball);
-  root.classList.add('gl');
+  root.classList.remove('flat'); root.classList.add('gl');
   layout();
 }
 
@@ -54,7 +55,7 @@ function boot() {
 let last = 0, prevI = 0, time = 0;
 // The opening: the ball drops in, and where it lands is what knocks the name up off the page.
 const LAND = .62, BOUNCES = [[.40, 2.9], [.27, 1.25], [.17, .45]];
-let intro = 99;
+let intro = 99, waiting = false, held = null;
 function drop(t, R, high) {
   if (t < LAND) return high * (1 - (t / LAND) ** 2);
   t -= LAND; for (const [len, h] of BOUNCES) { if (t < len) return 4 * h * R * (t / len) * (1 - t / len); t -= len; }
@@ -74,8 +75,9 @@ function frame(dt) {
   if (!still) { const calm = Math.max(0, 1 - c.p / 40); if (calm) { const w = Math.sin(time * 1.5) * Math.sin(time * .37 + 1) * c.R * .7 * calm; bx += w; roll -= w / c.R; busy = true; } }
 
   if (intro < 3) {
-    const was = intro; intro = c.p > 30 ? 99 : intro + dt; busy = true;
-    if (was < LAND && intro >= LAND) for (const l of c.words['Bryce Rambach'].letters) { const d = Math.hypot(l.x + l.w / 2 - at.x, l.base - at.y); l.on = 1; l.wait = Math.max(0, d - l.w) / 1900; l.vup = 6; }
+    const was = intro; intro = waiting ? 0 : c.p > 30 ? 99 : intro + dt; busy = true;
+    if (intro >= LAND) root.classList.remove('loading');
+    if (was < LAND && intro >= LAND) for (const l of c.words['Bryce Rambach'].letters) { const d = Math.hypot(l.x + l.w / 2 - at.x, l.base - at.y); l.on = 1; l.wait = intro === 99 ? 0 : Math.max(0, d - l.w) / 1900; l.vup = 6; }
     by -= drop(intro, c.R, at.y + c.R * 2);
   }
 
@@ -96,7 +98,7 @@ function frame(dt) {
 
   const grow = still ? 1 : run.part('hi', 'end', i), dot = c.words['Say hi'].letters.at(-1).dot, r = c.R + (dot.r * 1.04 - c.R) * grow * grow; // by the time it lands it is exactly a dot
   ball.scale.setScalar(r * (1 + nudge.y)); nudge.v += (-nudge.y * 420 - nudge.v * 14) * dt; nudge.y += nudge.v * dt; if (Math.abs(nudge.v) + Math.abs(nudge.y) > .002) busy = true;
-  if (grip) grip.style.transform = `translate3d(${bx - 28}px,${by - 28}px,0)`;
+  if (grip) grip.style.transform = `translate3d(${Math.max(0, Math.min(c.W - 56, bx - 28))}px,${by - 28}px,0)`;
   ball.position.set(bx, -by, at.z); ball.rotation.set(0, 0, 0); ball.rotateX(.5); ball.rotateY(.35); ball.rotateOnWorldAxis(Z, roll);
   for (const m of Object.values(c.machines)) if (!m.b || (m.b.y < view[1] + 300 && m.b.y + m.b.h > view[0] - 300)) { if (m.update(i, time, dt, at)) busy = true; }
   stage.lean.x += ((pointer.on ? pointer.cx / c.W - .5 : 0) - stage.lean.x) * Math.min(1, dt * 4); stage.lean.y += ((pointer.on ? .5 - pointer.cy / c.vh : 0) - stage.lean.y) * Math.min(1, dt * 4);
@@ -126,8 +128,12 @@ function pace(now) {
 }
 wakeUp = () => { idle = 0; if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
 
-await Promise.all([document.fonts.load('100px Gloock'), document.fonts.load('500 20px Figtree')]); await document.fonts.ready;
-try { boot(); } catch (e) { root.classList.remove('gl'); root.classList.add('flat'); console.warn('3D is off:', e); C = null; }
+// A frame has really been shown, so whatever moves next starts from what is on screen.
+const nap = ms => new Promise(r => setTimeout(r, ms)), shown = () => Promise.race([new Promise(r => requestAnimationFrame(() => setTimeout(r))), nap(200)]);
+await Promise.race([Promise.allSettled([document.fonts.load('100px Gloock'), document.fonts.load('500 20px Figtree')]), nap(6000)]);
+// Building the page holds everything up for a moment, so set the glaze rising first. It keeps going on its own.
+opening.level(88, 1.2); await shown(); await shown();
+try { boot(); } catch (e) { console.warn('3D is off:', e); C = null; root.classList.remove('gl'); opening.fail(); root.classList.remove('dead'); }
 if (C) {
   addEventListener('scroll', wakeUp, { passive: true });
   addEventListener('visibilitychange', wakeUp);
@@ -136,14 +142,15 @@ if (C) {
   let w0 = root.clientWidth, h0 = innerHeight, wait;
   new ResizeObserver(() => { const w = root.clientWidth, h = innerHeight; if (w === w0 && (Math.abs(h - h0) < 140 && matchMedia('(pointer:coarse)').matches) && Math.abs(root.scrollHeight - h0 - C.maxScroll) < 4) return; clearTimeout(wait); wait = setTimeout(() => { w0 = w; h0 = h; layout(); wakeUp(); }, 120); }).observe(document.body);
   addEventListener('resize', () => document.body.dispatchEvent(new Event('x')));
-  if (!still && scrollY < 30 && location.hash.length < 2) intro = 0;
-  wakeUp();
-  // Compile everything further down now, so nothing hitches when it scrolls into view.
-  setTimeout(() => stage.renderer.compileAsync(stage.scene, stage.camera).catch(() => {}), 500);
+  // Behind the loading screen: draw the first frames and compile everything, so nothing hitches once it opens.
+  const show = !still && scrollY < 30 && location.hash.length < 2;
+  if (show) { intro = 0; waiting = true; }
+  wakeUp(); await nap(60); await Promise.race([stage.renderer.compileAsync(stage.scene, stage.camera).catch(() => {}), nap(2500)]);
+  await shown(); await opening.brim(); opening.open();
+  if (show) { waiting = false; wakeUp(); } else root.classList.remove('loading');
 }
 
 // --- Touching things -------------------------------------------------------------------------------------------------
-let held = null;
 function letterAt(x, y) {
   if (!C) return null;
   for (const w of Object.values(C.words)) if (y > w.top - 10 && y < w.bottom + 10) for (const n of w.lines) if (y > n.base - w.fs * .76 && y < n.base + w.fs * .06) for (const l of n.letters) if (x > l.x0 && x < l.x0 + l.w0 && y > n.base - w.fs * (/[a-z]/.test(l.ch) && !/[bdhtkli]/.test(l.ch) ? .54 : .76)) return l;

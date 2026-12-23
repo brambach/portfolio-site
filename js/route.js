@@ -25,7 +25,7 @@ export function plan(C, words, M) {
   const N = L('Bryce Rambach');
   run.put(N[0].letters[0].x + N[0].letters[0].w * .4, 0); run.y[0] = topAt(N[0], run.px); run.sync(run.py / vh);
   run.over(N[0], 1, { from: run.px, word: 'Bryce Rambach' });
-  if (mobile) { enter(N[1], -1, 'Bryce Rambach'); enter(N[2], 1, 'Bryce Rambach'); }
+  if (N[2]) { enter(N[1], -1, 'Bryce Rambach'); enter(N[2], 1, 'Bryce Rambach'); }
   else run.over(N[1], 1, { from: run.px - R, land: true, word: 'Bryce Rambach' });
   run.sync(.09);
 
@@ -67,7 +67,7 @@ export function plan(C, words, M) {
     if (run.px > ex + R * 3) { run.fall(run.px + R, y1, z); run.curve([run.px, y1 + R * 6.4, ex + R * 4, ty - R * .2, ex, ty - R * .2], { side: -1 }); run.over(D, -1, { word: 'Dervo' }); }
     else enter(D, -1, 'Dervo');
     run.mark('dervo');
-    if (mobile) { down(-1, Q.y - R * 5); run.hop(Q.x0 + R * 3, Q.y, R * 1.2, z); }
+    if (mobile) { down(-1, Q.y - R * 5); run.hop(Q.x0 + R * 8, Q.y, R * 1.2, z); }
     else { down(-1, D.base - R * .2, z, 0); const y = D.base + R * 2.9, l = wallL + R * .5; run.fall(l, D.base + R * .8); run.curve([l, y - R * .4, l + R * .8, y, l + R * 3.4, y], { side: 1 }).line(Q.x0 - R * 6, y + R * .8, { side: 1 }).curve([Q.x0 - R * 2.4, y + R * 1.2, Q.x0 - R * 3.4, Q.y - R * .6, Q.x0 + R, Q.y - R * .1], { side: 1 }); run.fall(Q.x0 + R * 1.6, Q.y); }
     run.way = 1; run.line(Q.meet, Q.y).mark('stuck').sync(mobile ? .62 : .6).dwell(vh * .1).line(Q.push, Q.y).mark('stuckEnd'); run.hop(Q.x1 + R * .5, Q.y + R * .5, R * 2.6, z + R * 1.6); }
 
