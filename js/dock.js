@@ -38,5 +38,6 @@ export function createDock({ wake, sound }) {
   list.addEventListener('click', e => { if (phone.matches && !e.target.closest('a')) open(false); });
   addEventListener('scroll', () => { mark(); rest(); const y = scrollY, d = y - y0; if (Math.abs(d) < 12) return; y0 = y; if (go) return bar.classList.remove('away'); bar.classList.toggle('away', d > 0 && y > 60 && list.hidden && y + innerHeight < document.documentElement.scrollHeight - 60); }, { passive: true }); mark();
   if (location.hash.length > 1) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => scrollTo({ top: target(el), behavior: 'instant' }), 60); }
-  return { glide, next() { const y = scrollY + 8, n = spots.find(s => target(s.el) > y); if (!n) try { history.replaceState(null, '', '#'); } catch {} glide(n ? target(n.el) : 0); } };
+  const sheet = () => `Sheet ${spots.indexOf(now ?? spots[0]) + 1} of ${spots.length}, ${(now ?? spots[0]).name}`;
+  return { glide, sheet, next() { const y = scrollY + 8, n = spots.find(s => target(s.el) > y); if (!n) try { history.replaceState(null, '', '#'); } catch {} glide(n ? target(n.el) : 0); } };
 }

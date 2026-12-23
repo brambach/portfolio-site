@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { FONT } from './glyphs.js';
 import { DIST } from './stage.js';
+import { lineGeometry } from './pen.js';
 
 const cache = new Map(), EM = FONT.upm;
 
@@ -99,9 +100,31 @@ function glyph(ch, { dotless = false } = {}) {
       for (let j = 0; j < k; j++) edge.push(a.x + (b.x - a.x) * j / k, a.y + (b.y - a.y) * j / k);
     }
   }
-  const out = { geo, edge, dot, w: FONT.glyphs[ch].w };
+  const out = { geo, edge, dot, bare: dotless, w: FONT.glyphs[ch].w };
   cache.set(key, out);
   return out;
+}
+
+/** The drawing a letter was cut from: outlines at the front and the back, and every point and handle. Same units as its mesh. */
+const drafts = new Map();
+export function ends(ch, g) {
+  const key = ch + (g.dot ? '.' : '') + g.edge.length; if (drafts.has(key)) return drafts.get(key);
+  const seg = [], pts = [], on = [], F = 196, B = -8, t = FONT.glyphs[ch].d.split(' '), dotless = ch === 'i' && g.bare; let x = 0, y = 0, sx = 0, sy = 0, skip = false;
+  const line = (ax, ay, bx, by) => { if (skip) return; seg.push([ax, ay, F, bx, by, F, 1.7, 1], [ax, ay, B, bx, by, B, 1, .38]); }, mark = (px, py, o) => { if (!skip) { pts.push(px, py, F); on.push(o); } }, arm = (ax, ay, bx, by) => { if (!skip) seg.push([ax, ay, F, bx, by, F, .9, .55]); }, post = (px, py) => { if (!skip) seg.push([px, py, B, px, py, F, .9, .3]); };
+  const bend = (f, n) => { let ax = x, ay = y; for (let i = 1; i <= n; i++) { const [bx, by] = f(i / n); line(ax, ay, bx, by); ax = bx; ay = by; } };
+  for (let i = 0; i < t.length;) {
+    const op = t[i++], n = () => +t[i++];
+    if (op === 'M') { x = sx = n(); y = sy = n(); skip = dotless && y > 560; continue; }
+    if (op === 'Z') { if (Math.hypot(x - sx, y - sy) > 1) line(x, y, sx, sy); x = sx; y = sy; continue; }
+    if (op === 'L') { const a = n(), b = n(); line(x, y, a, b); x = a; y = b; }
+    else if (op === 'Q') { const a = n(), b = n(), c = n(), d = n(), X = x, Y = y; bend(k => { const u = 1 - k; return [u * u * X + 2 * u * k * a + k * k * c, u * u * Y + 2 * u * k * b + k * k * d]; }, 7); arm(x, y, a, b); arm(a, b, c, d); mark(a, b, 0); x = c; y = d; }
+    else if (op === 'C') { const a = n(), b = n(), c = n(), d = n(), e = n(), f = n(), X = x, Y = y; bend(k => { const u = 1 - k, p = u * u * u, q = 3 * u * u * k, r = 3 * u * k * k, s = k * k * k; return [p * X + q * a + r * c + s * e, p * Y + q * b + r * d + s * f]; }, 10); arm(x, y, a, b); arm(e, f, c, d); mark(a, b, 0); mark(c, d, 0); x = e; y = f; }
+    else continue;
+    mark(x, y, 1); post(x, y);
+  }
+  const points = new THREE.BufferGeometry(); points.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3)); points.setAttribute('on', new THREE.BufferAttribute(new Float32Array(on), 1)); points.computeBoundingSphere();
+  const out = { lines: lineGeometry(seg), points }; for (const o of Object.values(out)) o.userData.shared = true;
+  drafts.set(key, out); return out;
 }
 
 /** Tidy an extrusion: drop the back nobody sees, smooth the rounded edge, and put face and sides in separate groups. */
@@ -134,15 +157,16 @@ export function finish(src, place = plainUV, bevel = 9.5) {
 
 /** Every letter of a heading, with springs. */
 export function solidify(el, material, group, { depth, lastDotless = false } = {}) {
-  const fs = parseFloat(getComputedStyle(el).fontSize), k = fs / EM, mid = document.documentElement.clientWidth / 2, near = 1 - depth / DIST, letters = [], lines = [], zk = depth / 204;
+  const size = n => parseFloat(getComputedStyle(n.parentElement).fontSize), mid = document.documentElement.clientWidth / 2, near = 1 - depth / DIST, letters = [], lines = [], zk = depth / 204;
+  let fs = 0;
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange();
   let node, lineY = null, line;
-  while ((node = walk.nextNode())) for (let i = 0; i < node.data.length; i++) {
+  while ((node = walk.nextNode())) for (let i = 0, f = size(node), k = f / EM; i < node.data.length; i++) {
     const ch = node.data[i]; if (!FONT.glyphs[ch]) continue;
     range.setStart(node, i); range.setEnd(node, i + 1);
     const r = range.getClientRects()[0]; if (!r || !r.width) continue;
     const x = r.left + scrollX, base = r.top + scrollY + r.height * FONT.ascent / (FONT.ascent + FONT.descent);
-    if (lineY === null || Math.abs(base - lineY) > fs * .3) { lineY = base; line = { base, letters: [], fs }; lines.push(line); }
+    if (lineY === null || Math.abs(base - lineY) > f * .3) { lineY = base; fs = Math.max(fs, f); line = { base, letters: [], fs: f }; lines.push(line); }
     const last = lastDotless && ch === 'i', g = glyph(ch, { dotless: last }), mesh = new THREE.Mesh(g.geo, material);
     mesh.castShadow = mesh.receiveShadow = true; group.add(mesh);
     // up: 0 is flat ink on the page, 1 is standing. y and z are how far it is pushed down and in.

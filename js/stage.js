@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export const DIST = 1800; // how far back the camera stands
 
 export function createStage(canvas, { mobile }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
@@ -64,7 +64,7 @@ export function createStage(canvas, { mobile }) {
     sun.position.set(cx - 760 + lean.x * 260, ty + 980 + lean.y * 160, 1250);
   }
 
-  return { renderer, scene, camera, sun, wall, size, lean, resize, look, render: () => renderer.render(scene, camera) };
+  return { renderer, scene, camera, sun, wall, size, lean, resize, look, slip: 0, render: () => renderer.render(scene, camera) };
 }
 
 // A shadow on paper is sharp where a thing touches and soft where it stands off. So look up how high the caster is
@@ -131,6 +131,7 @@ export function createMaterials(glazeMap) {
     knob: plain(0xff4d0f, { roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }),
     // big flat faces: less mirror, or the window turns them lavender
     slab: [plain(0x1637b4, { roughness: .55, clearcoat: .35, clearcoatRoughness: .5, envMapIntensity: .55 }), plain(0x1637b4, { roughness: .4, clearcoat: .8, clearcoatRoughness: .15 })],
+    wet: plain(0x0a1c6e, { roughness: .12, clearcoat: 1, clearcoatRoughness: .04 }),
     snow: [plain(0xf3f7ff, { roughness: .75, envMapIntensity: 1.15 }), plain(0xdfe6f7, { roughness: .7 })],
     chalk: [plain(0xffffff, { roughness: .6, clearcoat: .3, clearcoatRoughness: .4 }), plain(0xf1ede2, { roughness: .5, clearcoat: .5, clearcoatRoughness: .2 })],
     rod: plain(0x1637b4, { roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }),

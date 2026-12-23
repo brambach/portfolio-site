@@ -49,17 +49,34 @@ export function cat(C) {
   root.position.set(seatX, -seatY, S * .19); root.scale.setScalar(S); C.group.add(root);
   const YAW = -.50; body.rotation.y = YAW;
   const s = { yaw: -.5, pitch: 0, roll: 0, paw: 0, pet: 0, blink: 0, next: 2 };
+  // Sightings: tap where you saw her and the prints join up, the way every report joins one trail.
+  const field = document.querySelector('.field'), fb = C.box('.field'), told = document.querySelector('#sightings'), seen = C.keep.seen ??= []; let walk = seen.length ? 1e4 : 0;
+  const trail = () => { const pts = [[seatX + S * .3, seatY + S * .28], ...seen.map(p => [fb.x + p[0] * fb.w, fb.y + p[1] * fb.h])].reverse(), o = []; for (let k = 1; k < pts.length; k++) { const [ax, ay] = pts[k - 1], [bx, by] = pts[k], d = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(d / 21)), bow = Math.min(34, d * .14) * (k % 2 ? 1 : -1); for (let q = 0; q < n; q++) { const u = q / n, x = ax + (bx - ax) * u - (by - ay) / d * Math.sin(u * Math.PI) * bow, y = ay + (by - ay) * u + (bx - ax) / d * Math.sin(u * Math.PI) * bow, h = Math.atan2(by - ay, bx - ax) + Math.cos(u * Math.PI) * bow / d * 3 * -1; o.push([x, y, h, q % 2 ? 1 : -1]); } } return o; };
+  let prints = seen.length ? trail() : [];
+  const says = () => { const n = seen.length; told.textContent = n === 0 ? 'Tap where you think you saw her.' : n === 1 ? 'One sighting. That’s a place.' : n === 2 ? 'Two sightings. That’s a direction.' : `${n} sightings. That’s a trail home.`; }; says();
+  field.onclick = e => { if (seen.length >= 6) seen.length = 0; const q = field.getBoundingClientRect(); seen.push([(e.clientX - q.left) / q.width || .5, (e.clientY - q.top) / q.height || .5]); prints = trail(); walk = 0; s.pet = 0; look = 3; C.note(4 + seen.length * 2, .8); says(); C.wake(); };
+  let look = 0; const paw = (nib, [x, y, h, side], a) => { const c = Math.cos(h), n = Math.sin(h), at = (u, v) => [x + c * u - n * (v + side * 5), y + n * u + c * (v + side * 5)], dot = (u, v, w) => { const p = at(u - .6, v), q = at(u + .6, v); nib.line(...p, 3, ...q, 3, w, a); }; dot(-1.5, 0, 7.5); dot(5, -4.3, 3.2); dot(7.2, -1.5, 3.4); dot(7.2, 1.5, 3.4); dot(5, 4.3, 3.2); };
   const btn = document.querySelector('#boots'), hb = document.querySelector('#comehome').getBoundingClientRect(); Object.assign(btn.style, { left: `${seatX - S * .36 - hb.left - scrollX}px`, top: `${seatY - S * 1.0 - hb.top - scrollY}px`, width: `${S * .72}px`, height: `${S}px` }); btn.hidden = false;
   const box = { x: seatX - S * .45, y: seatY - S, w: S * .9, h: S * 1.4 };
   return {
-    b: box, stop, S, seatX, seatY, ambient: true,
+    b: { x: box.x, y: Math.min(box.y, fb.y), w: box.w, h: Math.max(box.y + box.h, fb.y + fb.h) - Math.min(box.y, fb.y) }, stop, S,
+    thread(nib) { const n = Math.min(prints.length, walk); for (let k = 0; k < n; k++) paw(nib, prints[k], Math.min(1, walk - k) * .92); }, seatX, seatY, ambient: true,
     pet() { s.pet = 1.6; },
+    drawn(add, ink) { // her mesh, with the far side hidden the way a draughtsman would leave it out
+      const go = G => { for (const [k, to] of [['body', body], ['head', head], ['arm', arm]]) { const h = new THREE.Mesh(G[k], new THREE.MeshBasicMaterial({ color: 0x214bb3, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, toneMapped: false })), l = new THREE.LineSegments(new THREE.WireframeGeometry(G[k]), new THREE.LineBasicMaterial({ color: 0xe6ebf6, transparent: true, opacity: .34, toneMapped: false })); h.renderOrder = 15; l.renderOrder = 16; add(h); add(l); to.add(h, l); } C.wake(); }; void ink; (parts ? Promise.resolve(parts) : callBoots()).then(go);
+      const t = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', tg.attributes.position), new THREE.LineBasicMaterial({ color: 0xe6ebf6, transparent: true, opacity: .5, toneMapped: false })), q = []; for (let i = 0; i < RINGS; i++) for (let j = 0; j < SIDES; j++) { const a = i * (SIDES + 1) + j; q.push(a, a + 1, a, a + SIDES + 1); } t.geometry.setIndex(q); t.frustumCulled = false; t.renderOrder = 16; add(t); body.add(t);
+    },
+    draft(pen, note, i, o) {
+      const hx = seatX + S * .12, hy = seatY - S * .84, d = Math.hypot(o.x - hx, o.y - hy); if (d < S * 3.4) { pen.line(hx, hy, S * .25, o.x, o.y, o.z, 1.2, .9, 7); note('see', (hx + o.x) / 2, (hy + o.y) / 2 - 20, `${Math.round(d)} px away`, 'c'); }
+      if (parts) note('tri', seatX - S * .2, seatY - S * 1.12, `Boots, ${Math.round(['body', 'head', 'arm'].reduce((n, k) => n + parts[k].index.count / 3, 0)).toLocaleString('en-US')} triangles`); this.thread(pen);
+    },
     update(i, t, dt, o) {
       const r = C.run, a = Math.min(1, dt * 7), hit = r.marks.cat, end = r.marks.catEnd;
       // what she's looking at: the ball if it's close, then your pointer, then you
       const ball = !C.still && i > hit - 420 && i < end + 260, P = C.pointer, near = P.on && Math.abs(P.y - seatY + S * .5) < S * 2.2;
       const hx = seatX + S * .15, hy = seatY - S * .8; let dx = 0, dy = 0, dz = 1.1;
-      if (ball) { dx = (o.x - hx) / S; dy = -(o.y - hy) / S; dz = .55; } else if (near) { dx = (P.x - hx) / S; dy = -(P.y - hy) / S; dz = .9; } else { dx = Math.sin(t * .31) * .25; }
+      if (walk < prints.length) walk = Math.min(prints.length, walk + dt * 34); look = Math.max(0, look - dt);
+      if (look > 0 && seen.length) { const p = prints[Math.min(prints.length - 1, Math.floor(walk))] ?? [hx + S, hy]; dx = (p[0] - hx) / S; dy = -(p[1] - hy) / S; dz = .7; } else if (ball) { dx = (o.x - hx) / S; dy = -(o.y - hy) / S; dz = .55; } else if (near) { dx = (P.x - hx) / S; dy = -(P.y - hy) / S; dz = .9; } else { dx = Math.sin(t * .31) * .25; }
       const yaw = Math.max(-1.9, Math.min(.35, Math.atan2(dx, dz) - Math.PI / 2)) - YAW, pitch = Math.max(-.62, Math.min(.42, Math.atan2(dy, Math.hypot(dx, dz)) * .85));
       s.yaw += (Math.max(-1.25, Math.min(.85, yaw)) - s.yaw) * a; s.pitch += (pitch - s.pitch) * a;
       s.pet = Math.max(0, s.pet - dt); const happy = Math.min(1, s.pet * 2);

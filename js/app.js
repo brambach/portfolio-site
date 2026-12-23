@@ -9,11 +9,13 @@ import { messages } from './machines/messages.js';
 import { minds } from './machines/minds.js';
 import { abacus } from './machines/abacus.js';
 import { loop } from './machines/loop.js';
-import { curve } from './machines/curve.js';
+import { curve, springCSS } from './machines/curve.js';
 import { posts } from './machines/posts.js';
 import { cat } from './machines/cat.js';
 import { createSound } from './sound.js';
 import { createDock } from './dock.js';
+import { createDrawing } from './drawing.js';
+import { createPen, lineMaterial, view as screen } from './pen.js';
 
 const root = document.documentElement; root.classList.remove('dead');
 const $ = s => document.querySelector(s), canvas = $('#gl');
@@ -21,7 +23,7 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const keep = {}; // what a visitor changed, kept when the page is laid out again
 let stage, mat, C = null, wakeUp = () => {};
 const pointer = { x: 0, y: 0, cx: 0, cy: 0, on: false };
-const sound = createSound(), dock = createDock({ wake: () => wakeUp(), sound });
+const sound = createSound(), dock = createDock({ wake: () => wakeUp(), sound }), drawing = createDrawing({ wake: () => wakeUp(), sound });
 
 function layout() {
   const old = C; if (old) { stage.scene.remove(old.group); old.group.traverse(o => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); }); }
@@ -39,12 +41,13 @@ function layout() {
   layRails(C.run, mat.rod, group, R);
   if (old) for (const [k, w] of Object.entries(C.words)) w.letters.forEach((l, i) => { l.up = l.on = old.words[k]?.letters[i]?.on ?? 0; });
   ball.scale.setScalar(R);
-  C.at = {}; C.p = Math.min(maxScroll, scrollY);
+  C.at = {}; C.p = Math.min(maxScroll, scrollY); drawing.laid(C);
 }
 
-let ball;
+let ball, nib;
 function boot() {
-  stage = createStage(canvas, { mobile: root.clientWidth <= 820 });
+  stage = createStage(canvas, { mobile: root.clientWidth <= 820 }); drawing.attach(stage);
+  nib = createPen(lineMaterial('#1b3fb5'), 4000); nib.mesh.renderOrder = 5; stage.scene.add(nib.mesh);
   mat = createMaterials(glazeMap());
   ball = createBall(mat.ball, root.clientWidth <= 820); stage.scene.add(ball);
   root.classList.remove('flat'); root.classList.add('gl');
@@ -61,14 +64,15 @@ function drop(t, R, high) {
   t -= LAND; for (const [len, h] of BOUNCES) { if (t < len) return 4 * h * R * (t / len) * (1 - t / len); t -= len; }
   return 0;
 }
+let gap = 0, wasX = 0, wasY = 0;
 function frame(dt) {
-  time += dt;
+  const began = performance.now(); time += dt;
   const y = scrollY, c = C, { run, at } = c;
   // The ball chases the scroll, so a flick of the wheel becomes a roll.
   const want = Math.max(0, Math.min(c.maxScroll, y));
   if (still) c.p = want; else { c.p += (want - c.p) * (1 - Math.exp(-dt * 8.5)); if (Math.abs(want - c.p) < .05) c.p = want; }
   const i = run.find(c.p); run.at(i, at);
-  let busy = c.p !== want;
+  let busy = c.p !== want; if (drawing.step(dt)) busy = true;
   if (still) run.at(run.n - 1, at);
   // At the very top it can't quite sit still.
   let bx = at.x, by = at.y, roll = at.roll;
@@ -85,7 +89,7 @@ function frame(dt) {
   for (const w of Object.values(c.words)) {
     if (w.bottom < view[0] - 200 || w.top > view[1] + 200) continue;
     const show = still || (w.top + w.fs * .5 < y + c.vh * .96 && !(intro < LAND && w === c.words['Bryce Rambach']));
-    w.letters.forEach((l, k) => { if (show && !l.on) { l.on = 1; l.wait = still ? 0 : k * .035; } l.ty = 0; l.tz = l.held ? .5 : 0; });
+    w.letters.forEach((l, k) => { if (show && !l.on) { l.on = 1; l.wait = still ? 0 : k * .035; } if (!(c.play && w === c.words.easeprint)) l.ty = 0; l.tz = l.held ? .5 : 0; });
     if (!still) for (const t of run.touch) if (C.words[t.word] === w && i >= t.a && i <= t.b) for (const l of w.letters) {
       if (bx > l.x - 2 && bx < l.x + l.w + 2 && Math.abs(at.y - (l.base - l.w * .4)) < w.fs) { l.ty = c.R * .22; if (c.under !== l) { c.under = l; l.vy += Math.min(90, 30 + Math.abs(want - c.p) * .2); l.vturn += (bx < l.x + l.w / 2 ? 1 : -1) * .16; c.note(l.ch.charCodeAt(0) + k0(l), .45); } }
     }
@@ -105,6 +109,10 @@ function frame(dt) {
   if (Math.abs((pointer.on ? pointer.cx / c.W - .5 : 0) - stage.lean.x) > .002) busy = true;
   const snap = Math.round(y * stage.size.dpr) / stage.size.dpr; // whole device pixels, or the letters go soft
   stage.look(snap); canvas.style.transform = `translate3d(0,${snap - stage.size.over}px,0)`;
+  stage.slip = y - snap; screen.value.set(c.W, stage.size.h + stage.size.over * 2, stage.size.dpr);
+  c.ball = { x: bx, y: by - y }; const ease = 1 - Math.exp(-dt * 14); at.vx = (at.vx ?? 0) + (Math.max(-6000, Math.min(6000, (bx - wasX) / dt)) - (at.vx ?? 0)) * ease; at.vy = (at.vy ?? 0) + (Math.max(-6000, Math.min(6000, (by - wasY) / dt)) - (at.vy ?? 0)) * ease; wasX = bx; wasY = by;
+  nib.begin(); for (const m of Object.values(c.machines)) m.thread?.(nib, i); nib.end();
+  if (drawing.seen) { drawing.draw(i, at, { x: bx, y: by, r }, { gap, work: performance.now() - began, sheet: dock.sheet() }); if (Math.hypot(at.vx, at.vy) > 1) busy = true; }
   stage.render();
   return busy;
 }
@@ -114,10 +122,10 @@ const Z = new THREE.Vector3(0, 0, 1), k0 = l => Math.round(l.x / 50);
 // --- Only draw when something has changed -----------------------------------------------------------------------------
 let raf = 0, idle = 0;
 function tick(now) {
-  raf = 0; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
+  raf = 0; gap = now - last; const dt = Math.min(.05, Math.max(.001, gap / 1000)); last = now;
   const busy = frame(dt); idle = busy ? 0 : idle + 1;
   if (busy) pace(now);
-  if (idle < 8) raf = requestAnimationFrame(tick);
+  if (idle < 8 || drawing.on) raf = requestAnimationFrame(tick);
 }
 // If the screen can't keep up, draw fewer pixels rather than fewer frames.
 let seen = [], prevNow = 0, cuts = 0;
@@ -137,7 +145,7 @@ try { boot(); } catch (e) { console.warn('3D is off:', e); C = null; root.classL
 if (C) {
   addEventListener('scroll', wakeUp, { passive: true });
   addEventListener('visibilitychange', wakeUp);
-  addEventListener('pointermove', e => { Object.assign(pointer, { x: e.pageX, y: e.pageY, cx: e.clientX, cy: e.clientY, on: e.pointerType !== 'touch' }); press(e); wakeUp(); }, { passive: true });
+  addEventListener('pointermove', e => { Object.assign(pointer, { x: e.pageX, y: e.pageY, cx: e.clientX, cy: e.clientY, on: e.pointerType !== 'touch', taken: !!e.target.closest?.('.mind,.dock,.census') }); press(e); wakeUp(); }, { passive: true });
   root.addEventListener('pointerleave', () => { pointer.on = false; wakeUp(); });
   let w0 = root.clientWidth, h0 = innerHeight, wait;
   new ResizeObserver(() => { const w = root.clientWidth, h = innerHeight; if (w === w0 && (Math.abs(h - h0) < 140 && matchMedia('(pointer:coarse)').matches) && Math.abs(root.scrollHeight - h0 - C.maxScroll) < 4) return; clearTimeout(wait); wait = setTimeout(() => { w0 = w; h0 = h; layout(); wakeUp(); }, 120); }).observe(document.body);
@@ -153,7 +161,7 @@ if (C) {
 // --- Touching things -------------------------------------------------------------------------------------------------
 function letterAt(x, y) {
   if (!C) return null;
-  for (const w of Object.values(C.words)) if (y > w.top - 10 && y < w.bottom + 10) for (const n of w.lines) if (y > n.base - w.fs * .76 && y < n.base + w.fs * .06) for (const l of n.letters) if (x > l.x0 && x < l.x0 + l.w0 && y > n.base - w.fs * (/[a-z]/.test(l.ch) && !/[bdhtkli]/.test(l.ch) ? .54 : .76)) return l;
+  for (const w of Object.values(C.words)) if (y > w.top - 10 && y < w.bottom + 10) for (const n of w.lines) if (y > n.base - n.fs * .76 && y < n.base + n.fs * .06) for (const l of n.letters) if (x > l.x0 && x < l.x0 + l.w0 && y > n.base - n.fs * (/[a-z]/.test(l.ch) && !/[bdhtkli]/.test(l.ch) ? .54 : .76)) return l;
   return null;
 }
 function press(e) {
@@ -166,14 +174,13 @@ if (C) {
     if (still || e.target.closest('a,button')) return;
     const l = letterAt(e.pageX, e.pageY);
     if (l) { l.vz += 11; l.vy += 60; l.vturn += (e.pageX < l.x0 + l.w0 / 2 ? 1 : -1) * 1.3; sound.on() && sound.note(l.ch.charCodeAt(0) + k0(l), .9); wakeUp(); }
-    if (e.target.closest('[data-machine=minds]')) { C.machines.minds.touch(e.pageX, e.pageY); sound.note(3, .6); wakeUp(); }
   });
   addEventListener('blur', () => { if (held) held.held = false; held = null; pointer.on = false; });
   grip.hidden = false;
   grip.onclick = () => { nudge.v += 6; dock.next(); };
   $('#boots').onclick = () => { C.machines.cat.pet(); sound.purr(); wakeUp(); };
 }
-const copy = (btn, text) => btn.addEventListener('click', async () => { let ok = true; try { await navigator.clipboard.writeText(text()); } catch { ok = false; } btn.textContent = ok ? 'Copied' : 'Select it instead'; clearTimeout(btn.t); btn.t = setTimeout(() => { btn.textContent = 'Copy'; }, 1600); });
-copy($('#copymail'), () => 'bryce@velenic.com'); copy($('#copy'), () => $('#bezier').textContent);
+const SPRING = springCSS(), copy = (btn, text) => btn.addEventListener('click', async () => { sound.note(7, .8); sound.note(11, .7, .07); btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit'); let ok = true; try { await navigator.clipboard.writeText(text()); } catch { ok = false; } btn.textContent = ok ? 'Copied' : 'Select it instead'; clearTimeout(btn.t); btn.t = setTimeout(() => { btn.textContent = 'Copy'; }, 1600); });
+copy($('#copymail'), () => 'bryce.rambach@gmail.com'); copy($('#copy'), () => $('#bezier').textContent); copy($('#copyspring'), () => SPRING.css); $('#spring').textContent = SPRING.css.split(', ').slice(0, 4).join(', ') + ', …)';
 export const site = { get C() { return C; }, get stage() { return stage; }, frame, wake: () => wakeUp(), stop() { cancelAnimationFrame(raf); raf = 1; } };
 window.site = site; window.ready = true;

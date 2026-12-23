@@ -1,6 +1,19 @@
 // Psyche. 53,793 dots, one per mind, standing as two faces with a vase between them. The ball drops through the vase,
-// and what was figure turns to ground.
+// and what was figure turns to ground. Every dot is a person from one run of the simulation: tap one and you're in their
+// head, then follow what they believe back through the crowd to whoever it really happened to.
 import * as THREE from 'three';
+
+let town = null, asked = null; const heads = new Map();
+/** Everybody's name, age and beliefs. Fetched once the page is up. */
+export const callTown = () => asked ??= fetch('assets/minds/town.json').then(r => r.json()).then(open).catch(() => null);
+function open(d) {
+  const read = s => { const o = new Uint8Array(d.n); for (let i = 0; i < d.n; i++) { const c = s.charCodeAt(i); o[i] = c - (c > 92 ? 36 : 35); } return o; }, mask = new Uint16Array(d.n), at = new Uint16Array(d.n); let k = 0;
+  for (let i = 0; i < d.n; i++) { const a = d.M.charCodeAt(i * 2), b = d.M.charCodeAt(i * 2 + 1); mask[i] = (a - (a > 92 ? 36 : 35)) | (b - (b > 92 ? 36 : 35)) << 6; }
+  for (let i = 0; i < d.runs.length; i += 2) for (let j = 0; j < d.runs[i]; j++) at[k++] = d.runs[i + 1];
+  const F = read(d.F), L = read(d.L), A = read(d.A), K = read(d.C), W = read(d.K);
+  return town = { ...d, mask, who: i => ({ i, first: d.first[F[i]], last: d.last[L[i]], age: A[i], craft: d.craft[K[i]], town: d.towns[at[i]], creed: W[i] ? d.creeds[W[i] - 1] : null }) };
+}
+const head = i => { const b = i >> 10; if (!heads.has(b)) heads.set(b, fetch(`assets/minds/${b}.json`).then(r => r.json())); return heads.get(b).then(d => ({ s: d.s, ...d.rows[i & 1023] })); };
 
 const COUNT = 53793;
 // Half the gap between the two faces, from forehead to throat, then around the back of the head. Units: 1 is the band's height.
@@ -20,16 +33,20 @@ export function minds(C) {
   for (let r = 0; r < rows; r++) {
     const m = Math.floor((COUNT - n) / (rows - r));
     for (let k = 0; k < m; k++, n++) {
-      const x = (k + .5 + (r % 2 ? .25 : -.25)) / m * W + (rand() - .5) * step * .5, y = (r + .5) / rows * H + (rand() - .5) * step * .5;
+      const x = (k + .5 + (r % 2 ? .25 : -.25)) / m * W + (rand() - .5) * step * .36, y = (r + .5) / rows * H + (rand() - .5) * step * .36;
       const i = (Math.min(c.height - 1, Math.max(0, Math.floor(y / S))) * c.width + Math.min(c.width - 1, Math.max(0, Math.floor(x / S)))) * 4;
       pos[n * 3] = b.x + x; pos[n * 3 + 1] = -(b.y + y); kind[n] = px[i + 3] / 255; seed[n] = rand();
     }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('kind', new THREE.BufferAttribute(kind, 1)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+  // Seat people so that neighbours in the town are neighbours in the crowd: walk the seats along a curve that never jumps.
+  { const key = new Uint32Array(COUNT), span = Math.max(W, H); for (let i = 0; i < COUNT; i++) { const u = pos[i * 3] - b.x, v = -pos[i * 3 + 1] - b.y, wx = Math.sin(v * .021 + 1) * 17 + Math.sin(v * .067 + u * .013) * 8 + Math.sin(u * .11 + v * .05) * 3, wy = Math.sin(u * .019 + 2) * 17 + Math.sin(u * .061 - v * .017) * 8 + Math.sin(v * .12 - u * .04) * 3; let x = Math.max(0, Math.min(1023, (u + wx) / span * 1000 + 12)) | 0, y = Math.max(0, Math.min(1023, (v + wy) / span * 1000 + 12)) | 0, d = 0; for (let s = 512; s > 0; s >>= 1) { const rx = (x & s) > 0 ? 1 : 0, ry = (y & s) > 0 ? 1 : 0; d += s * s * ((3 * rx) ^ ry); if (!ry) { if (rx) { x = 1023 - x; y = 1023 - y; } const t = x; x = y; y = t; } } key[i] = d; }
+    const o = Uint32Array.from({ length: COUNT }, (_, i) => i).sort((p, q) => key[p] - key[q]), P = pos.slice(), K = kind.slice(); for (let i = 0; i < COUNT; i++) { const j = o[i]; pos[i * 3] = P[j * 3]; pos[i * 3 + 1] = P[j * 3 + 1]; kind[i] = K[j]; } }
+  const hold = new Float32Array(COUNT);
+  const g = new THREE.BufferGeometry(); g.setAttribute('hold', new THREE.BufferAttribute(hold, 1)); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('kind', new THREE.BufferAttribute(kind, 1)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, -(b.y + H / 2), 0), Math.hypot(W, H) / 2);
-  const U = { ball: { value: new THREE.Vector3(0, 1e5, 0) }, R: { value: R }, poke: { value: new THREE.Vector4(0, 1e5, 0, 0) }, flip: { value: new THREE.Vector4(cx, -b.y, 0, 0) }, wave: { value: new THREE.Vector4(0, 0, -1, 0) }, time: { value: 0 }, size: { value: step }, dpr: { value: C.dpr }, band: { value: new THREE.Vector4(-b.y, H, C.W, 0) } };
+  const U = { ball: { value: new THREE.Vector3(0, 1e5, 0) }, R: { value: R }, poke: { value: new THREE.Vector4(0, 1e5, 0, 0) }, flip: { value: new THREE.Vector4(cx, -b.y, 0, 0) }, wave: { value: new THREE.Vector4(0, 0, -1, 0) }, time: { value: 0 }, size: { value: step }, dpr: { value: C.dpr }, band: { value: new THREE.Vector4(-b.y, H, C.W, 0) }, eye: { value: new THREE.Vector3(cx, -(b.y + H / 2), 1) }, seat: { value: new THREE.Vector2(cx, -(b.y + H / 2)) }, creed: { value: new THREE.Vector4(cx, -b.y, 0, 0) } };
   const vert = shadow => `
-    attribute float kind, seed; uniform vec3 ball; uniform vec4 poke, flip, wave, band; uniform float R, time, size, dpr; varying float vBlue, vLift;
+    attribute float kind, seed, hold; uniform vec3 ball, eye; uniform vec2 seat; uniform vec4 creed; uniform vec4 poke, flip, wave, band; uniform float R, time, size, dpr; varying float vBlue, vLift, vY, vS;
     void main() {
       vec3 p = position; float lift = .35 + .65 * seed;
       // idle: everyone shifts their weight now and then
@@ -45,32 +62,116 @@ export function minds(C) {
       float far = distance(position.xy, flip.xy) + (seed - .5) * 90., f = smoothstep(flip.z, flip.z - 60., far);
       float edge = 1. - min(1., abs(far - flip.z) / 90.); lift += edge * 1.6 * step(1., flip.z);
       float w = distance(position.xy, wave.xy) - wave.z; float ring = exp(-w * w / 900.) * wave.w; lift += ring * 3.; f = mix(f, 1. - f, step(0., -w) * step(.001, wave.w) * smoothstep(0., .5, wave.w));
-      vBlue = mix(kind, 1. - kind, f); vLift = lift;
-      float y = (band.x - position.y) / band.y, fade = smoothstep(0., .085, y + (seed - .5) * .05) * smoothstep(1., .915, y + (seed - .5) * .05);
-      float s = size * (.86 + .16 * lift) * mix(.94, 1.04, vBlue) * fade;
-      ${shadow ? 'p.xy += vec2(.42, -.55) * size * (.35 + lift * .75); p.z = 1.; s *= 1.25;' : 'p.z = 3. + lift * size;'}
-      vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_PointSize = s * dpr;
+      vBlue = mix(kind, 1. - kind, f);
+      // one belief at a time: everyone who holds it stands up blue, and the rest go pale
+      float said = distance(position.xy, creed.xy) + (seed - .5) * 60., c = smoothstep(creed.z, creed.z - 70., said) * creed.w; vBlue = mix(vBlue, hold, c); lift = mix(lift, .3 + hold * 1.9, c); lift += (1. - min(1., abs(said - creed.z) / 70.)) * creed.w * 1.4 * step(creed.z, 4000.);
+      // and in close: the crowd spreads out around whoever you're looking at
+      p.xy = seat + (p.xy - eye.xy) * eye.z; lift = mix(lift, .8, smoothstep(1., 6., eye.z)); vLift = lift;
+      float in_ = step(1.001, eye.z), y = (band.x - p.y) / band.y, fade = smoothstep(0., .085, y + (seed - .5) * .05) * smoothstep(1., .915, y + (seed - .5) * .05); fade = mix(fade, 1., smoothstep(1., 2.2, eye.z));
+      float s = size * mix(1., eye.z * .82, step(1.001, eye.z)) * (.86 + .16 * lift) * mix(.94, 1.04, vBlue) * fade;
+      ${shadow ? 'p.xy += vec2(.42, -.55) * size * (.35 + lift * .75) * mix(1., eye.z * .55, step(1.001, eye.z)); p.z = 1.; s *= 1.25;' : 'p.z = 3. + lift * size;'}
+      vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_PointSize = s * dpr; vS = in_ * s / band.y; vY = mix(.5, (band.x - p.y) / band.y, in_);
     }`;
   const mat = shadow => new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: vert(shadow), fragmentShader: shadow ? `
-    varying float vBlue, vLift; void main() { float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(.11, .16, .47, .34 * smoothstep(1., .25, r)); }` : `
-    varying float vBlue, vLift; void main() {
+    varying float vBlue, vLift, vY, vS; void main() { float edge = vY + (gl_PointCoord.y - .5) * vS; edge = smoothstep(0., .07, edge) * smoothstep(1., .93, edge); float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(.11, .16, .47, .34 * smoothstep(1., .25, r) * edge); }` : `
+    varying float vBlue, vLift, vY, vS; void main() {
+      float edge = vY + (gl_PointCoord.y - .5) * vS; edge = smoothstep(0., .07, edge) * smoothstep(1., .93, edge);
       vec2 p = gl_PointCoord * 2. - 1.; float r = dot(p, p); if (r > 1.) discard;
       vec3 n = vec3(p.x, -p.y, sqrt(1. - r)); float l = max(0., dot(n, normalize(vec3(-.5, .65, .75))));
       vec3 c = mix(mix(vec3(.80, .79, .80), vec3(1., .995, .97), l), mix(vec3(.05, .10, .40), vec3(.13, .28, .80), l), vBlue);
       c += pow(max(0., dot(n, normalize(vec3(-.42, .55, .95)))), 18.) * mix(.05, .5, vBlue);
-      gl_FragColor = vec4(c, smoothstep(1., .72, r));
+      gl_FragColor = vec4(c, smoothstep(1., mix(.72, .95, clamp(vS * 12., 0., 1.)), r) * edge);
     }` });
   const a = new THREE.Points(g, mat(true)), d = new THREE.Points(g, mat(false)); a.renderOrder = 1; d.renderOrder = 2; C.group.add(a, d);
   let poke = 0, wt = 9;
+
+  const pale = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { ...U, ink: { value: new THREE.Color(.9, .92, .96) } }, transparent: true, depthWrite: false, depthTest: false, vertexShader: `
+    attribute float kind, seed, hold; uniform vec3 eye; uniform vec2 seat; uniform vec4 creed, band; uniform float size, dpr; varying float vA, vY, vS; void main() { vec3 p = position; p.xy = seat + (p.xy - eye.xy) * eye.z; float y = (band.x - p.y) / band.y; vA = mix(kind, hold, creed.w) * smoothstep(0., .08, y) * smoothstep(1., .92, y); gl_Position = projectionMatrix * viewMatrix * vec4(p.xy, 3., 1.); float s = size * mix(1., eye.z * .82, step(1.001, eye.z)); gl_PointSize = s * dpr; vY = y; vS = s / band.y; }`, fragmentShader: `
+    uniform vec3 ink; uniform vec3 eye; varying float vA, vY, vS; void main() { float edge = vY + (gl_PointCoord.y - .5) * vS; edge = smoothstep(0., .07, edge) * smoothstep(1., .93, edge); float r = length(gl_PointCoord - .5) * 2., w = clamp(1. / eye.z, .035, 1.), a = eye.z < 2. ? smoothstep(.8, .4, r) * (.12 + vA * .75) : smoothstep(1., 1. - w * .6, r) * smoothstep(1. - w * 2.4, 1. - w * 1.4, r) * step(.001, vA + .4); gl_FragColor = vec4(ink, a * edge); }` }));
+  pale.frustumCulled = false; pale.renderOrder = 12;
+  // --- Going in
+  const el = document.querySelector('[data-machine=minds]'), card = document.querySelector('.mind'), names = document.querySelector('.names'), tag = document.querySelector('.tag'), list = document.querySelector('.creeds'), Q = s => card.querySelector(s), aim = mobile ? [W * .5, H * .2] : [W * .3, H * .5], ZOOM = Math.min(46, (mobile ? 74 : 104) / step);
+  const me = C.keep.mind ??= { i: -1, z: 1, x: cx, y: b.y + H / 2, path: [], creed: -1 }; me.i = me.last = -1; me.z = 1; me.x = cx; me.y = b.y + H / 2; card.hidden = tag.hidden = true; names.replaceChildren(); el.classList.remove('in'); Object.assign(card.style, mobile ? { top: `${b.y + H * .36}px`, maxHeight: `${H * .62}px` } : { top: `${b.y + H / 2}px`, maxHeight: `${H - 70}px` }); let fly = null, stay = null, dead = null, over = -1;
+  const X = i => pos[i * 3], Y = i => -pos[i * 3 + 1], spot = (x, y) => [b.x + aim[0] * me.k + (1 - me.k) * W / 2 + (x - me.x) * me.z, b.y + aim[1] * me.k + (1 - me.k) * H / 2 + (y - me.y) * me.z]; me.k = me.z > 1 ? 1 : 0;
+  const nearest = (px, py) => { const [ox, oy] = spot(me.x, me.y), x = me.x + (px - ox) / me.z, y = me.y + (py - oy) / me.z; let best = 1e9, k = 0; for (let i = 0; i < COUNT; i++) { const d = (X(i) - x) ** 2 + (Y(i) - y) ** 2; if (d < best) { best = d; k = i; } } return k; };
+  /** Fly there the way a camera would: pull back until both ends are in view, then drop in. */
+  function go(x, y, z, then) {
+    const d = Math.hypot(x - me.x, y - me.y), far = Math.min(Math.log(me.z), Math.log(z), Math.max(0, Math.log(Math.max(1, (W * (mobile ? .8 : .5)) / Math.max(1, d))))), a = Math.log(me.z), e = Math.log(z), dip = z > 1 && me.z > 1 ? Math.max(0, Math.min(a, e) - far) : 0, n = 60, sum = [0];
+    const lz = t => { const q = t * t * (3 - 2 * t); return a + (e - a) * q - dip * Math.sin(Math.PI * t) ** 1.5; }; for (let i = 1; i <= n; i++) sum.push(sum[i - 1] + 1 / Math.exp(lz((i - .5) / n)));
+    fly = { t: 0, T: C.still ? .001 : (z === 1 || me.z === 1 ? 1.15 : .7 + dip * .42), x0: me.x, y0: me.y, x, y, lz, sum, n, k0: me.k, k1: z > 1 ? 1 : 0, then }; names.replaceChildren(); C.wake();
+  }
+  const place = () => { if (mobile) return; const h = card.offsetHeight / 2, y = scrollY; card.style.top = `${Math.max(b.y + h + 16, Math.min(b.y + H - h - 16, Math.max(y + h + 72, y + C.vh / 2)))}px`; };
+  const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  async function visit(i, path = null) {
+    const T = town ?? await callTown(); if (!T) return; clearTimeout(stay); const p = T.who(i), h = await head(i); me.i = i; me.path = path ?? []; dead = null; el.classList.add('in'); over = -1; tag.hidden = true;
+    go(X(i), Y(i), ZOOM, null); fill(p, h, T); card.hidden = false; card.scrollTop = 0; place(); C.note(i % 12, .7);
+  }
+  function fill(p, h, T) {
+    const c = h.c ?? [], up = c[1], own = c.length && c[0][0] === p.i && !up, last = c.at(-1);
+    Q('h3').textContent = `${p.first} ${p.last}`; Q('.is').textContent = `${p.craft === 'child' ? `${p.age}, in ${p.town}` : `${p.age}, ${p.craft} in ${p.town}`}`;
+    Q('.creed').textContent = p.creed ? `“${p.creed}.”` : 'Too young to believe anything much.'; Q('.creed').hidden = false;
+    let y = ''; if (own) y = `<p>${esc(p.first)} was there, in year ${c[0][3]}:</p><p class="said">${esc(h.s[c[0][2]])}</p>`; else if (up) y = `<p>${esc(up[1])} told ${esc(p.first)}, in year ${c[0][3]}:</p><p class="said">${esc(h.s[c[0][2]])}</p>`; Q('.why').innerHTML = y;
+    const b = Q('.back'); b.hidden = !up; if (up) b.textContent = c.length > 2 ? `Follow it back to ${last[1]}` : `Ask ${up[1]}`; b.onclick = () => walk(c, 1);
+    Q('.trail').innerHTML = me.path.length ? me.path.map(n => `<li>${esc(n)}</li>`).join('') + `<li><b>${esc(p.first)}</b></li>` : '';
+    const m = (h.m ?? []).slice(0, 4); Q('.fades').innerHTML = m.length ? `<h4>What ${esc(p.first)} remembers</h4>` + m.map(([s, yr, k, from]) => `<p style="--k:${(.16 + k / 100 * .84).toFixed(2)}">${esc(h.s[s])}<i>${from ? `from ${esc(from)}, ` : ''}year ${yr}${k < 22 ? ', nearly gone' : ''}</i></p>`).join('') : '';
+    Q('.did').innerHTML = h.a ? `<h4>What it made ${esc(p.first)} do</h4><p>Year ${h.a[0]}. ${esc(h.s[h.a[1]])}</p>${h.a.slice(2).map(s => `<p class="because">${esc(h.s[s])}</p>`).join('')}` : h.g ? `<h4>A grudge</h4><p>${esc(h.s[h.g[0]])}.</p><p class="because">${esc(h.s[h.g[1]])}</p>` : '';
+  }
+  // Back along the chain, one head at a time, to whoever lived it.
+  async function walk(c, k) {
+    clearTimeout(stay); if (k >= c.length) return; const [i, name, , year] = c[k], path = c.slice(0, k).map(x => x[1]);
+    if (i >= 0) { const last = me.i; await visit(i, path); me.last = last; Q('.back').hidden = k >= c.length - 1; Q('.back').textContent = `On to ${c[k + 1]?.[1]}`; Q('.back').onclick = () => walk(c, k + 1); if (k < c.length - 1) stay = setTimeout(() => el.classList.contains('in') && walk(c, k + 1), C.still ? 1e8 : 3400); }
+    else { // they've died, so they've no dot: the crowd keeps a place for them
+      const h = await head(me.i0 ?? me.i); dead = { x: me.x + 1.15 * step, y: me.y - .75 * step, name }; me.path = path; Q('h3').textContent = name; Q('.is').textContent = 'Not in the crowd any more.'; Q('.creed').hidden = true; void h;
+      Q('.why').innerHTML = `<p>${k === c.length - 1 ? `${esc(name)} was there, in year ${year}.` : `${esc(name)} heard it in year ${year}, and passed it on.`}</p><p class="said">${esc(await line(c, k))}</p>`; Q('.trail').innerHTML = path.map(n => `<li>${esc(n)}</li>`).join('') + `<li><b>${esc(name)}</b></li>`; Q('.fades').innerHTML = Q('.did').innerHTML = '';
+      Q('.back').hidden = k >= c.length - 1; Q('.back').textContent = `On to ${c[k + 1]?.[1]}`; Q('.back').onclick = () => walk(c, k + 1); place(); go(dead.x, dead.y, ZOOM, null); if (k < c.length - 1) stay = setTimeout(() => el.classList.contains('in') && walk(c, k + 1), C.still ? 1e8 : 3400);
+    }
+  }
+  let from = null; const line = async (c, k) => (await head(from)).s[c[k][2]];
+  const enter = (i, path) => { from = i; return visit(i, path); };
+  function leave() { if (!el.classList.contains('in')) return; clearTimeout(stay); el.classList.remove('in'); card.hidden = true; me.i = -1; dead = null; me.last = -1; names.replaceChildren(); go(cx, b.y + H / 2, 1, null); C.wake(); }
+  function believe(k) {
+    me.creed = me.creed === k ? -1 : k; [...list.querySelectorAll('button')].forEach((n, j) => n.setAttribute('aria-pressed', j === me.creed)); leave();
+    if (me.creed >= 0 && town) { for (let i = 0; i < COUNT; i++) hold[i] = town.mask[i] >> k & 1; g.attributes.hold.needsUpdate = true; U.creed.value.z = 0; U.creed.value.w = 1; }
+    C.note(4 + k, .8); C.wake();
+  }
+  el.onclick = e => { const k = nearest(e.pageX, e.pageY); enter(k); };
+  Q('.shut').onclick = leave; card.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); leave(); } };
+  document.querySelector('#start').onclick = async () => { const T = town ?? await callTown(); if (T) { me.star = ((me.star ?? -1) + 1) % T.star.length; enter(T.star[me.star]); el.scrollIntoView({ block: 'center', behavior: C.still ? 'auto' : 'smooth' }); } };
+  [...list.querySelectorAll('button')].forEach((n, k) => { n.onclick = async () => { town ?? await callTown(); believe(k); }; }); if (me.creed >= 0) { const k = me.creed; me.creed = -1; believe(k); U.creed.value.z = 1e4; }
+  if (!town) (window.requestIdleCallback ?? setTimeout)(() => callTown());
+  function label() {
+    if (me.z < 5 || !town) return; const r = Math.max(aim[0], W - aim[0]) / me.z, h = Math.max(aim[1], H - aim[1]) / me.z, near = []; for (let i = 0; i < COUNT; i++) { const x = X(i) - me.x, y = Y(i) - me.y; if (Math.abs(x) < r && Math.abs(y) < h) near.push([x * x + y * y, i]); }
+    near.sort((p, q) => p[0] - q[0]); names.replaceChildren(...near.slice(0, mobile ? 14 : 70).map(([, i]) => { const n = document.createElement('span'), w = town.who(i), [x, y] = spot(X(i), Y(i)); n.textContent = w.first; if (i === me.i && !dead) n.className = 'on'; n.style.transform = `translate(${x}px,${y + step * me.z * .44}px)`; return n; }));
+    if (dead) { const n = document.createElement('span'), [x, y] = spot(dead.x, dead.y); n.textContent = dead.name; n.className = 'on'; n.style.transform = `translate(${x}px,${y + step * me.z * .44}px)`; names.append(n); }
+  }
+  // ink on the page itself: a ring round whoever you're visiting, and the thread to the last person who told them
+  const thread = nib => {
+    if (me.z < 1.4 || me.i < 0) return; const r = step * me.z * .42, [x, y] = spot(X(me.i), Y(me.i)), a = Math.min(1, (me.z - 1.4) / 3);
+    if (!dead) nib.circle(x, y, 9, r * 1.14, 2.4, a, 0, 44); if (me.last >= 0 && me.last !== me.i) { const [u, w] = spot(X(me.last), Y(me.last)), lo = b.y + H * .05, hi = b.y + H * .95, cut = v => Math.abs(w - y) < 1 ? 0 : (v - y) / (w - y), t = w < lo ? cut(lo) : w > hi ? cut(hi) : 1; if (t > 0) nib.line(x, y, 9, x + (u - x) * t, y + (w - y) * t, 9, 2, a * .9); if (t === 1) nib.circle(u, w, 9, Math.max(4, r * 1.14), 1.6, a, 0, 30); }
+    if (dead) { const [u, w] = spot(dead.x, dead.y); nib.line(x, y, 9, u, w, 9, 2, a * .9); for (let k = 0; k < 24; k += 2) nib.arc(u, w, 9, r * .94, k / 24 * Math.PI * 2, (k + 1) / 24 * Math.PI * 2, 2, a); }
+  };
   return {
-    b, cx, ambient: true,
+ b, cx, ambient: true, thread,
+    drawn(add) { add(pale); C.group.add(pale); },
+    /** On the drawing: who told whom. A line from a sample of people to the person beside them in the record. */
+    draft(pen, note) {
+      const [x, y] = me.z > 1.01 ? spot(me.x, me.y) : [0, 0]; if (me.z > 1.4) { note('z', x, y + step * me.z * .5 + 26, `${me.z.toFixed(1)}x, dot ${me.i.toLocaleString('en-US')} of 53,793`, 'c'); thread(pen); }
+      else note('n', b.x + W / 2, b.y + 14, '53,793 points, 1 draw call', 'c');
+    },
+    visit: enter, walkBack: () => Q('.back').click(), leave, believe,
     density(d) { U.dpr.value = d; },
-    touch(x, y) { U.wave.value.set(x, -y, 0, 1); wt = 0; },
     update(i, t, dt, o) {
       U.time.value = C.still ? 0 : t; U.ball.value.set(o.x, C.still ? 1e5 : -o.y, o.z);
       const f = C.still ? 0 : C.run.part('vase', 'vaseEnd', i); U.flip.value.set(cx, -(b.y + H * .12), f > 0 ? f * Math.hypot(W / 2, H) * 1.16 : 0, 0);
-      const P = C.pointer, near = P.on && P.y > b.y && P.y < b.y + H; poke += ((near ? 1 : 0) - poke) * Math.min(1, dt * 8);
+      const P = C.pointer, near = P.on && !P.taken && P.y > b.y && P.y < b.y + H; poke += ((near ? 1 : 0) - poke) * Math.min(1, dt * 8);
       const v = U.poke.value; if (near) { v.x += (P.x - v.x) * Math.min(1, dt * 14); v.y += (-P.y - v.y) * Math.min(1, dt * 14); } v.z = poke; v.w = mobile ? 34 : 58;
+      // the camera
+      let y0 = scrollY; if (el.classList.contains('in') && (b.y > y0 + C.vh + 40 || b.y + H < y0 - 40)) leave();
+      if (fly) { fly.t = Math.min(1, fly.t + dt / fly.T); const q = fly.t < .5 ? 2 * fly.t ** 2 : 1 - (2 - 2 * fly.t) ** 2 / 2, j = q * fly.n, a = Math.min(fly.n - 1, Math.floor(j)), s = (fly.sum[a] + (fly.sum[a + 1] - fly.sum[a]) * (j - a)) / fly.sum[fly.n]; me.z = Math.exp(fly.lz(q)); me.x = fly.x0 + (fly.x - fly.x0) * s; me.y = fly.y0 + (fly.y - fly.y0) * s; me.k = fly.k0 + (fly.k1 - fly.k0) * q; if (fly.t >= 1) { me.x = fly.x; me.y = fly.y; me.z = Math.exp(fly.lz(1)); if (me.z < 1.01) me.z = 1; const f = fly.then; fly = null; f?.(); label(); } }
+      { const [sx, sy] = spot(me.x, me.y); U.eye.value.set(me.x, -me.y, me.z); U.seat.value.set(sx, -sy); if (me.z > 1.01) { U.ball.value.set(0, 1e5, 0); v.z = 0; } }
+      const cr = U.creed.value; if (me.creed >= 0) cr.z += dt * 1500; else cr.w = Math.max(0, cr.w - dt * 4);
+      // who's under the pointer
+      if (near && me.z === 1 && town && !C.still && P.x > b.x && P.x < b.x + W) { const k = nearest(P.x, P.y); if (k !== over) { over = k; const w = town.who(k); tag.textContent = `${w.first} ${w.last}, ${w.age}`; } tag.hidden = false; tag.style.transform = `translate(${P.x}px,${P.y - 34}px)`; } else if (!tag.hidden) tag.hidden = true;
       wt += dt; U.wave.value.z = wt * 620; U.wave.value.w = Math.max(0, Math.min(1, 2.2 - wt * 1.1));
       return true;
     },

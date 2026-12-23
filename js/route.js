@@ -32,13 +32,13 @@ export function plan(C, words, M) {
   // --- Benchmark Motion: into the swing, and off the far edge of the page
   const B = L('Benchmark Motion'), S = M.swing;
   enter(B[0], -1, 'Benchmark Motion'); enter(B[1], 1, 'Benchmark Motion');
-  { const gx = S.tee - S.b.w * (mobile ? .3 : .26), gy = S.ground; run.mark('address');
+  { const gx = S.tee - R * (mobile ? 9 : 8), gy = S.ground; run.mark('address');
     if (mobile) { down(1, gy - S.b.h * .92); }
     const x = run.px, y = run.py;
     if (mobile) run.curve([x, y + 60, x, y + S.b.h * .1, S.b.x + S.b.w - 4, y + S.b.h * .16], null).fall(wallL + R * 2, gy - R * 5).curve([wallL + R * 2, gy - R, gx - R * 2, gy, gx, gy], { side: 1 });
     else { run.fall(x + R * 1.5, y + R * 3); const [a, c] = [run.px, run.py]; run.curve([a + R * .8, c + (gy - c) * .55, gx - R * 5, gy, gx, gy], { side: 1 }); }
-    run.line(S.tee, gy, { side: 1 }).sync(.86).dwell(vh * .24, 'swing'); C.hitAt = run.n - 1;
-    const h = S.b.h * .42; run.hop(wallR, gy - h * .55, h * .5, z + R); run.mark('bounce').sync(mobile ? .34 : .38); }
+    run.line(S.tee - R * .4, gy, { side: 1 }, S.z).sync(.86).dwell(vh * .24, 'swing'); C.hitAt = run.n - 1;
+    const h = S.b.h * .3; run.hop(wallR, gy - h * .55, h * .5, z + R); run.mark('bounce').sync(mobile ? .34 : .38); }
 
   // --- AI teammate: drop through the space between the words, then down the conversation
   const A = L('AI teammate'), T = M.messages.list, tw = mobile ? A[1] : A[0], i0 = tw.letters.findIndex(l => l.ch === 't');
