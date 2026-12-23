@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bryce Rambach</title>
+<meta name="claude:search" content="Personal portfolio site where the headings are solid blue ceramic letters standing off a paper page. As you scroll, one orange ball rolls over the letters and down through a small machine for each project. Lists eight software projects with links, plus work history and contact. Interactive 3D, WebGL, marble run.">
+<meta name="description" content="Bryce Rambach is a founding engineer who builds 3D motion, AI systems and developer tools.">
+<meta property="og:title" content="Bryce Rambach">
+<meta property="og:description" content="Founding engineer. 3D motion, AI systems and developer tools.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23ff5a1f'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<noscript><style>.machine{height:auto!important}.thread li{position:static!important;opacity:1!important}</style></noscript>
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
+<link rel="modulepreload" href="js/vendor/three.core.min.js">
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/stage.js">
+<link rel="modulepreload" href="js/letters.js">
+<link rel="modulepreload" href="js/glyphs.js">
+<link rel="modulepreload" href="js/run.js">
+<link rel="modulepreload" href="js/route.js">
+<link rel="modulepreload" href="js/rails.js">
+<link rel="modulepreload" href="js/ball.js">
+<link rel="modulepreload" href="js/sound.js">
+<link rel="modulepreload" href="js/dock.js">
+<link rel="modulepreload" href="js/machines/swing.js">
+<link rel="modulepreload" href="js/machines/messages.js">
+<link rel="modulepreload" href="js/machines/minds.js">
+<link rel="modulepreload" href="js/machines/abacus.js">
+<link rel="modulepreload" href="js/machines/loop.js">
+<link rel="modulepreload" href="js/machines/curve.js">
+<link rel="modulepreload" href="js/machines/posts.js">
+<link rel="modulepreload" href="js/machines/cat.js">
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+
+<div id="stage" aria-hidden="true"><canvas id="gl"></canvas></div>
+
+<button id="ball" type="button" aria-label="Roll the ball to the next project" hidden></button>
+
+<nav class="dock" aria-label="Sections">
+  <button id="sound" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4h3l4 3.2V4.8L6 8H3z"/><path class="on" d="M12.8 7.2a4 4 0 0 1 0 5.6M15 5a7 7 0 0 1 0 10"/><path class="off" d="m13 8 4 4m0-4-4 4"/></svg></button>
+  <button id="index" type="button" aria-expanded="false" aria-controls="index-list"><span id="where">Index</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+  <ul id="index-list" hidden>
+    <li><a href="#top">Bryce Rambach</a></li>
+    <li><a href="#benchmark">Benchmark Motion</a></li>
+    <li><a href="#teammate">AI teammate</a></li>
+    <li><a href="#psyche">Psyche</a></li>
+    <li><a href="#dervo">Dervo</a></li>
+    <li><a href="#trace">Trace</a></li>
+    <li><a href="#easeprint">easeprint</a></li>
+    <li><a href="#dryline">dryline</a></li>
+    <li><a href="#comehome">comehome</a></li>
+    <li><a href="#more">More</a></li>
+    <li><a href="#hi">Say hi</a></li>
+  </ul>
+</nav>
+
+<main id="page">
+
+<header class="hero" id="top" data-name="Bryce Rambach">
+  <h1 class="solid" id="name" aria-label="Bryce Rambach"><span>Bryce</span> <span class="two"><span>Ram<i>-</i></span><span>bach</span></span></h1>
+  <div class="who">
+    <p>I’m a Founding Engineer at <a href="#benchmark">Benchmark Motion</a>, where we track the golf swing in 3D on a phone. I also run <a href="https://velenic.com">Velenic</a>, which builds custom AI teammates for small teams.</p>
+    <p>From Lake Tahoe, living in Irvine.</p>
+    <p class="links"><a href="https://github.com/brambach">GitHub</a> <a href="https://x.com/brycerambach">X</a> <a href="https://www.linkedin.com/in/bryce-rambach/">LinkedIn</a> <a href="#hi">Email</a></p>
+  </div>
+  <ol class="contents" id="work" aria-label="Projects">
+    <li><a href="#benchmark"><b>Benchmark Motion</b> <span>3D swing tracking on a phone</span></a></li>
+    <li><a href="#teammate"><b>AI teammate</b> <span>Does the work over text and Slack</span></a></li>
+    <li><a href="#psyche"><b>Psyche</b> <span>A town of 53,793 minds</span></a></li>
+    <li><a href="#dervo"><b>Dervo</b> <span>Claude Code and Codex, side by side</span></a></li>
+    <li><a href="#trace"><b>Trace</b> <span>Ends the corrections you repeat</span></a></li>
+    <li><a href="#easeprint"><b>easeprint</b> <span>Reads how a site moves</span></a></li>
+    <li><a href="#dryline"><b>dryline</b> <span>When will the trail be dry?</span></a></li>
+    <li><a href="#comehome"><b>comehome</b> <span>Finds lost pets around Tahoe</span></a></li>
+  </ol>
+</header>
+
+<section class="job wide-type" id="benchmark" data-name="Benchmark Motion">
+  <h2 class="solid"><span>Benchmark</span> <span>Motion</span></h2>
+  <div class="copy">
+    <p class="lead">We track a golfer’s body in 3D, in real time, on a phone, and turn it into feedback on the swing.</p>
+    <p>It’s my day job, in Irvine.</p>
+    <p class="links"><a href="https://www.benchmarksports.com/">benchmarksports.com</a></p>
+  </div>
+  <div class="machine" data-machine="swing" role="img" aria-label="A golf swing drawn as a fan of club positions, one for every few milliseconds, with one of them striking the ball."></div>
+  <p class="note">One swing, frame by frame.</p>
+</section>
+
+<section class="job flip" id="teammate" data-name="AI teammate">
+  <h2 class="solid break"><span>AI</span> <span>teammate</span></h2>
+  <div class="machine" data-machine="messages">
+    <ul class="thread" aria-label="Made-up conversation with a bakery owner">
+      <li data-from="it">The Hayes wedding cake invoice is ready, $1,200. Send it?</li>
+      <li data-from="me">yeah but make it due Friday</li>
+      <li data-from="it">Due Friday. It goes out in 30 seconds.</li>
+    </ul>
+  </div>
+  <div class="copy">
+    <p class="lead">Small businesses text it or message it in Slack, and it does the work in their apps. Before it sends anything, it waits for a yes.</p>
+    <p>The yes was the hard part. “Yeah but make it due Friday” has to approve this invoice, with that edit, and nothing else.</p>
+    <p>I took it from a forked prototype to production in three weeks, with 1,000+ merged pull requests in 23 days and 8,400+ tests behind it.</p>
+    <p class="links"><a href="https://brycerambach.com/projects/ai-teammate">Case study</a> <a href="https://velenic.com">Get one built</a></p>
+  </div>
+</section>
+
+<section class="job crowd" id="psyche" data-name="Psyche">
+  <h2 class="solid">Psyche</h2>
+  <div class="copy">
+    <p class="lead">A simulated town of 53,793 people. Their memories fade and get rewritten, they hold grudges, and you can open any head to see why it did what it did.</p>
+    <p>43 mechanisms from the psychology literature, built in 13 days. It runs offline.</p>
+    <p class="links"><a href="https://github.com/brambach/psyche">Source</a></p>
+  </div>
+  <div class="machine" data-machine="minds" role="img" aria-label="53,793 dots that form two faces looking at each other, with the shape of a vase between them."></div>
+  <p class="note">One dot per mind, all 53,793.</p>
+</section>
+
+<section class="job" id="dervo" data-name="Dervo">
+  <h2 class="solid">Dervo</h2>
+  <div class="copy">
+    <p class="lead">A Mac app that ran Claude Code and Codex side by side. Agents are bad at telling you what really happened, so Dervo kept its own record of every run.</p>
+    <p>18 beta testers put 1,500+ agent tasks through it. I retired it in October 2026 and left the code open.</p>
+    <p class="links"><a href="https://github.com/brambach/dervo">Source</a></p>
+  </div>
+  <div class="machine" data-machine="abacus">
+    <ul class="status" aria-label="Four example agent runs">
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg>Checked</li>
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg>Checked</li>
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>Says done, no proof</li>
+      <li class="need"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m3 8.5 3.2 3.2L13 4.8"/></svg><span>Needs you</span><span>Checked</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="job flip" id="trace" data-name="Trace">
+  <h2 class="solid">Trace</h2>
+  <div class="copy">
+    <p class="lead">I kept telling my coding agent the same things. Trace finds the corrections you repeat and drafts the one line for CLAUDE.md that ends them.</p>
+    <p>It never calls a model. It counts, quotes you, then watches whether you have to say it again.</p>
+    <p class="links"><a href="https://trace.brycerambach.com">Live demo</a> <a href="https://github.com/brambach/trace">Source</a></p>
+  </div>
+  <div class="machine" data-machine="loop">
+    <div class="hub">
+      <ol class="said" aria-label="Made-up example: the same correction three times, then one rule">
+        <li>no, use pnpm</li>
+        <li>use pnpm please</li>
+        <li>pnpm. not npm</li>
+      </ol>
+      <p class="rule"><code>CLAUDE.md</code> <b>+ Use pnpm, never npm.</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="job" id="easeprint" data-name="easeprint">
+  <h2 class="solid">easeprint</h2>
+  <div class="copy">
+    <p class="lead">A Chrome extension that reads how a site moves. Click it on any page and copy the real curves and durations into your own code.</p>
+    <p>When it can’t see something, like motion inside a canvas, it says so.</p>
+    <p class="links"><a href="https://easeprint.brycerambach.com">Try it</a> <a href="https://github.com/brambach/easeprint">Source</a></p>
+  </div>
+  <div class="machine" data-machine="curve">
+    <button class="grip" type="button" data-grip="1" aria-label="First curve handle. Arrow keys move it."></button>
+    <button class="grip" type="button" data-grip="2" aria-label="Second curve handle. Arrow keys move it."></button>
+    <p class="easing"><code id="bezier">cubic-bezier(0.62, 0.02, 0.18, 1)</code><button id="copy" type="button">Copy</button></p>
+  </div>
+</section>
+
+<section class="job flip ridge" id="dryline" data-name="dryline">
+  <h2 class="solid">dryline</h2>
+  <div class="copy">
+    <p class="lead">When will my trail be dry? A daily answer for 20 Tahoe and Truckee trails, from public snow and rain data and fixed rules. No AI in the call.</p>
+    <p>Riding wet dirt wrecks trails, so when the data isn’t there, it says unknown.</p>
+    <p class="links"><a href="https://dryline.brycerambach.com">Today’s calls</a> <a href="https://github.com/brambach/dryline">Source</a></p>
+  </div>
+  <div class="machine" data-machine="posts" role="img" aria-label="Twenty posts, one per trail, each as tall as the trail’s real high point, from Sawtooth at 6,469 feet to Mount Rose at 10,785 feet. All twenty are capped with snow."></div>
+  <p class="note"><output id="trail">Every trail at its real high point. On December 22, 2026, all 20 had snow.</output></p>
+</section>
+
+<section class="job home" id="comehome" data-name="comehome">
+  <h2 class="solid">comehome</h2>
+  <button id="boots" type="button" aria-label="Pet Boots" hidden></button>
+  <div class="copy">
+    <p class="lead">Boots is my family’s cat. She went missing in Incline Village for 51 days, and then she came home.</p>
+    <p>So I built a lost-pet network for Lake Tahoe. Neighbors nearby hear in minutes, every sighting draws onto one trail, and the owner sees where to look at dusk.</p>
+    <p class="links"><a href="https://comehome-ochre.vercel.app/p/juniper-demo">Live demo</a> <a href="https://github.com/brambach/comehome">Source</a></p>
+  </div>
+</section>
+
+<section class="more" id="more" data-name="More">
+  <div>
+    <h3>Also built</h3>
+    <ul class="rows">
+      <li><a href="https://github.com/brambach/senvo"><b>Senvo</b> <span>Gmail for Mac and iPhone. Hold V, say what you mean, review the reply.</span></a></li>
+      <li><a href="https://github.com/brambach/arro"><b>Arro</b> <span>A daily movement streak for families who live apart.</span></a></li>
+      <li><a href="https://github.com/brambach/port"><b>Port</b> <span>An iPhone app for putting your phone down at night.</span></a></li>
+    </ul>
+  </div>
+  <div>
+    <h3>Work and school</h3>
+    <ul class="rows">
+      <li><a href="https://www.benchmarksports.com/"><b>Benchmark Motion</b> <span>Founding Engineer. Now.</span></a></li>
+      <li><a href="https://velenic.com"><b>Velenic</b> <span>Founder. AI teammates, tool syncs and internal software for small teams, in two to three weeks. Now.</span></a></li>
+      <li><p><b>HR and payroll consultancy</b> <span>First technical hire, building integrations. March 2025 to October 2026.</span></p></li>
+      <li><p><b>San Diego State</b> <span>B.S. in Computer Science, 2026.</span></p></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="hi" id="hi" data-name="Say hi">
+  <h2 class="solid">Say hi</h2>
+  <div class="reach">
+    <p class="mail"><a href="mailto:bryce@velenic.com">bryce@velenic.com</a> <button id="copymail" type="button">Copy</button></p>
+    <p class="links"><a href="https://github.com/brambach">GitHub</a> <a href="https://x.com/brycerambach">X</a> <a href="https://www.linkedin.com/in/bryce-rambach/">LinkedIn</a></p>
+  </div>
+</footer>
+
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

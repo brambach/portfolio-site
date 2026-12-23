@@ -1,0 +1,2 @@
+Gloock: Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock). SIL Open Font License 1.1, https://openfontlicense.org
+Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree). SIL Open Font License 1.1, https://openfontlicense.org
