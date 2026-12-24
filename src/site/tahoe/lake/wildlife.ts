@@ -16,17 +16,6 @@ export function stars(c: Pen, t: number, lift: number, x: number) {
     c.globalAlpha = .58 + .32*sin(t*1.6 + i);
     c.fillRect(seed(i)*1660 - 36, seed(i+240)*370, size, size);
   }
-  const phase = (t + 12) % 15;
-  if (phase < 1) {
-    c.translate(1290-460*phase, 98+165*phase);
-    c.rotate(-.345);
-    c.globalAlpha = Math.sin(phase*PI);
-    const trail = c.createLinearGradient(0,0,156,0);
-    trail.addColorStop(0, '#fff6df');
-    trail.addColorStop(1, '#fff6df00');
-    c.fillStyle = trail;
-    c.fillRect(0, 0, 156, 1.8);
-  }
   c.restore();
 }
 

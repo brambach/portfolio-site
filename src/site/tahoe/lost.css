@@ -1,9 +1,28 @@
-.th-hero.th-lost {height:100vh;height:100svh}
-.th-lost .th-intro h1 {font-size:min(9.8cqw,17cqh,196px);white-space:normal;max-width:8.4em;line-height:.95;text-wrap:balance}
+/* The page that isn't there: the plate the hero is cut from, whole, with its lake running. */
+.th-lost {
+  position:relative;isolation:isolate;overflow:hidden;container-type:size;
+  height:100vh;height:100svh;min-height:530px;background:#faedcf;
+}
+.th-lost[data-lake=live] {touch-action:pan-y pinch-zoom}
+.th-view,.th-print,.th-print>img {position:absolute;inset:0;pointer-events:none}
+.th-view {background:#ffedcd;z-index:-1}
+.th-print {left:50%;top:auto;bottom:0;translate:-50%;width:max(100%,138cqh);height:max(100%,55cqw)}
+.th-print>img {height:100%;width:100%;user-select:none}
+.th-lost-words {position:absolute;left:var(--pad);right:var(--pad);top:15cqh}
+.th-lost h1 {font:400 min(9.2cqw,15.5cqh,168px)/.96 var(--serif);letter-spacing:-.032em;max-width:8.4em;margin:0 0 .16em -.03em;text-wrap:balance}
+.th-lost p {font-size:clamp(17px,min(1.5cqw,2.4cqh),22px);line-height:1.45;letter-spacing:-.016em}
+.th-lost p a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em}
 .th-lost-ball {
   position:absolute;z-index:3;left:6%;top:-12%;width:clamp(8px,.72vw,12px);aspect-ratio:1;translate:-50% -100%;border-radius:50%;opacity:0;
   background:radial-gradient(circle at 34% 28%,#fff,#f4ead2 46%,#c79b63);box-shadow:0 1px 3px #2a1c1066;
 }
+@container (aspect-ratio < 1.19) {
+  .th-print {height:91%;width:132cqh;translate:-53%;mask-image:linear-gradient(transparent,#000 17%)}
+}
 @container (aspect-ratio < .81) {
-  .th-lost .th-intro h1 {font-size:14.6cqw;margin-block:0 .2em}
+  .th-print {height:80%;width:118cqh;translate:-58%}
+  .th-lost h1 {font-size:14.6cqw}
+}
+@container (height < 670px) {
+  .th-lost-words {top:84px}
 }

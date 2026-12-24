@@ -10,8 +10,7 @@ function surface(w: number, h: number, read = false) {
 }
 
 /** Whether a picture will really draw. In Safari's engine one that says it's complete still draws nothing while a
- *  decode() of it is running, and the scroll light starts one as the page mounts. Cut from that, the hero has no ridge
- *  and no road, and its lake is black. */
+ *  decode() of it is running. Cut from that, the scene has no ridge and no road, and its lake is black. */
 export function drawable(image: HTMLImageElement) {
   if (!image.complete || !image.naturalWidth) return false;
   const c = surface(1, 1, true);

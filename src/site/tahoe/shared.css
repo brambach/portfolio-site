@@ -23,22 +23,20 @@
 .th-header {
   display:flex; align-items:center; justify-content:space-between;
   position:fixed; inset:0 0 auto; z-index:60;
-  height:clamp(82px,11.5svh,116px); padding:0 var(--pad);
+  height:clamp(76px,10svh,100px); padding:0 var(--pad);
   color: var(--sky-ink); transition:color .45s, height .32s var(--breeze);
 }
-.th-header::before {content:"";position:absolute;inset:0;z-index:-1;background:rgb(250 247 239 / .94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transition:opacity .25s,background-color .45s}
+.th-header::before {content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);opacity:0;transition:opacity .25s,background-color .45s}
 .th-header.pinned {height:64px;color:var(--ink);box-shadow:0 1px #142c4312}
 .th-header.pinned::before {opacity:1}
 .th-header.pinned.night {color:var(--paper);box-shadow:none}
-.th-header.pinned.night::before {background-color:rgba(8,25,48,.72)}
+.th-header.pinned.night::before {background-color:var(--midnight)}
 .th-header .av-skip {top:10px}
-.th-header .th-logo {display:flex;align-items:center;width:clamp(49px,4.4vw,74px);height:52px;transition:transform .32s var(--breeze);transform-origin:left}
+.th-header .th-logo {display:flex;align-items:center;width:clamp(46px,3.8vw,60px);height:52px;transition:transform .32s var(--breeze);transform-origin:left}
 .th-logo svg {width:100%;overflow:visible}
 .th-header.pinned .th-logo {transform:scale(.78)}
-.th-logo:hover {transform:rotate(-5deg)}
-.th-header.pinned .th-logo:hover {transform:scale(.78) rotate(-5deg)}
 .th-header nav,.th-baseline nav,.th-baseline>div {display:flex;align-items:center;gap:clamp(22px,2.8vw,54px)}
-.th-header nav {font-size:clamp(16px,1.25vw,21px);font-weight:500;letter-spacing:-.018em}
+.th-header nav {font-size:clamp(16px,1.15vw,18px);font-weight:500;letter-spacing:-.018em}
 .th-header nav>a, .th-baseline a {position:relative;display:flex;align-items:center;min-height:44px}
 .th-header nav>a::after,.th-baseline a::after {
   content:'';position:absolute;bottom:calc(50% - .85em);left:0;right:0;height:1px;background:currentColor;
@@ -55,12 +53,12 @@
   pointer-events:none;position:absolute;white-space:nowrap;bottom:calc(100% + 8px);left:50%;
   transform:translate(-50%,5px);background:var(--ink);color:var(--paper);
   font:500 14px/1 var(--sans);letter-spacing:0;border-radius:30px;padding:10px 15px;
-  opacity:0;transition:opacity .22s, transform .28s var(--breeze);
+  opacity:0;transition:opacity .16s, transform .22s var(--breeze);
 }
 .th .th-sound .th-tip {bottom:auto;top:calc(100% + 8px)}
 .th :is(:hover,:focus-visible)>.th-tip,.th .th-tip[data-confirmed=true] {transform:translate(-50%,0);opacity:1}
 .th-contact {position:relative;background:var(--midnight);color:var(--paper);padding:clamp(56px,7vw,108px) 0 26px;scroll-margin-top:var(--th-anchor)}
-.th-contact-title {font:400 clamp(52px,6.4vw,104px)/.99 var(--serif);letter-spacing:-.028em;margin-block:0 24px;text-wrap:pretty}
+.th-contact-title {font:400 clamp(46px,5.4vw,84px)/1.02 var(--serif);letter-spacing:-.028em;margin-block:0 24px;text-wrap:pretty}
 .th-mail {display:flex;align-items:center;gap:12px}
 .th-mail a {display:inline-flex;align-items:center;min-height:44px;font-size:clamp(19px,2vw,30px);letter-spacing:-.02em;text-decoration:underline;text-underline-offset:5px;overflow-wrap:anywhere}
 .th-copy {flex:none;width:44px;height:44px;box-shadow:inset 0 0 0 1px #fff5}
@@ -120,6 +118,9 @@
 .th-contact .th-mail {margin-bottom:clamp(120px,17vw,256px)}
 .th-contact .th-mail a:hover {text-underline-offset:8px}
 .th .tm-lines li:not(.on) .v {visibility:hidden}
+/* Everything you can press gives a little. */
+.th :is(.th-sound,.th-copy,.th-close,.th-more):active {scale:.96}
+.th :is(.th-sound,.th-copy) {transition:box-shadow .22s,background .22s,scale .14s var(--breeze)}
 .th :is(a,button):focus-visible {outline:2px solid currentColor;outline-offset:4px}
 @media(max-width:860px) {
   #contact .th-night {bottom:10svh}

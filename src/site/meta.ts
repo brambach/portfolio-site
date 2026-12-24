@@ -41,8 +41,9 @@ export const HOME_META: PageMeta = {
   description: HOME_DESCRIPTION,
   // The card wears the same look as the home page, so switching LOOK switches it too.
   ...(LOOK === 'tahoe' ? {
-    image: '/og/tahoe-motion.jpg',
-    imageAlt: 'Bryce Rambach, Founding Engineer at Benchmark Motion, above a green 911 on the road overlooking Lake Tahoe',
+    // scripts/shore-still.mjs makes it. A new name each time the picture changes, so X and Slack fetch it fresh.
+    image: '/og/tahoe-shore.jpg',
+    imageAlt: 'Bryce Rambach, Founding Engineer at Benchmark Motion, over Lake Tahoe at sunset, with granite boulders under the clear water',
   } : LOOK === 'world' ? {
     // A new name rather than a new ?v, so X and Slack drop the card they kept (scripts/og-home.cjs makes it).
     image: '/og-lakeside-v2.png',
@@ -143,7 +144,7 @@ export const PAGES = [HOME_META, ...PROJECT_META, ...stories, TEAMMATE_META, PSY
 const attr = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const PERSON = {
-  '@type': 'Person', '@id': `${ORIGIN}/#bryce`, name: NAME, url: `${ORIGIN}/`, jobTitle: 'Founding Engineer', email: `mailto:${VELENIC.email}`,
+  '@type': 'Person', '@id': `${ORIGIN}/#bryce`, name: NAME, url: `${ORIGIN}/`, jobTitle: 'Founding Engineer', email: `mailto:${LOOK === 'tahoe' ? 'bryce.rambach@gmail.com' : VELENIC.email}`,
   worksFor: { '@type': 'Organization', name: 'Benchmark Motion', url: 'https://www.benchmarksports.com/' }, sameAs: SOCIAL.map(s => s.href),
 };
 

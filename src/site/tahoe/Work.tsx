@@ -1,14 +1,9 @@
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
-import './edition.css';
-import './deck.css';
+import { useEffect, useRef, useState } from 'react';
 import './gallery.css';
 import { Arrow } from '../avenue/Chrome';
-import { onScroll } from '../avenue/feel';
 import Pic from '../avenue/Pic';
 import Print from './Print';
-import { Monogram } from './Shared';
 import Monograph from '../studio/Monograph';
-import Chapter from './Chapter';
 import { WORK, workById, type Work as Project } from '../avenue/work';
 
 const FEATURED = ['ai-teammate','dervo','psyche','trace'] as const;
@@ -57,39 +52,24 @@ function Index({project, view}: {project:Project; view:()=>void}) {
   </li>;
 }
 
-/** The rest of the work: an index, and one proof beside it that shows the project you're on. The pointer or the keyboard
- *  says which; otherwise it's the row nearest where you're reading. On a phone each row keeps its own picture. */
+/** The rest of the work: a list, and one picture beside it that shows the row under the pointer or the keyboard. On a
+ *  phone each row keeps its own picture. */
 function Rest({view}: {view: (p: Project) => void}) {
   const [at, show] = useState(0);
   const list = useRef<HTMLUListElement>(null);
-  const held = useRef(false);
-  useEffect(() => {
-    let last = NaN;
-    return onScroll((y, vh) => {
-      if (held.current || y === last) return;
-      last = y;
-      const { top, bottom } = list.current!.getBoundingClientRect();
-      if (bottom < 0 || top > vh) return;
-      const row = Math.floor((vh * .46 - top) / (bottom - top) * REST.length);
-      return () => show(Math.min(REST.length - 1, Math.max(0, row)));
-    });
-  }, []);
   const pick = (target: EventTarget) => {
     const row = target instanceof Element && target.closest('li');
-    if (!row) return;
-    held.current = true;
-    show([...list.current!.children].indexOf(row));
+    if (row) show([...list.current!.children].indexOf(row));
   };
   return <div className="th-other">
     <div className="th-aside">
-      <h3>More <em>work</em></h3>
+      <h3>More work</h3>
       <div className="th-proof" aria-hidden="true">
         <div>{REST.map((p, i) => <Pic key={p.id} src={p.img} alt="" loading="lazy" sizes="(min-width: 1001px) 400px, 1px"
           data-handover={p.id} data-on={i === at || undefined} />)}</div>
       </div>
     </div>
-    <ul ref={list} onPointerOver={e => { if (e.pointerType === 'mouse') pick(e.target); }}
-      onPointerLeave={() => { held.current = false; }} onFocus={e => pick(e.target)} onBlur={() => { held.current = false; }}>
+    <ul ref={list} onPointerOver={e => { if (e.pointerType === 'mouse') pick(e.target); }} onFocus={e => pick(e.target)}>
       {REST.map(p => <Index key={p.id} project={p} view={() => view(p)} />)}
     </ul>
   </div>;
@@ -102,55 +82,32 @@ const details = {
   trace: ['Developer tool', 'Inside Trace'],
 } as const;
 
-function Feature({id, at, view}: {id: typeof FEATURED[number]; at: number; view: (p: Project) => void}) {
+/** A print with its wall label under it. The whole piece is the link. */
+function Feature({id, view}: {id: typeof FEATURED[number]; view: (p: Project) => void}) {
   const project = workById(id)!;
   const [category, action] = details[id];
-  return <article className="th-edition" aria-labelledby={'title-'+id}>
-    <Print id={id}
-      lettering={<div className="th-lettering">
-        <h3 id={'title-'+id} data-handover-title={id}>{project.name}</h3>
-        <p>{lines[id]}</p>
+  return <article className="th-piece" data-piece={id} aria-labelledby={'title-'+id}>
+    <Print id={id} />
+    <div className="th-wall">
+      <h3 id={'title-'+id} data-handover-title={id}>{project.name}</h3>
+      <p className="th-kind">{category}</p>
+      <p className="th-line">{lines[id]}</p>
+      <div className="th-doors">
         <a className="th-read" href={project.href}>{action} <Arrow dir="e"/></a>
-      </div>}
-      margin={<>
-        <span className="th-pencil">{at+1}/{FEATURED.length}<span>{category}</span></span>
         <button type="button" onClick={() => view(project)} aria-haspopup="dialog"
           aria-label={'Inspect plates for '+project.name}>Inspect plates</button>
-        <span className="th-signed" aria-hidden="true"><Monogram /></span>
-      </>} />
+      </div>
+    </div>
   </article>;
-}
-
-// A sticky print can cover the previous link even though the browser considers
-// it in view. Bring its original grid row back when tabbing through the deck.
-function revealPrint(event: FocusEvent<HTMLDivElement>) {
-  const target = event.target;
-  if (!target.matches(':focus-visible') || target.closest('dialog')) return;
-  const row = target.closest<HTMLElement>('.th-edition');
-  if (!row) return;
-  if (getComputedStyle(row).position !== 'sticky') {
-    if (target.getBoundingClientRect().top < 64) target.scrollIntoView({block:'center'});
-    return;
-  }
-  const grid = event.currentTarget;
-  const index = Array.from(grid.children).indexOf(row);
-  const gap = parseFloat(getComputedStyle(grid).rowGap);
-  const { height, bottom } = row.getBoundingClientRect();
-  const covered = row.nextElementSibling && row.nextElementSibling.getBoundingClientRect().top < bottom;
-  if (covered || bottom > innerHeight) {
-    window.scrollBy(0, grid.getBoundingClientRect().top + index*(height+gap) - parseFloat(getComputedStyle(row).top));
-  }
 }
 
 export default function Work() {
   const [open, view] = useState<Project | null>(null);
   return <section id="work" className="th-work" aria-labelledby="th-work" tabIndex={-1}>
-    <div className="th-wrap th-paper">
-      <div className="th-series">
-        <Chapter />
-        <div className="th-editions" onFocus={revealPrint}>
-          {FEATURED.map((id, at) => <Feature key={id} id={id} at={at} view={view}/>)}
-        </div>
+    <div className="th-wrap">
+      <h2 id="th-work">Selected work</h2>
+      <div className="th-hang">
+        {FEATURED.map(id => <Feature key={id} id={id} view={view}/>)}
       </div>
       <Rest view={view} />
     </div>

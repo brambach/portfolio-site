@@ -1,7 +1,8 @@
-import { clamp, finePointer, soft } from '../../avenue/feel';
+import { clamp, finePointer } from '../../avenue/feel';
 import { SPRINGS } from '../../avenue/spring';
 import { H, W } from './landscape';
 import { scene, type Print } from './scene';
+import { splash } from '../soundscape';
 
 function axis() {
   const spring = SPRINGS.settle;
@@ -29,7 +30,7 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
   let x = 0, y = 0, clock = 0, last = 0, raf = 0;
   let width = 0, height = 0, left = 0;
   let visible = false;
-  const view = {x:0,y:0,travel:0,scroll:0,left:0};
+  const view = {x:0,y:0,travel:print.night ? .55 : 0,left:0};
   let down: PointerEvent | null = null;
 
   function resize() {
@@ -64,7 +65,7 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
     if (down && down.pointerId === e.pointerId && Math.hypot(down.clientX-e.clientX, down.clientY-e.clientY) < 9) {
       const rect = canvas.getBoundingClientRect();
       const u = (e.clientX-rect.left) / rect.width * W, v = (e.clientY-rect.top) / rect.height * H;
-      lake.skip(u, v, clock);
+      if (lake.skip(u, v, clock)) splash();
     }
     down = null;
   }
@@ -76,14 +77,9 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
     raf = requestAnimationFrame(frame);
   }
   function draw(dt: number) {
-    const scroll = print.night
-      ? clamp((root.getBoundingClientRect().bottom - innerHeight) / Math.max(1,height))
-      : clamp(scrollY/Math.max(1,height));
     view.x = pan(x,dt);
     view.y = tilt(y,dt);
     view.left = left;
-    view.scroll = scroll;
-    view.travel = print.night ? .55*soft(1-scroll) : soft(scroll/.87);
     lake.frame(clock,view);
   }
   function schedule() {

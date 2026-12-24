@@ -93,7 +93,7 @@ describe('GolferStage', () => {
       }
     }
     gpu.compile.mockImplementationOnce(inspect).mockImplementationOnce(inspect);
-    const { rerender } = render(<GolferStage time={0} choreographed onBallFrame={report} />);
+    const { rerender } = render(<GolferStage time={0} choreographed onPose={report} />);
     await Promise.resolve();
     expect(passes).toEqual([0, 0.88]);
     expect(gpu.setScissorTest.mock.calls).toEqual([[true], [false]]);
@@ -105,7 +105,7 @@ describe('GolferStage', () => {
     expect(scene.getObjectByName('Impact wave').visible).toBe(false);
     expect(scene.getObjectByName('Chronophotography').visible).toBe(false);
     expect(report).toHaveBeenCalledOnce();
-    rerender(<GolferStage time={impact} choreographed onBallFrame={report} />);
+    rerender(<GolferStage time={impact} choreographed onPose={report} />);
     tick(16);
     expect(gpu.compile).toHaveBeenCalledTimes(2);
   });
@@ -128,40 +128,20 @@ describe('GolferStage', () => {
     }
   });
 
-  it('hands off the projected ball and tracer at displayed contact, including reverse scrubs', () => {
+  it('keeps the ball and its tracer in the picture, in both directions', () => {
     const tick = enableStage();
-    const report = vi.fn();
-    const start = impact - 0.03;
-    const end = impact + 0.04;
-    const { rerender } = render(<GolferStage time={start} choreographed onBallFrame={report} />);
+    const settle = (from: number) => { for (let i = 1; i <= 40 && tick(from + i * 50); i++); };
+    const { rerender } = render(<GolferStage time={impact - 0.03} choreographed />);
     tick(0);
-    const [scene, camera] = gpu.render.mock.lastCall;
-    const ball = scene.getObjectByName('Ball');
-    const tracer = scene.getObjectByName('Ball tracer');
-    expect(ball.visible).toBe(true);
-    expect(report).toHaveBeenCalledOnce();
-    rerender(<GolferStage time={end} choreographed onBallFrame={report} />);
-    for (let i = 1; i <= 40; i++) {
-      const pending = tick(i * 50);
-      const [t, u, v] = report.mock.lastCall;
-      const projected = ballPosition(t).project(camera);
-      expect(u).toBeCloseTo((projected.x + 1) / 2, 8);
-      expect(v).toBeCloseTo((1 - projected.y) / 2, 8);
-      expect(ball.visible).toBe(t < impact);
-      expect(tracer.visible).toBe(false);
-      if (!pending) break;
-    }
-    expect(report.mock.calls[1][0]).toBeLessThan(impact);
-    expect(report.mock.lastCall[0]).toBe(end);
-    expect(ball.visible).toBe(false);
-    rerender(<GolferStage time={end} choreographed />);
-    tick(2050);
+    const [scene] = gpu.render.mock.lastCall;
+    const ball = scene.getObjectByName('Ball'), tracer = scene.getObjectByName('Ball tracer');
+    expect(tracer.visible).toBe(false);
+    rerender(<GolferStage time={impact + 0.04} choreographed />);
+    settle(0);
     expect(ball.visible).toBe(true);
     expect(tracer.visible).toBe(true);
-    rerender(<GolferStage time={start} choreographed onBallFrame={report} />);
-    for (let i = 1; i <= 40 && tick(2050 + i * 50); i++) {
-      expect(ball.visible).toBe(report.mock.lastCall[0] < impact);
-    }
+    rerender(<GolferStage time={impact - 0.03} choreographed />);
+    settle(2050);
     expect(ball.visible).toBe(true);
     expect(tracer.visible).toBe(false);
   });

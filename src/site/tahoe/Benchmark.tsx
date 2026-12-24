@@ -1,14 +1,17 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { clamp, nudge, onScroll, reduced } from '../avenue/feel';
+import { clamp, reduced } from '../avenue/feel';
 import { strike } from './soundscape';
 import { impact, phase } from './swing/pose';
-import type { BallFrame } from './BallFlight';
 import Readout, { type Reader } from './swing/Readout';
 import Study from './swing/Study';
+import Timeline from './swing/Timeline';
 import './swing/study.css';
 
 const GolferStage = lazy(() => import('../studio/golfer/GolferStage'));
-export default function Benchmark({onBallFrame}:{onBallFrame?: BallFrame}) {
+
+/** The day job, in a card of its own. The swing plays once when you get to it, and after that it's yours: run along the
+ *  timeline, turn the golfer round, or click to see it again. */
+export default function Benchmark() {
   const stage = useRef<HTMLElement>(null);
   const [time, seek] = useState(() => reduced() ? .4 : 0);
   const [webgl, setWebgl] = useState(typeof window !== 'undefined' && !!window.WebGL2RenderingContext);
@@ -21,8 +24,8 @@ export default function Benchmark({onBallFrame}:{onBallFrame?: BallFrame}) {
     replay.current = 0;
     seek(next);
   }, []);
-  const readout = useRef<Reader>(null);
-  const read = useCallback((t:number) => readout.current?.read(t), []);
+  const readout = useRef<Reader>(null), timeline = useRef<Reader>(null);
+  const read = useCallback((t:number) => { readout.current?.read(t); timeline.current?.read(t); }, []);
   const previous = useRef(time);
   // The golfer says which pose it's showing. The drawn study shows the time it's given.
   useEffect(() => { if (!webgl) read(time); }, [read,time,webgl]);
@@ -54,8 +57,7 @@ export default function Benchmark({onBallFrame}:{onBallFrame?: BallFrame}) {
     };
   }, [webgl]);
 
-  // Ordinarily the visitor's scroll is the clock. A tap on the print or
-  // a direct jump to this chapter runs the swing once in slow motion.
+  // Once, in slow motion.
   function watch() {
     cancelAnimationFrame(replay.current);
     let start: number;
@@ -69,71 +71,36 @@ export default function Benchmark({onBallFrame}:{onBallFrame?: BallFrame}) {
   }
 
   useEffect(() => {
-    const section = stage.current!;
-    const panel = section.firstElementChild!;
     const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const link = document.querySelector<HTMLAnchorElement>('.th-now');
-    let requested = location.hash === '#motion' && !reduced();
-    let lastPosition = -1;
-    function visit(e: MouseEvent) {
-      if (!reduced() && !e.button && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
-        requested = true;
-        nudge();
-      }
+    const still = () => { if (preference?.matches) onTimeChange(.4); };
+    preference?.addEventListener?.('change',still);
+    let seen: IntersectionObserver | undefined;
+    if (window.IntersectionObserver && !reduced()) {
+      seen = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen!.disconnect();
+        if (!reduced()) watch();
+      }, { threshold: .62 });
+      seen.observe(stage.current!.querySelector('.th-study')!);
     }
-    function stop() {
-      cancelAnimationFrame(replay.current);
-      replay.current = 0;
-    }
-    function reset() {
-      stop();
-      requested = false;
-      lastPosition = -1;
-      if (reduced()) seek(.4);
-      nudge();
-    }
-    preference?.addEventListener?.('change',reset);
-    link?.addEventListener('click',visit);
-    const unwatch = onScroll((scroll, vh) => {
-      if (scroll === lastPosition && !requested) return;
-      lastPosition = scroll;
-      const { top, height, bottom } = section.getBoundingClientRect();
-      if (bottom < 0 || top >= vh) {
-        return () => {
-          stop();
-          if (top >= vh) rotate(0);
-        };
-      }
-      if (reduced()) return;
-      if (requested && top <= 65) {
-        requested = false;
-        return watch;
-      }
-      const run = height - panel.getBoundingClientRect().height;
-      if (run < 2 || replay.current) return;
-      const lead = vh*.21;
-      const next = clamp((64+lead-top)/(run+lead));
-      return () => seek(next);
-    });
     return () => {
-      stop();
-      unwatch();
-      preference?.removeEventListener?.('change',reset);
-      link?.removeEventListener('click',visit);
+      cancelAnimationFrame(replay.current);
+      seen?.disconnect();
+      preference?.removeEventListener?.('change',still);
     };
-  }, [webgl]);
+  }, [onTimeChange]);
 
   return <section className="th-motion" id="motion" aria-labelledby="th-motion" ref={stage} tabIndex={-1}>
-    <div className="th-motion-frame">
-      <div className="th-motion-layout th-wrap">
+    <div className="th-wrap">
+      <div className="th-card">
         <div className="th-motion-words">
-          <h2 id="th-motion"><a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark <em>Motion</em></a></h2>
+          <h2 id="th-motion"><a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark Motion</a></h2>
           <p>Our golf app lets you practice at home, track range sessions and get feedback on your swing.</p>
         </div>
         <Readout ref={readout} start={time} />
         <figure className="th-study">
           {webgl ? ready && <Suspense fallback={null}>
-            <GolferStage time={time} interactive={true} sun={0.54} choreographed={true} onBallFrame={onBallFrame} onImpact={strike} onTimeChange={onTimeChange} onPose={read}/>
+            <GolferStage time={time} interactive={true} sun={0.54} choreographed={true} onImpact={strike} onTimeChange={onTimeChange} onPose={read}/>
           </Suspense> : <div className="th-inspect" role="slider" aria-label="Golf swing"
             aria-description="Left and right step through the swing. Up and down rotate the view. Enter replays it."
             aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(time*100)} aria-valuetext={phase(time)}
@@ -179,6 +146,7 @@ export default function Benchmark({onBallFrame}:{onBallFrame?: BallFrame}) {
           </div>}
           <figcaption className="av-vh">An original 3D illustration using motion capture from the Carnegie Mellon Graphics Lab, golf study 64, funded by NSF EIA-0196217. At the top of this swing the shoulders have turned 90 degrees and the hips 49.</figcaption>
         </figure>
+        <Timeline ref={timeline} time={time} seek={onTimeChange} />
       </div>
     </div>
   </section>;

@@ -122,7 +122,7 @@ export function Footer() {
     </div>
     <div className="th-wrap">
       <h2 className="av-vh" id="th-contact">Contact</h2>
-      <p className="th-contact-title">Tell me what <em>you’re building.</em></p>
+      <p className="th-contact-title">Tell me what you’re building.</p>
       <div className="th-mail">
         <a id="th-email" href={'mailto:'+EMAIL}>{EMAIL}</a>
         <Copy />

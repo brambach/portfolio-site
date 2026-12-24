@@ -1,26 +1,24 @@
 import { NAME, VELENIC } from '../avenue/copy';
 import { Arrow } from '../avenue/Chrome';
 import { BenchmarkMotion } from './Shared';
-import { useLake } from './lake/useLake';
+import { useShore } from './lake/useShore';
 import './hero.css';
 
 export default function Hero() {
-  const { root, canvas, print } = useLake('sunset');
+  const { root, canvas } = useShore();
   return <section ref={root} id="top" className="th-hero" aria-labelledby="th-name" tabIndex={-1}>
-    <div className="th-view">
-      <div className="th-print">
-        <img ref={print} fetchPriority="high" src="/tahoe/sunset.webp" alt="A green 911 on a winding road above Lake Tahoe, the Sierra lit up across the water." />
-        <canvas ref={canvas} className="th-lake" aria-hidden="true" />
-      </div>
-      <div className="th-haze" aria-hidden="true" />
+    <div className="th-shore">
+      <picture>
+        <source media="(max-aspect-ratio: 82/100)" srcSet="/tahoe/shore-tall.webp" />
+        <img src="/tahoe/shore.webp" fetchPriority="high" alt="Lake Tahoe from the water’s edge at sunset. The Sierra is lit up across the lake, and granite boulders show through the clear shallows." />
+      </picture>
+      <canvas ref={canvas} aria-hidden="true" />
     </div>
     <div className="th-intro">
-      <div className="th-role">Founding Engineer at <BenchmarkMotion /></div>
-      <h1 id="th-name" aria-label={NAME}><span>Bryce</span> <em>Rambach</em></h1>
+      <h1 id="th-name">{NAME}</h1>
+      <p className="th-role">Founding Engineer at <BenchmarkMotion /></p>
       <p>I work on 3D swing tracking in Irvine. I also founded <a href={VELENIC.href} target="_blank" rel="noreferrer">Velenic</a>.</p>
-      <div className="th-actions">
-        <a className="th-more" href="#work">Selected work <Arrow dir="s" /></a>
-      </div>
+      <a className="th-more" href="#work">Selected work <Arrow dir="s" /></a>
     </div>
   </section>;
 }

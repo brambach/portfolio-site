@@ -4,12 +4,11 @@ import { BANNED } from '../../banned-names';
 import { FEATURED, VELENIC } from '../avenue/copy';
 import { WORK } from '../avenue/work';
 import Home from './Home';
-import { damped } from './parallax';
-import { impulseEvent, landing, onImpulse, splashBridge } from './lake/impulse';
-import BallFlight, { type BallFrame } from './BallFlight';
-import { impact } from './swing/pose';
+import { impulseEvent, onImpulse } from './lake/impulse';
+import { crop, onWater, shapeFor, SHAPES } from './lake/shore';
+import { bed, caustics, waves } from './lake/tiles';
 import { setSound } from '../avenue/tick';
-import { settlePrint, strike, trackFlight } from './soundscape';
+import { splash, strike } from './soundscape';
 import Project from '../avenue/Project';
 import { useSiteRoute } from '../navigate';
 
@@ -36,12 +35,12 @@ describe('Tahoe', () => {
     expect(container.textContent).not.toMatch(/[\u2013\u2014]|\bjared\b/i);
   });
 
-  it('keeps the sunset illustration free of controls and shortcuts', () => {
+  it('keeps the lake free of controls and shortcuts', () => {
     render(<Home />);
     fireEvent.keyDown(window, { key:'k', metaKey:true });
     expect(screen.queryByRole('button', {name:/Command bar/})).not.toBeInTheDocument();
     const hero = within(screen.getByRole('region', { name: 'Bryce Rambach' }));
-    expect(hero.getByRole('img')).toHaveAttribute('src', '/tahoe/sunset.webp');
+    expect(hero.getByRole('img')).toHaveAttribute('src', '/tahoe/shore.webp');
     expect(hero.queryByRole('slider')).not.toBeInTheDocument();
     expect(hero.queryByRole('button')).not.toBeInTheDocument();
     expect(hero.queryByRole('group', {name:'Lake light'})).not.toBeInTheDocument();
@@ -68,21 +67,17 @@ describe('Tahoe', () => {
     expect(ball.getAttribute('cx')).not.toEqual(x);
   });
 
-  it('keeps one atmospheric canvas behind the chapters and visible plates without WebGL', () => {
+  it('has one lake at the top, finished prints under it, and nothing following the scroll', () => {
     const {container} = render(<Home />);
-    const fields = container.querySelectorAll('canvas.th-light');
-    expect(fields).toHaveLength(1);
-    expect(fields[0]).toHaveAttribute('aria-hidden','true');
-    expect(fields[0]).not.toHaveAttribute('data-live');
-    expect(container.querySelector('.th-sunroom,.th-handoff,main [data-arrive],.th-heading svg')).toBeNull();
-    expect(screen.getByText('01 / WORK')).toHaveAttribute('aria-hidden','true');
-    expect(screen.getByText('02 / ABOUT')).toHaveAttribute('aria-hidden','true');
+    expect(container.querySelectorAll('.th-hero canvas')).toHaveLength(1);
+    expect(container.querySelector('.th-hero')).not.toHaveAttribute('data-lake');
+    expect(container.querySelector('.th-light,.th-flight,.th-dusk,main [data-arrive]')).toBeNull();
+    // No numbered chapters.
+    expect(container.textContent).not.toMatch(/0\d\s*\/|\d\/4/);
     const art = [...container.querySelectorAll('.th-art')];
-    // Without WebGL every sheet is its finished picture, with what happens on it already done.
     expect(art.map(a => a.querySelector('.th-plate img')?.getAttribute('src')))
       .toEqual(['ai-teammate','dervo','psyche','trace'].map(id => `/tahoe/prints/${id}.webp`));
     for (const sheet of art) {
-      expect(sheet).toHaveAttribute('data-act','done');
       expect(sheet).not.toHaveAttribute('data-press');
       expect(within(sheet as HTMLElement).getByRole('img', {name:/Example|One real choice/})).toBeInTheDocument();
     }
@@ -92,12 +87,24 @@ describe('Tahoe', () => {
     expect(art[3]).toHaveTextContent('Run tests with pnpm vitest run.');
   });
 
-  it('numbers and signs the series in order', () => {
+  it('says what each print is on its wall label', () => {
     render(<Home />);
     const work = screen.getByRole('region', {name:'Selected work'});
-    expect([...work.querySelectorAll('.th-pencil')].map(el => el.textContent))
-      .toEqual(['1/4Paid pilot','2/4Mac app','3/4AI simulation','4/4Developer tool']);
-    expect(work.querySelectorAll('.th-signed svg')).toHaveLength(4);
+    expect([...work.querySelectorAll('.th-wall')].map(el => [el.querySelector('h3')?.textContent, el.querySelector('.th-kind')?.textContent]))
+      .toEqual([['AI teammate','Paid pilot'],['Dervo','Mac app'],['Psyche','AI simulation'],['Trace','Developer tool']]);
+  });
+
+  it('runs the swing from its timeline', () => {
+    render(<Home />);
+    const card = screen.getByRole('region', {name:'Benchmark Motion'});
+    const line = within(card).getByRole('slider', {name:'Swing timeline'});
+    const says = () => card.querySelector('.th-readout')?.textContent;
+    fireEvent.change(line, {target:{value:'.365'}});
+    expect(line).toHaveAttribute('aria-valuetext','At the top');
+    expect(says()).toMatch(/^90° shoulders49° hips/);
+    fireEvent.change(line, {target:{value:'.62'}});
+    expect(line).toHaveAttribute('aria-valuetext','Impact');
+    expect(says()).toMatch(/shoulders open.*hips open.*At impact/);
   });
 
   it('shows the proof for the row under the keyboard', () => {
@@ -109,93 +116,34 @@ describe('Tahoe', () => {
     expect(shown()).toBe('receipts');
   });
 
-  it('leaves the golfer in charge without WebGL or with reduced motion', () => {
-    const connect = vi.fn();
-    const first = render(<BallFlight connect={connect} />);
-    expect(first.container.querySelector('canvas.th-flight')).toHaveAttribute('aria-hidden','true');
-    expect(connect).not.toHaveBeenCalled();
-    first.unmount();
-    vi.stubGlobal('WebGL2RenderingContext',class {});
-    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), {matches:true}));
-    const context = vi.spyOn(HTMLCanvasElement.prototype,'getContext');
-    try {
-      const next = render(<BallFlight connect={connect} />);
-      expect(context).not.toHaveBeenCalled();
-      expect(connect).not.toHaveBeenCalled();
-      next.unmount();
-    } finally {
-      context.mockRestore();
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it('draws at exact contact in the golfer frame, then rewinds below impact', async () => {
-    const draw = vi.fn(), dispose = vi.fn();
-    const connect = vi.fn();
-    vi.doMock('./swing/flight', () => ({createFlight:() => ({draw,dispose})}));
-    vi.stubGlobal('WebGL2RenderingContext',class {});
-    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), {matches:false}));
-    const view = render(<>
-      <div className="th-study" />
-      <section id="work" />
-      <BallFlight connect={connect} />
-    </>);
-    try {
-      const work = document.getElementById('work')!;
-      vi.spyOn(work,'getBoundingClientRect').mockReturnValue(new DOMRect(0,innerHeight+600,500,500));
-      vi.spyOn(view.container.querySelector('.th-study')!,'getBoundingClientRect').mockReturnValue(new DOMRect(100,20,500,400));
-      await waitFor(() => expect(connect).toHaveBeenCalledOnce());
-      const frame:BallFrame = connect.mock.calls[0][0]();
-      const settle = () => fireEvent(window,new Event('site:settle'));
-      settle();
-      frame(impact,.5,.75);
-      expect(draw).toHaveBeenLastCalledWith(innerWidth,innerHeight,expect.any(Number),350,320,0,Infinity,true);
-      settle();
-      expect(draw.mock.calls.at(-1)?.[7]).toBe(true);
-      frame(impact-.001,.5,.75);
-      settle();
-      expect(draw.mock.calls.at(-1)?.[7]).toBe(false);
-    } finally {
-      view.unmount();
-      vi.doUnmock('./swing/flight');
-      vi.restoreAllMocks();
-      vi.unstubAllGlobals();
-    }
-    expect(dispose).toHaveBeenCalledOnce();
-  });
-
-  it('sends one impulse to the moonlit water per crossing and rearms in reverse', () => {
+  it('sends an impulse to the lake it was meant for and no other', () => {
     const day = vi.fn(), night = vi.fn();
     const stopDay = onImpulse(false,day), stopNight = onImpulse(true,night);
-    const splash = splashBridge();
+    const hit = {u:.5,v:.2,strength:.5,radius:.02,night:false};
+    const send = (detail: typeof hit) => window.dispatchEvent(new CustomEvent(impulseEvent,{detail}));
     try {
-      expect(impulseEvent).toBe('tahoe-water-impulse');
-      expect(splash(1)).toBe(false);
-      for (const t of [0,.62,.99,1,1,1]) splash(t);
-      expect(night).toHaveBeenCalledTimes(1);
-      expect(night).toHaveBeenCalledWith({...landing,night:true,strength:1,radius:.032});
-      expect(day).not.toHaveBeenCalled();
-      expect(splash(.98)).toBe(false);
-      expect(splash(1)).toBe(true);
-      expect(night).toHaveBeenCalledTimes(2);
-      stopNight();
-      splash(.81);
-      splash(1);
-      expect(night).toHaveBeenCalledTimes(2);
+      send(hit);
+      expect(day).toHaveBeenCalledExactlyOnceWith(hit);
+      expect(night).not.toHaveBeenCalled();
+      send({...hit,u:1.2});
+      send({...hit,strength:2});
+      expect(day).toHaveBeenCalledOnce();
+      stopDay();
+      send(hit);
+      expect(day).toHaveBeenCalledOnce();
     } finally {
       stopDay();
       stopNight();
     }
   });
 
-  it('gates all three cues behind the forest switch and clears them on mute', () => {
+  it('gates both cues behind the forest switch and clears them on mute', () => {
     const start = vi.fn(), close = vi.fn(async () => {});
     const play = vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();
     const pause = vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(() => {});
     const view = render(<Home />);
     const button = screen.getByRole('button',{name:'Forest sounds'});
-    const splash = () => window.dispatchEvent(new CustomEvent(impulseEvent,{detail:landing}));
-    const cues = () => { strike(); settlePrint(); splash(); };
+    const cues = () => { strike(); splash(); };
     try {
       expect(button).toHaveAttribute('aria-pressed','false');
       vi.stubGlobal('AudioContext',undefined);
@@ -225,21 +173,13 @@ describe('Tahoe', () => {
       const hit = start.mock.calls.length;
       strike();
       expect(start).toHaveBeenCalledTimes(hit);
-      settlePrint();
-      const paper = start.mock.calls.length;
-      expect(paper).toBeGreaterThan(hit);
-      // Direct anchor arrival has no preceding airborne frame.
       splash();
-      expect(start).toHaveBeenCalledTimes(paper);
-      trackFlight(.92);
-      splash();
-      expect(start.mock.calls.length).toBeGreaterThan(paper);
+      expect(start.mock.calls.length).toBeGreaterThan(hit);
       fireEvent.click(button);
       expect(pause).toHaveBeenCalled();
       expect(close).toHaveBeenCalledOnce();
       start.mockClear();
       fireEvent.pointerDown(document);
-      trackFlight(.98);
       cues();
       expect(start).not.toHaveBeenCalled();
     } finally {
@@ -250,17 +190,45 @@ describe('Tahoe', () => {
     }
   });
 
-  it('damps velocity consistently across frame rates and settles after reversal', () => {
-    const a = damped(20), b = damped(20);
-    for (const target of [1,-1,0]) {
-      for (let i=0; i<30; i++) {
-        b(target,1/120);
-        const sample = a(target,1/60);
-        expect(sample).toBeCloseTo(b(target,1/120),3);
-        expect(Math.abs(sample)).toBeLessThanOrEqual(1);
-      }
+  it('always shows the shore, and all of the lake’s height until a window is wider than the plate', () => {
+    for (const [w,h] of [[1440,900],[1920,950],[390,844],[768,1024],[2560,1000]]) {
+      const shape = shapeFor(w,h), [x,y,across,down] = crop(w,h,shape);
+      expect(x+across).toBeCloseTo(shape.across);
+      expect(y+down).toBeCloseTo(1);
+      expect(across/down).toBeCloseTo(w/h);
+      expect(x).toBeGreaterThanOrEqual(-1e-9);
+      if (w/h <= shape.across) expect(down).toBe(1);
+      expect(y).toBeLessThan(shape.sun[1]);
     }
-    expect(a(0,.2)).toBe(0);
+    expect(shapeFor(390,844)).toBe(SHAPES.tall);
+    // Exactly on the picture element's breakpoint, where the tall still is taken.
+    expect(shapeFor(738,900)).toBe(SHAPES.tall);
+    expect(shapeFor(1024,768)).toBe(SHAPES.wide);
+  });
+
+  it('knows water from sky and sand, and puts a tap further out the closer it is to the horizon', () => {
+    const { wide } = SHAPES;
+    expect(onWater(1,wide.horizon-.1,wide)).toBeNull();
+    expect(onWater(1,.99,wide)).toBeNull();
+    const near = onWater(wide.centre,.9,wide)!, far = onWater(wide.centre,.6,wide)!;
+    expect(near.x).toBeCloseTo(0);
+    expect(far.z).toBeGreaterThan(near.z*5);
+  });
+
+  it('makes water that repeats, with as much light on the bottom as went in', () => {
+    const swell = waves(64);
+    const mean = (values: ArrayLike<number>) => Array.from(values).reduce((a,b) => a+b,0)/values.length;
+    // The slopes average out, and what's left over is the roughness the sun's path is made from.
+    expect(Math.abs(mean(swell.sx))).toBeLessThan(.02);
+    expect(mean(swell.sx.map(v => v*v))+mean(swell.sy.map(v => v*v))).toBeCloseTo(1,3);
+    const light = caustics(swell);
+    expect(mean(light)).toBeGreaterThan(50);
+    expect(mean(light)).toBeLessThanOrEqual(64);
+    expect(Math.max(...light)).toBeGreaterThan(120);
+    const stones = bed(64);
+    const bare = Array.from({length:64*64},(_,i) => stones[i*4]).filter(h => !h).length/(64*64);
+    expect(bare).toBeGreaterThan(.25);
+    expect(bare).toBeLessThan(.85);
   });
 
   it('gives each featured project a direct link and a plate gallery', () => {
@@ -379,11 +347,10 @@ describe('Tahoe', () => {
     }
   });
 
-  it('pairs the bio with an upright photo and a separate mountain layer', () => {
+  it('pairs the bio with a photo in front of the Sierra', () => {
     render(<Home />);
     const about = screen.getByRole('region', {name:'About me'});
     expect(about).toHaveTextContent('I like owning everything from the API to the words on the buttons.');
-    expect(about).toHaveTextContent('Irvine, CA · Lake Tahoe, NV');
     const plate = within(about).getByRole('figure');
     expect(within(plate).getByRole('img', {name:'Bryce Rambach'})).toHaveAttribute('src','/home/headshot.webp');
     expect(plate.querySelector('.th-ridge')).toHaveAttribute('aria-hidden','true');

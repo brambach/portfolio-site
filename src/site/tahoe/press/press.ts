@@ -1,8 +1,7 @@
 import INKS from './inks.json';
 
 /* The press. Each project's print is one flat lossless picture (scripts/cut-prints.py), and this takes it apart into its
-   inks and lays them down again one at a time: the sheet starts as its own bare color, the darks go on from the nearest
-   to the key, and the lights go on last, so every print finishes with something lighting up.
+   inks and lays them down again in order, darks first and lights last.
 
    All four sheets share one WebGL context and copy the result into their own 2D canvas. The plate is kept as a map of
    which ink is where, so an edge is found again at the screen's own resolution and stays cut at any size. */
@@ -20,9 +19,6 @@ export type View = {
   width: number; height: number; across: number; down: number;
   /** The part of the plate that's on the sheet, 0 to 1. */
   crop: readonly [x: number, y: number, w: number, h: number];
-  /** How far down the sheet each pull has got. Over 1 is done. */
-  fronts: ArrayLike<number>;
-  done: boolean;
   time: number;
   /** Where the light rakes from. */
   rake: readonly [x: number, y: number];
@@ -66,10 +62,8 @@ uniform vec2 uGrid, uSize, uRake, uHand;
 uniform vec4 uCrop;
 uniform vec3 uInk[${MOST}];
 uniform int uSet[${MOST}];
-uniform float uFront[${MOST}];
 uniform float uStep, uTime;
 uniform int uPulls, uScene, uGround;
-uniform bool uDone;
 
 // Four fields of value noise for one fetch.
 vec4 grain(vec2 p) {
@@ -115,30 +109,8 @@ void main() {
   vec2 css = at*uSize;
   vec2 q = alive(uCrop.xy+at*uCrop.zw);
 
-  // Each squeegee's edge is a little ragged. The one that passed last is still wet.
-  float past[${MOST}];
-  float wet = 1e4, dry = -1e4;
-  int last = 0;
-  if (uDone) for (int k=1;k<=uPulls;k++) past[k] = 1e4;
-  else {
-    vec4 long0 = grain(vec2(css.x*.034,11.)), long1 = grain(vec2(css.x*.034,47.));
-    vec4 fine0 = grain(vec2(css.x*.23,83.)), fine1 = grain(vec2(css.x*.23,129.));
-    for (int k=1;k<=uPulls;k++) {
-      int i = (k-1)&3;
-      float ragged = k > 4 ? (long1[i]-.5)*11.+(fine1[i]-.5)*3. : (long0[i]-.5)*11.+(fine0[i]-.5)*3.;
-      past[k] = uFront[k]*uSize.y+ragged-css.y;
-      if (past[k] > 0. && past[k] < wet) { wet = past[k]; last = k; }
-      if (past[k] <= 0. && past[k] > dry) dry = past[k];
-    }
-  }
-  float fresh = exp(-wet/42.);
-
-  float set[${MOST}], slip[${MOST}];
-  around(q,set);
-  // It lands out of register and creeps back in as it dries.
-  float turn = float(last)*2.4;
-  if (fresh > .004) around(q+vec2(cos(turn),sin(turn))*(6.5*fresh)/uSize*uCrop.zw,slip);
-  else slip = set;
+  float share_[${MOST}];
+  around(q,share_);
 
   float span = max(1.,uStep*.9);
   float soft = clamp(.36*uStep/span+.05,.07,.46);
@@ -147,9 +119,9 @@ void main() {
   float body = 0.;
   for (int k=1;k<=uPulls;k++) {
     float share = 0.;
-    for (int i=0;i<${MOST};i++) if (((uSet[k]>>i)&1) == 1) share += k == last ? slip[i] : set[i];
+    for (int i=0;i<${MOST};i++) if (((uSet[k]>>i)&1) == 1) share += share_[i];
     share += ((k > 4 ? bite1[(k-1)&3] : bite0[(k-1)&3])-.5)*.085;
-    float ink = smoothstep(.5-soft,.5+soft,share)*smoothstep(-.7,.7,past[k]);
+    float ink = smoothstep(.5-soft,.5+soft,share);
     vec3 tint = uInk[k];
     if (uScene == 2 && k >= uPulls-1 && q.y > .34) {
       // Lamps gutter, and turn up for a hand held near them.
@@ -164,7 +136,7 @@ void main() {
       vec2 p = q*vec2(3.1,8.6)+vec2(-uTime*.030,q.x*1.6);
       float bank = noise(p)*.58+noise(p*2.3+4.7)*.29+noise(p*5.1+62.1)*.13;
       float low = smoothstep(.22,.42,q.y)*(1.-smoothstep(.66,.90,q.y));
-      float fog = smoothstep(.570,.580,bank-.30*(1.-low))*smoothstep(-.7,.7,past[k]);
+      float fog = smoothstep(.570,.580,bank-.30*(1.-low));
       color = mix(color,uInk[0],fog*.55);
     }
   }
@@ -179,10 +151,6 @@ void main() {
   float missed = smoothstep(.79,.93,grain(css*.47+vec2(31.,7.)).y)*smoothstep(.52,.82,near.z);
   color = mix(color,uInk[0]*1.05,missed*.30*min(1.,body));
 
-  // The bead of ink at the blade, its shine, and the blade's own shadow on the sheet ahead of it.
-  color *= 1.-.13*smoothstep(0.,1.6,wet)*(1.-smoothstep(3.,10.,wet));
-  color += fresh*(.028+.062*noise(css*vec2(.018,.42)));
-  color *= 1.-.17*exp(dry/7.);
   color += (texelFetch(uNoise,ivec2(gl_FragCoord.xy)&255,0).w-.5)/255.;
   pixel = vec4(color,1.);
 }`;
@@ -215,7 +183,7 @@ function createPress() {
   const at = (program: WebGLProgram, names: string[]) =>
     Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)]));
   const s = at(sort, ['uSheet', 'uReds', 'uInks']);
-  const u = at(print, ['uPlate', 'uGrid', 'uSize', 'uRake', 'uHand', 'uCrop', 'uInk', 'uSet', 'uFront', 'uStep', 'uTime', 'uPulls', 'uScene', 'uNoise', 'uGround', 'uDone']);
+  const u = at(print, ['uPlate', 'uGrid', 'uSize', 'uRake', 'uHand', 'uCrop', 'uInk', 'uSet', 'uStep', 'uTime', 'uPulls', 'uScene', 'uNoise', 'uGround']);
   // The same paper every visit.
   let seed = 7;
   const speckle = Uint8Array.from({ length: 256 * 256 * 4 }, () => (seed = Math.imul(seed ^ seed >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0) >>> 24);
@@ -271,7 +239,7 @@ function createPress() {
     } finally { sheet.close(); }
   }
 
-  const colors = new Float32Array(MOST * 3), sets = new Int32Array(MOST), fronts = new Float32Array(MOST);
+  const colors = new Float32Array(MOST * 3), sets = new Int32Array(MOST);
   return {
     load(id: Print) {
       if (!loading.has(id)) loading.set(id, load(id).catch(error => { loading.delete(id); throw error; }));
@@ -291,7 +259,6 @@ function createPress() {
       pulls.forEach(([ink, over], i) => {
         colors.set(rgb(inks[ink]).map(v => v / 255), (i + 1) * 3);
         sets[i + 1] = over.reduce((bits, label) => bits | 1 << label, 0);
-        fronts[i + 1] = view.fronts[i];
       });
       // From the top of the buffer, so a smaller sheet can use a bigger one's.
       gl.viewport(0, canvas.height - h, w, h);
@@ -300,7 +267,6 @@ function createPress() {
       gl.uniform1i(u.uPlate, 0);
       gl.uniform1i(u.uNoise, 1);
       gl.uniform1i(u.uGround, ground);
-      gl.uniform1i(u.uDone, Number(view.done));
       gl.uniform2f(u.uGrid, p.w, p.h);
       gl.uniform2f(u.uSize, view.across, view.down);
       gl.uniform2f(u.uRake, view.rake[0], view.rake[1]);
@@ -308,7 +274,6 @@ function createPress() {
       gl.uniform4f(u.uCrop, ...view.crop);
       gl.uniform3fv(u.uInk, colors);
       gl.uniform1iv(u.uSet, sets);
-      gl.uniform1fv(u.uFront, fronts);
       gl.uniform1f(u.uStep, view.crop[2] * p.w / w);
       gl.uniform1f(u.uTime, view.time);
       gl.uniform1i(u.uPulls, pulls.length);

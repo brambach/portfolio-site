@@ -40,7 +40,7 @@ export const LOOKS: Record<Look, { paper: string; home: string; fonts: RegExp[];
   // in the line (src/site/avenue). Its project pages are lettered in the same faces.
   avenue: { paper: '#f4f3ef', home: 'src/site/avenue/Home.tsx', fonts: [/schibsted-grotesk-latin-wght-normal-[\w-]+\.woff2$/, /newsreader-italic-[\w-]+\.woff2$/] },
   // The Tahoe print. The project stories keep their existing content and demos.
-  tahoe: { paper: '#faf4e4', home: 'src/site/tahoe/Home.tsx', fonts: [/instrument-serif-latin-400-normal-[\w-]+\.woff2$/, /instrument-serif-latin-400-italic-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },
+  tahoe: { paper: '#faf7ef', home: 'src/site/tahoe/Home.tsx', fonts: [/instrument-serif-latin-400-normal-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },
   // The living world: the lakeside's night, the avenue's faces.
   world: { paper: '#0b0817', home: 'src/site/world/Home.tsx', fonts: [/schibsted-grotesk-latin-wght-normal-[\w-]+\.woff2$/, /newsreader-italic-[\w-]+\.woff2$/] },
   cobalt: { paper: '#f6f3ec', home: 'src/site/cobalt/Home.tsx', fonts: [/alegreya-latin-400-normal-[\w-]+\.woff2$/, /alegreya-latin-400-italic-[\w-]+\.woff2$/, /hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/] },

@@ -11,7 +11,6 @@ import {
   PerspectiveCamera,
   Scene,
   SRGBColorSpace,
-  Vector3,
   WebGLRenderer,
   type Material,
   type BufferGeometry,
@@ -36,8 +35,6 @@ export type GolferStageProps = {
   choreographed?: boolean;
   /** Use the host's sound control instead of arming a separate audio context. */
   onImpact?: () => void;
-  /** Report the rendered ball in canvas coordinates. The caller draws it from impact onward. */
-  onBallFrame?: (t: number, u: number, v: number) => void;
   /** The time of the pose just drawn, springs and all. */
   onPose?: (t: number) => void;
 };
@@ -180,19 +177,12 @@ function studio(canvas: HTMLCanvasElement) {
     rig = buildSkeleton(),
     effects = buildEffects();
   scene.add(sky, key, rim, bounce, body.root, rig.root, effects.root, echoes.root);
-  const projected = new Vector3();
-  function reportBall(t: number, camera: PerspectiveCamera | OrthographicCamera, report: GolferStageProps['onBallFrame']) {
-    if (!report) return;
-    projected.copy(effects.ball.position).project(camera);
-    report(t, clamp((projected.x + 1) * 0.5), clamp((1 - projected.y) * 0.5));
-  }
   let lastTime = -1,
-    lastHandoff = false,
     lastReveal = -1,
     lastOrbit = NaN,
     lastTilt = NaN,
     warmed = false;
-  function poseAt(t: number, reveal: number, choreographed: boolean, frozen: boolean, handoff: boolean) {
+  function poseAt(t: number, reveal: number, choreographed: boolean, frozen: boolean) {
     const pose = capture(t);
     if (lastTime !== t) {
       body.update(pose);
@@ -200,7 +190,7 @@ function studio(canvas: HTMLCanvasElement) {
     }
     body.inspect(reveal, night, golden, choreographed);
     rig.update(pose, reveal, night, golden);
-    effects.update(t, pose, reveal, night, golden, choreographed, frozen, handoff);
+    effects.update(t, pose, reveal, night, golden, choreographed, frozen);
     echoes.update(t, pose, reveal, night, frozen, choreographed);
     lastTime = t;
     lastReveal = reveal;
@@ -214,7 +204,7 @@ function studio(canvas: HTMLCanvasElement) {
     // Three traverses hidden meshes, but opaque and transparent finishes
     // use different programs. Warm both before the stage scrolls into view.
     renderer.compile(scene, lens);
-    poseAt(impact, 0.88, true, false, false);
+    poseAt(impact, 0.88, true, false);
     try {
       renderer.compile(scene, lens);
       // Trigger lazy uniform discovery and vertex buffer uploads too.
@@ -226,19 +216,16 @@ function studio(canvas: HTMLCanvasElement) {
     } finally {
       renderer.setScissorTest(false);
       renderer.clear();
-      poseAt(0, 0, true, false, false);
+      poseAt(0, 0, true, false);
       lastTime = -1;
       lastOrbit = lastSun = NaN;
     }
   }
   function draw(t: number, orbit: number, tilt: number, manual: number, props: GolferStageProps, frozen: boolean) {
-    const { choreographed = false, onBallFrame } = props;
+    const { choreographed = false } = props;
     const sun = clamp(props.sun ?? afternoon);
-    const handoff = !!onBallFrame && t >= impact;
     const relight = lastSun !== sun || choreographed !== lastChoreographed;
-    const changed = relight || frozen !== lastFrozen || handoff !== lastHandoff;
-    if (handoff !== lastHandoff) renderer.shadowMap.needsUpdate = true;
-    lastHandoff = handoff;
+    const changed = relight || frozen !== lastFrozen;
     if (relight) light(sun, choreographed);
     lastSun = sun;
     lastFrozen = frozen;
@@ -249,7 +236,6 @@ function studio(canvas: HTMLCanvasElement) {
     const reveal = Math.max(manual, autoXray);
     // Hold frames only change the canvas opacity during the reset.
     if (!changed && t === lastTime && reveal === lastReveal && lastOrbit === orbit && lastTilt === tilt) {
-      reportBall(t, camera, onBallFrame);
       return;
     }
     lastOrbit = orbit;
@@ -279,11 +265,9 @@ function studio(canvas: HTMLCanvasElement) {
     } else ortho.zoom = 1 / (1 + 0.23 * Math.max(0, tilt));
     camera.updateProjectionMatrix();
     if (changed || lastTime !== t || lastReveal !== reveal) {
-      poseAt(t, reveal, choreographed, frozen, handoff);
+      poseAt(t, reveal, choreographed, frozen);
     }
-    if (onBallFrame) camera.updateMatrixWorld();
     renderer.render(scene, camera);
-    reportBall(t, camera, onBallFrame);
   }
   function resize(w: number, h: number) {
     lastOrbit = NaN;

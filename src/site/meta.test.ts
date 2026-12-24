@@ -63,6 +63,15 @@ describe('what each page tells search engines and link previews', () => {
     expect(readFileSync(path.join(root, 'public/robots.txt'), 'utf8')).toContain('Sitemap: https://brycerambach.com/sitemap.xml');
   });
 
+  it('gives one address everywhere: the page, its data and the page without JavaScript', () => {
+    const config = readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
+    const noscript = /<noscript>[\s\S]*?<\/noscript>/.exec(config)?.[0] ?? '';
+    for (const text of [headTags(HOME_META), noscript]) {
+      expect(text).toContain('mailto:bryce.rambach@gmail.com');
+      expect(text).not.toContain('bryce@velenic.com');
+    }
+  });
+
   it('has the icons index.html asks for', () => {
     for (const href of [...html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*href="([^"?]+)/g)].map(m => m[1])) {
       expect(existsSync(path.join(root, 'public', href)), href).toBe(true);

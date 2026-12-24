@@ -68,3 +68,10 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 afterEach(() => {
   cleanup();
 });
+
+// From Node 25 on there's a localStorage of Node's own that's undefined unless Node is given a file for it, and Vitest
+// leaves it in place of jsdom's. Put jsdom's back.
+const { jsdom } = globalThis as unknown as { jsdom?: { window: Window } };
+for (const store of ['localStorage', 'sessionStorage'] as const) {
+  if (jsdom && !globalThis[store]) Object.defineProperty(globalThis, store, { configurable: true, value: jsdom.window[store] });
+}

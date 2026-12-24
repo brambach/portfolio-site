@@ -1,10 +1,9 @@
-import { tick } from '../../avenue/tick';
 import type { Print } from './press';
 import './slips.css';
 
-/* What each project does, laid on its print: one small thing that happens once, when the print is done, and then stays
-   the way it ended. The examples are the ones on the projects' own pages. The bakery, the threads and the sessions are
-   made up; the town's story is one real choice from Psyche. */
+/* What each project does, laid on its print as it ended up. A pointer gets one small answer out of each (slips.css). The
+   examples are the ones on the projects' own pages. The bakery, the threads and the sessions are made up; the town's
+   story is one real choice from Psyche. */
 
 function Invoice() {
   return <div className="sl sl-invoice" role="img"
@@ -16,7 +15,7 @@ function Invoice() {
         <p className="sl-for">Hayes wedding cake</p>
         <p className="sl-due"><span>Due</span> <s>on delivery</s> <em>Friday</em></p>
         <p className="sl-foot">Sends in 30 seconds <u>Undo</u></p>
-        <div className="sl-stamp" onAnimationEnd={() => tick('detent')}><b>Yes</b><span>this invoice only</span></div>
+        <div className="sl-stamp"><b>Yes</b><span>this invoice only</span></div>
       </div>
       <p className="sl-text">yeah but make it due Friday</p>
     </div>

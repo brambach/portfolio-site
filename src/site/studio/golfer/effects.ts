@@ -282,15 +282,14 @@ export function buildEffects() {
   wave.rotation.x = -Math.PI / 2;
   wave.renderOrder = -1;
   root.add(wave);
-  function update(t: number, p: Swing, reveal: number, night = 0, golden = 0, choreographed = false, frozen = false, handoff = false) {
+  function update(t: number, p: Swing, reveal: number, night = 0, golden = 0, choreographed = false, frozen = false) {
     contacts(p, night, golden);
     trail(t, night, golden);
     plane(reveal, night, choreographed);
     white.emissiveIntensity = 1 + night * 6;
     ballPosition(t, ball.position);
-    ball.visible = !handoff;
     const elapsed = t - impact;
-    tracer.visible = !handoff && elapsed > 0 && elapsed < 0.24;
+    tracer.visible = elapsed > 0 && elapsed < 0.24;
     if (tracer.visible) {
       for (let i = 0; i <= 32; i++) {
         const q = ballPosition(t - Math.min(0.09, elapsed) * (1 - i / 32), samplePoint);
@@ -320,5 +319,5 @@ export function buildEffects() {
       sparks.needsUpdate = true;
     }
   }
-  return { root, ball, update };
+  return { root, update };
 }

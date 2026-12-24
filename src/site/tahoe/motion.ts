@@ -1,10 +1,10 @@
-import { useParallax } from './parallax';
 import { useLayoutEffect } from 'react';
 
+/** Lands a visit on the section its address names, and brings a project page's figures in as they're reached. The home
+ *  doesn't move on its own, so it only gets the first part. */
 // Prepare only offscreen boxes before paint. A late observer callback must never
 // take an already visible card back to the first frame of an animation.
 export function usePageMotion(page: string) {
-  const light = useParallax(page);
   useLayoutEffect(() => {
     if (!page) return;
     const hash = window.location.hash.slice(1);
@@ -63,5 +63,4 @@ export function usePageMotion(page: string) {
       motion?.removeEventListener?.('change', finish);
     };
   }, [page]);
-  return light;
 }

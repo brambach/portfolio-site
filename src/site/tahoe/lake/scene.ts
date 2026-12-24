@@ -1,33 +1,28 @@
 import { soft } from '../../avenue/feel';
 import { shafts } from './sunset';
-import { landing, onImpulse } from './impulse';
+import { onImpulse } from './impulse';
 import type { createWater } from './water';
 import { type landscape, nextFrame, W, H, sun } from './landscape';
 import { boat, breeze, flock, glitter, ripples, stars, type Skip } from './wildlife';
 
-type View = { x: number; y: number; travel: number; scroll: number; left: number };
+type View = { x: number; y: number; travel: number; left: number };
 export type Print = { night:boolean; art:ReturnType<typeof landscape> };
-export const splashPoint = new WeakMap<HTMLCanvasElement,{x:number;y:number;ready:boolean}>();
 
 export function scene(c: CanvasRenderingContext2D, print: Print) {
   const {night,art} = print;
-  const waterHit = {x:landing.u,y:.67,ready:!window.WebGL2RenderingContext};
-  if (night) splashPoint.set(c.canvas,waterHit);
   let water: ReturnType<typeof createWater>;
   let disposed = false;
   if (window.WebGL2RenderingContext) {
     void import('./water').then(async ({createWater}) => {
       if (night) await nextFrame();
       if (!disposed) water = createWater(art.print,art.water,night);
-    }).catch(() => { /* Keep the painted waves on devices without float targets. */ })
-      .finally(() => { waterHit.ready = true; });
+    }).catch(() => { /* Keep the painted waves on devices without float targets. */ });
   }
   const stop = onImpulse(night,({u,v,strength,radius}) => water?.inject(u,v,strength,radius));
   function dispose() {
     disposed = true;
     stop();
     water?.dispose();
-    splashPoint.delete(c.canvas);
   }
   const rays = shafts(night);
   const skips: Skip[] = [];
@@ -52,26 +47,27 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
   }
 
   function skip(x: number, y: number, time: number) {
-    if (!carve(x,y,.105) || simulated) return;
+    if (!carve(x,y,.105)) return false;
+    if (simulated) return true;
     const u = (x-waterX)/zoom, v = (y-waterY)/zoom;
     if (skips.length >= 6) skips.shift();
     skips.push({x: u, y: v, time});
+    return true;
   }
 
   function frame(t: number, view: View) {
-    const { x, y, travel, scroll, left } = view;
+    const { x, y, travel, left } = view;
     c.setTransform(c.canvas.width / W, 0, 0, c.canvas.height / H, 0, 0);
     // Project the cut planes through a slowly tightening lens. The pine
     // and road share a contact point, while the distant ridge barely moves.
     const narrow = soft(left/505);
-    const lift = night ? -scroll*84 - 56*narrow : scroll*142;
+    const lift = night ? -56*narrow : 0;
     const focal = 1 + .035*travel + .004*(x*x+y*y);
     const scaleAt = (distance: number) => focal/(1 - .165*travel/distance);
     const drift = Math.sin(t * .16);
     const sx = sun.x - x*6 - travel*18 - (night ? narrow*26 : 0);
     const sy = sun.y - y*4 - travel*35 + lift;
     c.drawImage(art.sky, -85+drift*35, lift-25-travel*42-y*8, W+175, 620+travel*48);
-    if (lift > 0) c.drawImage(art.sky, 0,0,W,45,0,0,W,lift+1);
     if (night) stars(c,t,lift-travel*42,x);
     const radius = sun.r * scaleAt(9);
     c.save();
@@ -97,10 +93,6 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
     c.translate(waterX, waterY);
     c.scale(zoom, zoom);
     const column = (sx-waterX)/zoom;
-    if (night) {
-      waterHit.x = (waterX + landing.u*W*zoom)/W;
-      waterHit.y = (waterY + (621+landing.v*art.water.height)*zoom)/H;
-    }
     const surface = water?.render(t,column) ?? art.water;
     simulated = surface !== art.water;
     c.drawImage(surface,0,621);

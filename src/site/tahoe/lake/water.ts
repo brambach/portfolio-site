@@ -53,6 +53,16 @@ const optics = common + `
 uniform sampler2D water, printMap;
 uniform float night, column;
 uniform vec2 plate;
+float hash(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float value(vec2 p){
+  vec2 i=floor(p),f=p-i;
+  f*=f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
 void main(){
   // Compress distance at the opposite shore. Impulses invert this same map.
   float d=1.-st.y;
@@ -81,6 +91,14 @@ void main(){
   vec3 color=mix(base,sky,(.18+.52*energy)*fresnel);
   color+=metal*gloss*(.17+fresnel)*(.16+.84*energy);
   color+=metal*energy*(.055+.36*max(0.,n.y)+.09*abs(n.x));
+  // The painted path of light, laid back on the moving water in the same broken dashes.
+  float across=abs(st.x-column)/(.024+.050*d);
+  float along=log(.03+d)*34.;
+  vec2 dash=vec2((st.x-column)*mix(46.,26.,d)+bend.x*3.,along-time*.32);
+  float bar=.65*value(dash+vec2(2.*value(dash*.37),0.))+.35*value(dash*vec2(2.1,2.4)+5.);
+  float path=exp(-across*across)*(.16+1.34*bar)*smoothstep(1.,.35,d);
+  vec3 lit=mix(vec3(1.,.83,.55),vec3(.93,.90,.78),night);
+  color=mix(color,lit,.34*smoothstep(.34,.40,path)+.40*smoothstep(.60,.66,path));
   gl_FragColor=vec4(color,1.);
 }`;
 

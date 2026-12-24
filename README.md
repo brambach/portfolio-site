@@ -1,15 +1,15 @@
 # brycerambach.com
 
-<a href="https://brycerambach.com"><img src="public/og/home-tahoe.jpg" alt="Bryce Rambach above a green 911 on the road overlooking Lake Tahoe at sunset" width="100%"></a>
+<a href="https://brycerambach.com"><img src="public/og/tahoe-shore.jpg" alt="Bryce Rambach over Lake Tahoe at sunset, with granite boulders under the clear water" width="100%"></a>
 
-My portfolio opens on a stretch of road above Lake Tahoe. The light fades as you scroll, and each project comes up the page as a screen print, inked one color at a time. Switch on the forest sounds, or go to [`/drive`](https://brycerambach.com/drive) and take the wheel.
+My portfolio opens at the edge of Lake Tahoe. The water runs live in a shader and laps onto the page. Tap it. Under that are my day job, four projects hung as screen prints, and the lake again at night. Switch on the forest sounds, or go to [`/drive`](https://brycerambach.com/drive) and take the wheel.
 
 ## What's in it
 
 | Where | What it is |
 | --- | --- |
-| `/` | The lake at sunset, a golf swing with its shoulder and hip turn measured as you scroll, four projects as screen prints, more work, and the lake at night. |
-| `/#work` | AI teammate, Dervo, Psyche and Trace. Once a print is dry it plays one small scene from the project, then holds still. Two private projects have previews only. |
+| `/` | The lake at sunset, a motion-captured golf swing you can run along its own timeline, four projects as screen prints, more work, and the lake at night. |
+| `/#work` | AI teammate, Dervo, Psyche and Trace. The prints hold still until you point at one. Then the light follows your hand across the ink. Two private projects have previews only. |
 | `/projects/<name>` | Eight project stories with a shared layout and their original examples, product screens and interactive studies. |
 | `/?edition=winter` | The earlier winter lake. Butterfly links with a seed still lead here. |
 | `/work` | The old road. Scrolling drives the 911 past a billboard per project, with the archive in the glovebox at the end. |

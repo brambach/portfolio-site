@@ -15,7 +15,11 @@ import PICS from './src/site/avenue/pics.json';
  *  biggest thing on the first screen. The same cuts and sizes the cover asks for (avenue/Pic.tsx, Project.tsx). */
 const coverPreload = (path: string | null) => {
   if (LOOK === 'tahoe' && path === '/projects/ai-teammate') return '';
-  if (LOOK === 'tahoe' && path === '/') return '    <link rel="preload" as="image" href="/tahoe/sunset.webp" fetchpriority="high" />\n  ';
+  // The hero's still, and the painted layers its water is drawn between (src/site/tahoe/lake/shore.ts). Phones get the tall one.
+  if (LOOK === 'tahoe' && path === '/') return [
+    '<link rel="preload" as="image" href="/tahoe/shore.webp" media="(min-aspect-ratio: 82001/100000)" fetchpriority="high" />',
+    '<link rel="preload" as="image" href="/tahoe/shore-tall.webp" media="(max-aspect-ratio: 82/100)" fetchpriority="high" />',
+  ].map(tag => `    ${tag}\n`).join('') + '  ';
   const id = AVENUE_PAGES && path?.match(/^\/projects\/([\w-]+)$/)?.[1];
   const img = id ? workById(id)?.img : undefined;
   const cut = img ? (PICS as Record<string, { widths: number[] }>)[img] : undefined;
@@ -33,7 +37,6 @@ const tahoePreview = (): Plugin => ({
     if (LOOK !== 'tahoe' || (path !== '/' && path !== '/index.html')) return;
     const fonts = [
       '/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2',
-      '/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2',
       '/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
     ];
     return html.replace('[/* home-fonts */]', JSON.stringify(fonts))
@@ -60,7 +63,7 @@ const sitePages = (): Plugin => ({
     const font = (re: RegExp) => Object.keys(bundle).find(f => re.test(f));
     const faces = (list: RegExp[]) => list.map(font).filter(Boolean).map(f => JSON.stringify(`/${f}`));
     const fonts = faces(look.fonts), pageFonts = faces(look.pageFonts ?? look.fonts);
-    // Rollup can omit the facade when the lazy golfer also imports the home's swing data.
+    // Rollup can omit the facade when a lazy chunk also imports from the home's.
     const home = Object.values(bundle).find(c => c.type === 'chunk' &&
       (c.facadeModuleId?.endsWith(look.home) || (c.isDynamicEntry && c.moduleIds.some(id => id.endsWith(look.home)))));
     if (!home || home.type !== 'chunk') throw new Error(`site-pages: no chunk for ${look.home}`);
@@ -87,12 +90,12 @@ const sitePages = (): Plugin => ({
           this.emitFile({ type:'asset', fileName:name+'.html', source });
         }
         index.source = LOOK === 'tahoe' ? source.replace('</body>', `<noscript>
-          <main style="min-height:100svh;background:#faedcf url(/tahoe/sunset.webp) center bottom/cover;color:#101f34;padding:9vw 6vw">
-            <section style="background:#fff9edeb;max-width:40rem;padding:2rem;font:18px/1.5 system-ui">
-              <h1 style="font:normal 3rem/1.1 Georgia,serif">Bryce <em>Rambach</em></h1>
+          <main style="min-height:100svh;box-sizing:border-box;background:#faf7ef url(/tahoe/shore.webp) right bottom/cover;color:#101f34;padding:9vw 6vw">
+            <section style="max-width:34rem;font:18px/1.5 system-ui">
+              <h1 style="font:normal 3.5rem/1 Georgia,serif;margin:0 0 1rem">Bryce Rambach</h1>
               <p>Founding Engineer at <a href="https://www.benchmarksports.com/">Benchmark Motion</a>.</p>
-              <p>We build software that tracks how people move in 3D. I also founded <a href="https://velenic.com">Velenic</a>.</p>
-              <p><a href="mailto:bryce@velenic.com">bryce@velenic.com</a></p>
+              <p>I work on 3D swing tracking in Irvine. I also founded <a href="https://velenic.com">Velenic</a>.</p>
+              <p><a href="mailto:bryce.rambach@gmail.com">bryce.rambach@gmail.com</a></p>
               <p>Turn on JavaScript to explore the case studies and demos.</p>
             </section>
           </main></noscript></body>`) : source;

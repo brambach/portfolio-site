@@ -143,22 +143,34 @@ already has its head.
 
 ## The lake (Tahoe)
 
-The look that's live, `src/site/tahoe`. It takes the oldest idea on the site at its word: **the page is printed in
-front of you, then it holds still.** Every project is a screen print, and the scroll pulls it.
+The look that's live, `src/site/tahoe`. One thing moves on its own, and it's the water. Everything under it is paper and
+holds still until you touch it. Nothing on the home page follows the scroll.
 
 | Move | Verb | How |
 |---|---|---|
-| A print goes down one ink at a time, darks first and lights last | Scroll | `press/press.ts`. A plate stores which ink goes where, not a picture, so the edges stay sharp at any size. Scrolling back takes the inks off again |
-| The next sheet slides over the last, which sinks into the pile | Scroll | Sticky, with a small scale and a shade |
-| One scene per project: an invoice gets a yes, a Mac reports back, a choice is walked back through a town, a rule gets written down | Arrive | CSS in `press/slips.css`. Starts when the last ink is down, plays once, and is over inside four seconds. Come back from the project's page and it's already done |
-| Leaves, fog, lit windows and the swell | Drift | Twelve frames a second, and only on the sheet in front of you |
-| The light rakes across the ink as you move over it | Answer | Pointer only |
-| Shoulders and hips count along with the swing | Scroll | `swing/Readout.tsx` measures the same pose the golfer is drawn from, so the numbers can't drift from the picture |
+| The lake: wind on the water, light on the bottom, small waves coming up onto the page | Drift | `lake/shore.ts`, one fragment shader. Stops off screen and in a background tab |
+| Rings from a pointer or a tap, with a small plop if the sound's on | Answer | Up to 14 at once, worked out in the shader, so there's no simulation to keep |
+| The swing | Arrive | Plays once when most of the card is on screen, then stays at the finish |
+| Run a mouse along the swing's timeline, or drag it with a finger | Answer | `swing/Timeline.tsx`. The curves are the capture's own shoulder and hip turn |
+| Low light follows your hand across a print, and the wind, fog, windows or swell in it start up | Answer | `press/useSheet.ts`. It all slows to a stop when you leave |
+| One detail per project: a stamp comes down, a row comes forward, a thread runs through town, a line gets drawn | Answer | CSS at the end of `press/slips.css` |
+| The moon on the water in the footer | Drift | `lake/scene.ts` and `lake/water.ts`, started when it's nearly on screen |
 | On the 404, a ball skips and goes in the lake | Arrive | Once, through the water that's already there |
 
-All four prints share one WebGL context and each keeps its own canvas, because a phone only allows a few contexts. If
-frames start coming late the press prints a little softer until it keeps up. Without WebGL, or with reduced motion,
-every print is finished and nothing plays.
+**The page is the beach.** The hero's last few pixels are exactly `--paper`, so there's no edge under it. If the paper
+changes, change `paper` in `lake/shore.glsl.ts` with it.
 
-One trap, since it cost the hero its mountains in Safari's engine: a picture draws nothing to a canvas while a
-`decode()` of it is running, even when it says it's complete. Check with `drawable()` in `lake/landscape.ts` first.
+**The still and the water have to match.** `public/tahoe/shore.webp` and `shore-tall.webp` are the water's own first
+frame, and they're all a visitor gets with reduced motion or without WebGL. After any change to the shader, run
+`scripts/shore-still.mjs` again or the lake jumps when it starts. The Sierra and the pine come out of the painted plate
+with `scripts/cut-shore.py`.
+
+**Rough water is stored, not guessed.** Far out, a pixel covers more waves than it can show. The wave tile keeps each
+slope's square beside it, so when the slopes average away the roughness is still there, and the sun's path spreads the
+way it should.
+
+All four prints share one WebGL context and each keeps its own canvas, because a phone only allows a few contexts. If the
+hero's frames keep coming late, it draws a little softer.
+
+One trap in the night lake and the 404: in Safari's engine a picture draws nothing to a canvas while a `decode()` of it is
+running, even when it says it's complete. Check with `drawable()` in `lake/landscape.ts` first.
