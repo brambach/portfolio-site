@@ -28,7 +28,7 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
   const lake = scene(ctx, print);
   const pan = axis(), tilt = axis();
   let x = 0, y = 0, clock = 0, last = 0, raf = 0;
-  let width = 0, height = 0, left = 0;
+  let width = 0, height = 0, left = 0, budget = 2_400_000, slow = 0;
   let visible = false;
   const view = {x:0,y:0,travel:0,left:0,rise:1};
   // At night you drive in as the footer comes up, and the moon clears the range as you get there.
@@ -45,7 +45,7 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const offset = canvas.getBoundingClientRect().left;
     left = Math.max(0, -offset * W/w);
-    const scale = Math.min(2, devicePixelRatio, Math.sqrt(2_400_000 / Math.max(1,w*h)));
+    const scale = Math.min(2, devicePixelRatio, Math.sqrt(budget / Math.max(1,w*h)));
     const nextWidth = Math.round(w*scale), nextHeight = Math.round(h*scale);
     if (canvas.width === nextWidth && canvas.height === nextHeight) return;
     canvas.width = nextWidth;
@@ -76,8 +76,11 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
     down = null;
   }
   function frame(now: number) {
-    const dt = last ? clamp((now-last)/1000, 0, .05) : 1/60;
+    const gap = last ? now-last : 16, dt = clamp(gap/1000, 0, .05);
     last = now;
+    // If frames keep coming late, draw a little softer rather than a little slower.
+    if (gap < 120) slow = slow*.95 + gap*.05;
+    if (slow > 24 && budget > 700_000) { budget *= .65; slow = 0; resize(); }
     clock += dt;
     draw(dt);
     raf = requestAnimationFrame(frame);
@@ -93,7 +96,7 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
   }
   function schedule() {
     cancelAnimationFrame(raf);
-    last = 0;
+    last = slow = 0;
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
   const size = new ResizeObserver(resize);

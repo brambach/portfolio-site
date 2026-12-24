@@ -161,7 +161,7 @@ light on the range, dusk under the About section, and the moon over the lake at 
 | Run a mouse along the swing's timeline, or drag it with a finger | Answer | `swing/Timeline.tsx`. The curves are the capture's own shoulder and hip turn |
 | You can look around inside a print, low light follows your hand, and the wind, fog, windows or swell in it start up | Answer | `press/useSheet.ts`. It all slows to a stop when you leave |
 | One detail per project: a stamp comes down, a row comes forward, a thread runs through town, a line gets drawn | Answer | CSS at the end of `press/slips.css` |
-| The moon on the water in the footer | Drift | `lake/scene.ts` and `lake/water.ts`, started when it's nearly on screen |
+| The night lake in the footer: the same wind and waves as the hero, the range and the town lights in it, the moon's path | Drift | `lake/night.ts`, one fragment shader, laid under the painted shores by `lake/scene.ts`. Started when it's nearly on screen |
 | On the 404, a ball skips and goes in the lake | Arrive | Once, through the water that's already there |
 
 **Planes run off the main thread.** A `th-pass` is a box you go by and a `th-plane` is a layer in it with a `--rise`. The
@@ -173,6 +173,9 @@ browser ties them to the scroll with `view()` timelines. `planes.ts` does the sa
 
 **The page is the beach.** The hero's last few pixels are exactly `--paper`, so there's no edge under it. If the paper
 changes, change `paper` in `lake/shore.glsl.ts` with it.
+
+**The sun is a light, not a disc.** `sky()`, `sun()` and the path on the water in `lake/shore.glsl.ts` all take its color from
+`ember()`, which goes by how high it is over the ridge. Change it there and the sky, the snow and the lake follow.
 
 **The still and the water have to match.** `public/tahoe/shore.webp` and `shore-tall.webp` are the water's own first
 frame, and they're all a visitor gets with reduced motion or without WebGL. After any change to the shader, run

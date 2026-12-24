@@ -54,6 +54,9 @@ vec4 crisp(sampler2D map, vec2 uv) {
 vec2 onRange(vec2 q) { return vec2(1.+(q.x-uRight)*uRange/2048.,(184.+(q.y-uHorizon)*uRange)/194.); }
 vec2 onRock(vec2 q) { return vec2(1.+(q.x-uPine.x)*uTree/346.,1.+(q.y-uPine.y)*uTree/872.); }
 
+// How red the sun has got. It goes by its own height over the ridge, so it's an ember by the time it touches.
+float ember() { return max(uDusk,1.-smoothstep(.58,1.08,(uHorizon-uSun.y)*uRange/184.)); }
+
 vec3 sky(vec2 q) {
   float up = (uHorizon-q.y)/uHorizon;
   vec3 color = mix(apricot,cream,smoothstep(-.02,.62,up));
@@ -62,7 +65,38 @@ vec3 sky(vec2 q) {
   // The last of the light: rose along the ridge, a cooler peach over your head.
   vec3 late = mix(vec3(.965,.545,.42),vec3(.945,.79,.735),smoothstep(-.02,.62,up));
   late += vec3(.05,.07,-.03)*exp(-dot(far,far)*5.);
-  return mix(color,late,uDusk*.78);
+  color = mix(color,late,uDusk*.78);
+  // Air lit by the sun: a low wide band of it along the ridge, then a warmer ring closer in. Both redden as it goes.
+  float low = ember();
+  vec2 d = q-uSun, band = d*vec2(1.75,3.5);
+  color = mix(color,mix(vec3(1.,.745,.515),vec3(1.,.555,.385),low),exp(-dot(band,band))*(.40+.30*low));
+  float r = length(d*vec2(.90,1.));
+  return mix(color,mix(vec3(1.,.690,.395),vec3(1.,.480,.270),low),exp(-r*9.5)*.62);
+}
+
+const float disc = .0335;
+
+// The glare round the sun, tight then loose. It's behind the disc and brightest at its edge, so the edge has no line.
+vec3 glare(vec3 color, float r, float low) {
+  float t = max(0.,r-disc);
+  color = mix(color,mix(vec3(1.,.700,.360),vec3(1.,.470,.235),low),exp(-t*17.)*.62);
+  return mix(color,mix(vec3(1.,.835,.500),vec3(1.,.630,.310),low),exp(-t*58.)*.96);
+}
+
+// White hot in the middle, gold, then orange toward the limb, where you're looking through more of the air.
+vec3 sun(vec3 color, vec2 q) {
+  // Low down the air bends it a little flat.
+  float low = ember();
+  vec2 d = (q-uSun)*vec2(1.,1.+.09*low);
+  float r = length(d);
+  color = glare(color,r,low);
+  r /= disc;
+  vec3 limb = mix(vec3(1.,.845,.510),vec3(1.,.600,.270),low);
+  vec3 gold = mix(vec3(1.,.925,.670),vec3(1.,.735,.390),low);
+  vec3 core = mix(vec3(1.,.995,.930),vec3(1.,.900,.640),low);
+  vec3 body = mix(core,gold,smoothstep(.30,.80,r));
+  body = mix(body,limb,smoothstep(.66,1.,r));
+  return mix(color,body,1.-smoothstep(.93-uPixel/disc,1.05+uPixel/disc,r));
 }
 
 // What a ray leaving the water sees. Low ones see the range, higher ones the sky over your own head, which is blue.
@@ -200,19 +234,30 @@ vec3 lake(vec2 q) {
 
   // The sun's path. Close in it's real glints on real waves. Far out the waves are too small to see, so their
   // roughness spreads it instead.
-  vec3 sun = normalize(vec3((uSun.x-uCentre)/uLens,(uHorizon-uSun.y)/uLens,1.));
-  vec3 half_ = normalize(sun-view);
+  vec3 low = normalize(vec3((uSun.x-uCentre)/uLens,(uHorizon-uSun.y)/uLens,1.));
+  // How much of it still clears the ridge.
+  float lit = mix(.42,1.,smoothstep(.50,.98,(uHorizon-uSun.y)*uRange/184.));
+  vec3 half_ = normalize(low-view);
   vec2 want = -half_.xz/half_.y-slope*vec2(.75,.9);
   float spread = rough+.0026+.0012*smoothstep(3.,40.,away);
   float path_ = exp(-.5*(want.x*want.x*.62+want.y*want.y*.26)/spread);
   // Printed as dashes, longer and closer together toward the horizon, like the light on the plate.
   vec2 dash = vec2((q.x-uSun.x)*mix(15.,30.,smoothstep(.30,.02,down)),log(away)*46.-uTime*.42);
   float bar = noise(dash+vec2(noise(dash*.31)*3.,0.))*.7+noise(dash*vec2(2.3,2.1)+7.)*.3;
-  float cut = path_*(.34+1.18*bar);
+  float cut = path_*(.34+1.18*bar)*mix(.80,1.,lit);
   float near = smoothstep(.4,3.4,out_);
-  color = mix(color,vec3(.99,.74,.42),smoothstep(.30,.36,cut)*.62*near);
-  color = mix(color,vec3(1.,.90,.67),smoothstep(.52,.58,cut)*.92*near);
-  color = mix(color,vec3(1.,.975,.89),smoothstep(.84,.90,cut)*near);
+  // Gold lies in the water either side of the path before any of it breaks into light.
+  float sheen = exp(-.5*(want.x*want.x*.17+want.y*want.y*.10)/spread);
+  float red = ember();
+  vec3 warm = mix(vec3(1.,.735,.360),vec3(1.,.560,.290),red);
+  color = mix(color,warm,(.30*sheen+.16*path_)*near*lit);
+  color = mix(color,mix(vec3(.995,.740,.400),vec3(.990,.600,.310),red),smoothstep(.30,.36,cut)*.64*near);
+  color = mix(color,mix(vec3(1.,.900,.640),vec3(1.,.800,.500),red),smoothstep(.52,.58,cut)*.92*near);
+  color = mix(color,mix(vec3(1.,.985,.900),vec3(1.,.935,.740),red),smoothstep(.80,.88,cut)*near);
+  // Single waves that catch it for a moment, thick in the path and thinning out to the sides.
+  vec2 cell = vec2(p.x/away*78.,log(away)*30.), id = floor(cell), off = (fract(cell)-.5)*vec2(1.,2.1);
+  float spark = hash(id), beat = sin(uTime*(1.2+spark*2.6)+spark*53.);
+  color += vec3(1.,.90,.62)*step(.93-.22*sheen,spark)*smoothstep(.45,1.,beat)*exp(-dot(off,off)*20.)*(.05+1.1*sheen)*near*lit;
   color += vec3(1.,.93,.80)*clamp(touched,0.,1.)*max(0.,-slope.y)*1.5;
 
   // The haze off the far shore, and the line where the water stops.
@@ -236,9 +281,10 @@ void main() {
     vec2 c = (q-uSun)*vec2(1.,1.);
     float streak = noise(vec2(q.x*7.+3.,q.y*92.))*.62+noise(vec2(q.x*23.,q.y*160.))*.38;
     float where = exp(-pow((c.y-.028)/.030,2.))*exp(-pow(c.x/.34,2.));
-    color = mix(color,vec3(.985,.70,.555),smoothstep(.60,.66,streak*.62+where*.38)*.55*smoothstep(.12,.3,where));
-    float disc = length(q-uSun);
-    color = mix(color,vec3(.957,.435,.165),1.-smoothstep(.0338-uPixel,.0338+uPixel,disc));
+    // Rose in the body, and lit from below where it comes near the sun.
+    vec3 cloud = mix(vec3(.985,.70,.555),vec3(1.,.855,.560),exp(-length(c*vec2(.55,1.))*13.)*.85);
+    color = mix(color,cloud,smoothstep(.60,.66,streak*.62+where*.38)*.55*smoothstep(.12,.3,where));
+    color = sun(color,q);
   } else color = lake(q);
 
   vec2 uv = onRange(q);
@@ -246,6 +292,11 @@ void main() {
     vec4 land = crisp(uSierra,uv);
     // The foothills lose the sun first and the snow last.
     vec3 ridge = land.rgb*mix(vec3(1.),mix(vec3(.60,.62,.86),vec3(1.05,.80,.80),smoothstep(.55,.10,uv.y)),uDusk*.8);
+    // Backlit: the crest nearest the sun takes its color, and the haze in front of it does too.
+    vec2 off = (q-uSun)*vec2(1.,1.35);
+    ridge += land.a*vec3(1.,.56,.24)*exp(-dot(off,off)*46.)*(.16+.26*uDusk)*smoothstep(.95,.15,uv.y);
+    // And a little of the glow hangs in front of it.
+    ridge = mix(ridge,land.a*mix(vec3(1.,.740,.480),vec3(1.,.540,.360),uDusk),exp(-dot(off,off)*30.)*.24*land.a);
     color = color*(1.-land.a)+ridge;
   }
 

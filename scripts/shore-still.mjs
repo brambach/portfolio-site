@@ -22,7 +22,7 @@ for (const { file, type, width, height, out, quality, bare } of SHOTS) {
   await page.goto(base, { waitUntil: 'load' });
   await page.waitForSelector('.th-hero[data-lake=live]');
   await page.addStyleTag({ content: `*{transition:none!important} .th-header{display:none!important}
-    ${bare ? '.th-intro{display:none!important}' : '.th-intro{top:90px!important}.th-more{display:none!important}'}` });
+    ${bare ? '.th-intro{display:none!important}' : '.th-veil{padding-top:90px!important}.th-more{display:none!important}'}` });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
   const shot = await page.screenshot();

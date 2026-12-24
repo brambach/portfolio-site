@@ -1,6 +1,7 @@
 import { soft } from '../../avenue/feel';
 import { shafts } from './sunset';
 import { onImpulse } from './impulse';
+import type { createNight } from './night';
 import type { createWater } from './water';
 import { type landscape, nextFrame, W, H, sun } from './landscape';
 import { boat, breeze, flock, glitter, ripples, stars, type Skip } from './wildlife';
@@ -11,18 +12,26 @@ export type Print = { night:boolean; art:ReturnType<typeof landscape> };
 export function scene(c: CanvasRenderingContext2D, print: Print) {
   const {night,art} = print;
   let water: ReturnType<typeof createWater>;
-  let disposed = false;
-  if (window.WebGL2RenderingContext) {
-    void import('./water').then(async ({createWater}) => {
-      if (night) await nextFrame();
+  let disposed = false, lake: ReturnType<typeof createNight>;
+  if (night && window.WebGL2RenderingContext) {
+    void import('./night').then(async ({createNight}) => {
+      await nextFrame();
+      if (!disposed) lake = createNight(art.range,art.island);
+    }).catch(() => { /* Keep the painted waves. */ });
+  } else if (window.WebGL2RenderingContext) {
+    void import('./water').then(({createWater}) => {
       if (!disposed) water = createWater(art.print,art.water,night);
     }).catch(() => { /* Keep the painted waves on devices without float targets. */ });
   }
-  const stop = onImpulse(night,({u,v,strength,radius}) => water?.inject(u,v,strength,radius));
+  const stop = onImpulse(night,({u,v,strength,radius}) => {
+    water?.inject(u,v,strength,radius);
+    lake?.touch(u*W,621+v*art.water.height,Math.abs(strength));
+  });
   function dispose() {
     disposed = true;
     stop();
     water?.dispose();
+    lake?.dispose();
   }
   const rays = shafts(night);
   const skips: Skip[] = [];
@@ -43,6 +52,8 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
     c.restore();
     if (land) return false;
     water?.inject(u/W,(v-621)/art.water.height,strength*soft((v-622)/14),.028);
+    // A hand leaves a light wake. A stone gets the whole ring.
+    lake?.touch(u,v,strength > .05 ? 1.1 : .26);
     return true;
   }
 
@@ -93,9 +104,18 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
     c.translate(waterX, waterY);
     c.scale(zoom, zoom);
     const column = (sx-waterX)/zoom;
+    // The near point slides over the lake, so the water has to know where it is to mirror it.
+    pointScale = 1.05*scaleAt(1.85);
+    islandX = 680*(1-pointScale) - x*24 - travel*56;
+    islandY = 665*(1-pointScale) - y*12 - travel*10 + lift;
+    const strip = lake?.render({
+      time: t, height: 300*zoom*c.canvas.height/H, moon: [column,(sy-waterY)/zoom],
+      point: [zoom/pointScale,(waterX-islandX)/pointScale,(waterY-islandY)/pointScale],
+    });
     const surface = water?.render(t,column) ?? art.water;
-    simulated = surface !== art.water;
+    simulated = !!strip || surface !== art.water;
     c.drawImage(surface,0,621);
+    if (strip) c.drawImage(strip,0,621,W,300);
     if (!simulated) {
       c.save();
       for (let i = 0; i < 162; i++) {
@@ -109,7 +129,7 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
       }
       c.restore();
     }
-    glitter(c, t, column, night);
+    if (!strip) glitter(c, t, column, night);
     c.drawImage(art.range, 0, 440);
     if (!night) boat(c, t, travel);
     while (skips[0] && t - skips[0].time > 3) skips.shift();
@@ -117,9 +137,6 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
     c.restore();
 
     c.drawImage(rays,sx-936+drift*20,sy-18,1440,340);
-    pointScale = 1.05*scaleAt(1.85);
-    islandX = 680*(1-pointScale) - x*24 - travel*56;
-    islandY = 665*(1-pointScale) - y*12 - travel*10 + lift;
     c.save();
     c.translate(islandX,islandY);
     c.scale(pointScale, pointScale);

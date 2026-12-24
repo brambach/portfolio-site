@@ -6,6 +6,7 @@ import { WORK } from '../avenue/work';
 import Home from './Home';
 import { impulseEvent, onImpulse } from './lake/impulse';
 import { crop, hourAt, onWater, shapeFor, SHAPES } from './lake/shore';
+import { outOnLake } from './lake/night';
 import { bed, caustics, waves } from './lake/tiles';
 import { setSound } from '../avenue/tick';
 import { splash, strike } from './soundscape';
@@ -236,6 +237,16 @@ describe('Tahoe', () => {
     const near = onWater(wide.centre,.9,wide)!, far = onWater(wide.centre,.6,wide)!;
     expect(near.x).toBeCloseTo(0);
     expect(far.z).toBeGreaterThan(near.z*5);
+  });
+
+  it('lays the night lake out from the road, with the far shore a long way off', () => {
+    const near = outOnLake(793, 780), far = outOnLake(793, 626), side = outOnLake(1143, 780);
+    expect(near.x).toBeCloseTo(0);
+    expect(side.x).toBeGreaterThan(0);
+    expect(side.z).toBe(near.z);
+    expect(far.z).toBeGreaterThan(near.z*20);
+    // At the horizon itself, and above it, it stays a number.
+    expect(Number.isFinite(outOnLake(400, 622).z)).toBe(true);
   });
 
   it('makes water that repeats, with as much light on the bottom as went in', () => {
