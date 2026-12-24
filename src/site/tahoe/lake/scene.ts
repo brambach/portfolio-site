@@ -5,7 +5,7 @@ import type { createWater } from './water';
 import { type landscape, nextFrame, W, H, sun } from './landscape';
 import { boat, breeze, flock, glitter, ripples, stars, type Skip } from './wildlife';
 
-type View = { x: number; y: number; travel: number; left: number };
+type View = { x: number; y: number; travel: number; left: number; rise: number };
 export type Print = { night:boolean; art:ReturnType<typeof landscape> };
 
 export function scene(c: CanvasRenderingContext2D, print: Print) {
@@ -56,7 +56,7 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
   }
 
   function frame(t: number, view: View) {
-    const { x, y, travel, left } = view;
+    const { x, y, travel, left, rise } = view;
     c.setTransform(c.canvas.width / W, 0, 0, c.canvas.height / H, 0, 0);
     // Project the cut planes through a slowly tightening lens. The pine
     // and road share a contact point, while the distant ridge barely moves.
@@ -66,7 +66,7 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
     const scaleAt = (distance: number) => focal/(1 - .165*travel/distance);
     const drift = Math.sin(t * .16);
     const sx = sun.x - x*6 - travel*18 - (night ? narrow*26 : 0);
-    const sy = sun.y - y*4 - travel*35 + lift;
+    const sy = sun.y - y*4 - travel*35 + lift + (night ? 132*(1-soft(rise*1.05)) - 12*rise : 0);
     c.drawImage(art.sky, -85+drift*35, lift-25-travel*42-y*8, W+175, 620+travel*48);
     if (night) stars(c,t,lift-travel*42,x);
     const radius = sun.r * scaleAt(9);

@@ -143,19 +143,33 @@ already has its head.
 
 ## The lake (Tahoe)
 
-The look that's live, `src/site/tahoe`. One thing moves on its own, and it's the water. Everything under it is paper and
-holds still until you touch it. Nothing on the home page follows the scroll.
+The look that's live, `src/site/tahoe`. One thing moves on its own, and it's the water. Everything else moves because you
+scrolled or touched it, and it has one idea: **the day goes down as you do.** Sunset at the top, the end of the afternoon's
+light on the range, dusk under the About section, and the moon over the lake at the bottom.
 
 | Move | Verb | How |
 |---|---|---|
 | The lake: wind on the water, light on the bottom, small waves coming up onto the page | Drift | `lake/shore.ts`, one fragment shader. Stops off screen and in a background tab |
+| The sun sets, the horizon drops to your eye, and the name goes down behind the Sierra | Scroll | `hourAt()` in `lake/shore.ts` feeds the shader. The name is `position:sticky` and masked by the range, so it can't jitter |
+| The range turns and slides behind the golfer | Scroll, then answer | Three plates in `planes.css`, plus the camera's own angle from `GolferStage` |
+| A print goes down back to front, then its far hills lag behind the page | Scroll | `press/useSheet.ts`. Each print has a depth map, and the shader looks into it |
+| Paper turns to dusk, ridge by ridge, into the footer | Scroll | `.th-dusk` in `planes.css`. It belongs to the footer, so every page ends this way |
+| You drive in as the footer comes up, and the moon clears the range | Scroll | `lake/camera.ts`, the `travel` the scene always had |
+| Headings rise out of their line, and one sentence a page inks in by the word | Scroll | `th-rise` and `th-inked` in `planes.css` |
 | Rings from a pointer or a tap, with a small plop if the sound's on | Answer | Up to 14 at once, worked out in the shader, so there's no simulation to keep |
 | The swing | Arrive | Plays once when most of the card is on screen, then stays at the finish |
 | Run a mouse along the swing's timeline, or drag it with a finger | Answer | `swing/Timeline.tsx`. The curves are the capture's own shoulder and hip turn |
-| Low light follows your hand across a print, and the wind, fog, windows or swell in it start up | Answer | `press/useSheet.ts`. It all slows to a stop when you leave |
+| You can look around inside a print, low light follows your hand, and the wind, fog, windows or swell in it start up | Answer | `press/useSheet.ts`. It all slows to a stop when you leave |
 | One detail per project: a stamp comes down, a row comes forward, a thread runs through town, a line gets drawn | Answer | CSS at the end of `press/slips.css` |
 | The moon on the water in the footer | Drift | `lake/scene.ts` and `lake/water.ts`, started when it's nearly on screen |
 | On the 404, a ball skips and goes in the lake | Arrive | Once, through the water that's already there |
+
+**Planes run off the main thread.** A `th-pass` is a box you go by and a `th-plane` is a layer in it with a `--rise`. The
+browser ties them to the scroll with `view()` timelines. `planes.ts` does the same sums for a browser that can't. An
+`overflow:hidden` box between the two stops the timeline, so use `overflow:clip`.
+
+**New plates** go through `scripts/cut-planes.py` (cuts them out, bakes in haze) and new prints through
+`scripts/depth-prints.py` (works out the depth map).
 
 **The page is the beach.** The hero's last few pixels are exactly `--paper`, so there's no edge under it. If the paper
 changes, change `paper` in `lake/shore.glsl.ts` with it.

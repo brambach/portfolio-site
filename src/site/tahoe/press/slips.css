@@ -1,5 +1,6 @@
 /* What's laid on each print. Sized in ems from one font size per slip, so a slip keeps its proportions at any width.
    The rules at the bottom of the file are what a pointer does to them. */
+.th-art {view-timeline:--sheet block}
 .sl {position:absolute;pointer-events:none;font-size:clamp(13px,1.4cqw,19px);line-height:1.4;letter-spacing:-.012em}
 .sl p {margin:0}
 .sl-paper,.sl-mac,.sl-again li,.sl-line {box-shadow:0 1px 0 #ffffff80 inset,0 .1em .2em #1a0d0a33,.3em 1em 2.2em -.6em #1a0d0a73}
@@ -55,7 +56,7 @@
 .sl-mac li[data-you] span {color:#6d4a25}
 
 /* One choice walked back through the town, window to window. */
-.sl-walk {overflow:visible}
+.sl-walk {overflow:visible;translate:var(--sway,0)}
 .sl-walk.tall {display:none}
 .sl-walk path {fill:none;stroke:#ffe2ae;stroke-width:1.35;stroke-linecap:round;stroke-dasharray:1}
 .sl-walk .glow {stroke:#ffb845;stroke-width:6;opacity:.24}
@@ -132,3 +133,10 @@
 }
 @keyframes sl-press {0% {scale:1;opacity:1}45% {scale:1.22;rotate:-6deg;opacity:.72}78% {scale:.975;opacity:1}}
 @keyframes sl-thread {from {stroke-dashoffset:1}to {stroke-dashoffset:0}}
+
+/* What's laid on a print is nearer than the print, so it gets where it's going a little sooner. */
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .sl:not(.sl-town) {--rise:clamp(9px,2.1cqh,15px);animation:th-drift linear both;animation-timeline:--sheet}
+  }
+}

@@ -14,11 +14,11 @@ export default function Hero() {
       </picture>
       <canvas ref={canvas} aria-hidden="true" />
     </div>
-    <div className="th-intro">
+    <div className="th-veil"><div className="th-intro">
       <h1 id="th-name">{NAME}</h1>
       <p className="th-role">Founding Engineer at <BenchmarkMotion /></p>
       <p>I work on 3D swing tracking in Irvine. I also founded <a href={VELENIC.href} target="_blank" rel="noreferrer">Velenic</a>.</p>
       <a className="th-more" href="#work">Selected work <Arrow dir="s" /></a>
-    </div>
+    </div></div>
   </section>;
 }

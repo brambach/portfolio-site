@@ -1,6 +1,6 @@
 /* The lake, from the edge of the water. The canvas ends in the page's own paper, so there's no line under it. */
 .th-hero {
-  position:relative;isolation:isolate;overflow:hidden;container-type:size;
+  position:relative;isolation:isolate;overflow:hidden;overflow:clip;container-type:size;--top:clamp(92px,14.2cqh,168px);
   height:100vh;height:100svh;min-height:540px;background:var(--paper);
 }
 .th-shore,.th-shore :is(img,canvas) {position:absolute;inset:0;width:100%;height:100%}
@@ -10,7 +10,15 @@
 .th-hero[data-lake=live] canvas {opacity:1}
 .th-hero[data-lake=live] {touch-action:pan-y pinch-zoom}
 
-.th-intro {position:absolute;left:var(--pad);right:var(--pad);top:clamp(92px,14.2cqh,168px);pointer-events:none}
+/* The name stands still while the lake goes by, so it goes down behind the Sierra with the sun. The mask is the range and
+   the pine, cut from the same pictures and by the same sums as the shader (SHAPES in lake/shore.ts), and --dip is how far
+   the shader has lowered the horizon. */
+.th-veil {
+  --plate:max(100cqh,100cqw/var(--wide));
+  --wide:2.1;--sky:.57;--range:968;--tree:1060;--pine-x:0;--pine-y:.965;
+  position:absolute;inset:0;padding:var(--top) var(--pad) 0;pointer-events:none;
+}
+.th-intro {pointer-events:none}
 .th-intro>* {pointer-events:auto;width:fit-content}
 .th-intro h1 {
   font:400 clamp(60px,min(8.8cqw,15.5cqh),168px)/.92 var(--serif);letter-spacing:-.034em;
@@ -24,14 +32,36 @@
 .th-more .ar {transition:translate .28s var(--breeze)}
 .th-more:hover .ar {translate:0 3px}
 
+@media(prefers-reduced-motion:no-preference) {
+  .th-hero[data-lake=live] .th-veil {
+    --at:calc(100cqh - var(--plate)*(1 - var(--sky)) + var(--dip,0px));
+    mask:
+      linear-gradient(#000 0 0),
+      linear-gradient(transparent calc(var(--at) - 2px),#000 calc(var(--at) - 1px)),
+      url(/tahoe/sierra.webp) right 0 top calc(var(--at) - var(--plate)*184/var(--range))/calc(var(--plate)*2048/var(--range)) calc(var(--plate)*194/var(--range)) no-repeat,
+      url(/tahoe/granite.webp) right calc(var(--plate)*var(--pine-x)*-1) top calc(100cqh - var(--plate)*(1 - var(--pine-y) + 872/var(--tree)))/calc(var(--plate)*346/var(--tree)) calc(var(--plate)*872/var(--tree)) no-repeat;
+    mask-composite:subtract,add,add;
+  }
+  .th-hero[data-lake=live] .th-intro {position:sticky;top:var(--top)}
+}
+/* The small print goes first, so the name sets on its own. */
+@supports (animation-timeline:scroll()) {
+  @media(prefers-reduced-motion:no-preference) {
+    .th-hero[data-lake=live] .th-intro>:not(h1):not(:focus-within,:focus) {animation:th-hush linear both;animation-timeline:scroll(root);animation-range:0 15svh}
+  }
+}
+@keyframes th-hush {from {opacity:1;translate:0 0}to {opacity:0;translate:0 -10px}}
+
 @container (aspect-ratio < .82) {
-  .th-intro {top:clamp(92px,13.2cqh,150px)}
+  .th-veil {--wide:.82;--sky:.565;--range:1560;--tree:1500;--pine-x:.08;--pine-y:.955;padding-top:clamp(92px,13.2cqh,150px)}
+  .th-intro {--top:clamp(92px,13.2cqh,150px)}
   .th-intro h1 {font-size:min(17.4cqw,11cqh)}
   .th-intro p {font-size:clamp(16px,min(4.35cqw,2.3cqh),24px);line-height:1.42;max-width:21em}
 }
 /* A short window: the range comes up to meet the words, so the words get smaller. */
 @container (height < 720px) and (aspect-ratio > .82) {
-  .th-intro {top:76px}
+  .th-veil {padding-top:76px}
+  .th-intro {--top:76px}
   .th-intro h1 {font-size:clamp(52px,11.6cqh,84px)}
   .th-intro .th-more {margin-top:0}
 }

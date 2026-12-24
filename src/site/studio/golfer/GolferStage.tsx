@@ -35,8 +35,8 @@ export type GolferStageProps = {
   choreographed?: boolean;
   /** Use the host's sound control instead of arming a separate audio context. */
   onImpact?: () => void;
-  /** The time of the pose just drawn, springs and all. */
-  onPose?: (t: number) => void;
+  /** The time of the pose just drawn, springs and all, and how far round the camera has gone, in radians. */
+  onPose?: (t: number, angle: number) => void;
 };
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
@@ -181,6 +181,7 @@ function studio(canvas: HTMLCanvasElement) {
     lastReveal = -1,
     lastOrbit = NaN,
     lastTilt = NaN,
+  lastAngle = 0,
     warmed = false;
   function poseAt(t: number, reveal: number, choreographed: boolean, frozen: boolean) {
     const pose = capture(t);
@@ -236,7 +237,7 @@ function studio(canvas: HTMLCanvasElement) {
     const reveal = Math.max(manual, autoXray);
     // Hold frames only change the canvas opacity during the reset.
     if (!changed && t === lastTime && reveal === lastReveal && lastOrbit === orbit && lastTilt === tilt) {
-      return;
+      return lastAngle;
     }
     lastOrbit = orbit;
     lastTilt = tilt;
@@ -268,6 +269,7 @@ function studio(canvas: HTMLCanvasElement) {
       poseAt(t, reveal, choreographed, frozen);
     }
     renderer.render(scene, camera);
+    return lastAngle = sweep + orbit;
   }
   function resize(w: number, h: number) {
     lastOrbit = NaN;
@@ -450,8 +452,8 @@ function connect(element: HTMLDivElement, canvas: HTMLCanvasElement, initial: Go
       frozen || (props.choreographed && drag?.moved) || Math.abs(reveal - inspect) < 0.0005
         ? inspect
         : inspect + (reveal - inspect) * Math.exp(-dt * 15);
-    view?.draw(clamp(shown), orbit, tilt, reveal, props, frozen);
-    props.onPose?.(clamp(shown));
+    const angle = view?.draw(clamp(shown), orbit, tilt, reveal, props, frozen) ?? 0;
+    props.onPose?.(clamp(shown), angle);
     if (replay || auto() || shown !== t || yaw !== orbit || tilt !== pitch || reveal !== inspect) request();
     else last = undefined;
   }

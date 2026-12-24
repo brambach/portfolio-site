@@ -1,0 +1,84 @@
+/* The page has depth. A box marked th-pass is something you go by, and each th-plane in it slides at its own speed: a
+   positive --rise is nearer than the page and hurries past, a negative one is further off and lags. The browser runs it off
+   the scroll itself where it can, off the main thread. planes.ts does the same sums where it can't. With reduced motion
+   everything sits where it does halfway past.
+
+   The plates are cut by scripts/cut-planes.py. */
+.th-pass {view-timeline:--pass block}
+.th-plane {--rise:0px}
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .th-plane {animation:th-drift linear both;animation-timeline:--pass}
+  }
+  @supports not (animation-timeline:view()) {
+    .th-plane {translate:0 calc(var(--rise)*(1 - 2*var(--by,.5)))}
+  }
+}
+@keyframes th-drift {from {translate:0 var(--rise)}to {translate:0 calc(var(--rise)*-1)}}
+
+/* Headings come up out of the line they sit on. */
+@supports (animation-timeline:view()) {
+  @media(prefers-reduced-motion:no-preference) {
+    .th-rise {animation:th-rise linear both;animation-timeline:view();animation-range:entry 20% cover 19%}
+    .th-inked {view-timeline:--ink block}
+    .th-inked>span {animation:th-ink linear both;animation-timeline:--ink;animation-range:cover calc(12% + var(--i)*1.25%) cover calc(22% + var(--i)*1.25%)}
+  }
+}
+@keyframes th-rise {from {clip-path:inset(-10% -4% 100% -4%);translate:0 .72em}to {clip-path:inset(-10% -4% -30% -4%);translate:0 0}}
+@keyframes th-ink {from {opacity:.16}to {opacity:1}}
+
+/* The range, at the end of the afternoon. The plates share a frame, and its foot is where the golfer stands. */
+.th-range {
+  --w:max(112vw,1360px);
+  position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;pointer-events:none;
+  mask:linear-gradient(transparent,#000 24%,#000 84%,transparent 99%);
+}
+.th-range img {position:absolute;left:50%;width:var(--w);max-width:none;margin-left:calc(var(--w)*-.5);height:auto;user-select:none}
+.th-range .sky {--rise:-7svh;bottom:calc(var(--w)*.085)}
+.th-range .trees {--rise:-3.2svh;bottom:calc(var(--w)*.135)}
+.th-range .turf {bottom:calc(var(--w)*-.135)}
+
+/* The way down to the lake after dark. It hangs over the end of whatever page the footer closes, so the paper turns to sky,
+   the ridges come up in front of each other, and the last one is the footer's own midnight. */
+.av.th {--dusk:clamp(430px,64vw,min(104svh,1080px))}
+.th-dusk {
+  --w:max(106vw,1040px);
+  position:absolute;isolation:isolate;inset:auto 0 calc(100% - 1px);height:var(--dusk);z-index:-1;overflow:hidden;overflow:clip;overflow-clip-margin:0;pointer-events:none;
+}
+.th-dusk::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#f8dcb900,#f8dcb9 26%,#f3b995 46%,#d99aa0 62%,#9d8fba 76%,#204075 88%);
+}
+.th-dusk::after {content:"";position:absolute;z-index:2;inset:auto 0 0;height:19%;background:linear-gradient(#08193000,#081930b0 55%,var(--midnight) 94%)}
+.th-dusk img {position:absolute;left:50%;width:var(--w);max-width:none;margin-left:calc(var(--w)*-.5);height:auto;user-select:none}
+.th-dusk .far {--rise:-11svh;bottom:calc(var(--dusk)*.13)}
+.th-dusk .mid {--rise:-3svh;bottom:calc(var(--dusk)*.05)}
+.th-dusk .near {--rise:8svh;bottom:-9svh;z-index:1}
+@media(max-width:760px) {
+  .th-dusk .near {left:0;width:880px;margin-left:-118px}
+}
+
+/* A project's page. Its print hangs a little way behind the screen that's resting on it. */
+.th.av-pg .pg-cover-in:is([data-handover="ai-teammate"],[data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"]) {
+  background-image:none;isolation:isolate;overflow:hidden;overflow:clip;view-timeline:--pass block;
+}
+.th.av-pg .pg-cover-in:is([data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"])::before {
+  content:"";position:absolute;inset:-11% -2%;z-index:-1;background:var(--print) center/cover;--rise:-7%;
+}
+.th.av-pg .pg-cover-in.th-pilot::before {inset:-11% 0;--rise:-7%}
+.th.av-pg .pg-cover-in:is([data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"]) img {--rise:1.8%}
+@supports (animation-timeline:view()) {
+  @media(prefers-reduced-motion:no-preference) {
+    .th.av-pg .pg-cover-in:is([data-handover="ai-teammate"],[data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"])::before,
+    .th.av-pg .pg-cover-in:is([data-handover="psyche"],[data-handover="dervo"],[data-handover="trace"]) img {
+      animation:th-drift linear both;animation-timeline:--pass;
+    }
+    .th.av-pg .pg-main :is(.pg-h2,.pg-does .pg-h2),.th.av-pg .pg-case .cb.tm h2:not(.t-label) {animation:th-rise linear both;animation-timeline:view();animation-range:entry 20% cover 19%}
+    .th.av-pg .pg-quote {view-timeline:--ink block}
+    .th.av-pg .pg-quote .w {animation:th-ink linear both;animation-timeline:--ink;animation-range:cover calc(12% + var(--i)*1.1%) cover calc(22% + var(--i)*1.1%)}
+    .th.av-pg .pg-next {view-timeline:--pass block}
+    .th.av-pg .pg-next-pic img {--rise:-7%;animation:th-drift linear both;animation-timeline:--pass}
+  }
+}
+.th.av-pg .pg-next-pic img {scale:1.17}
+.th.av-pg .pg-foot {padding-bottom:calc(var(--dusk)*.84);position:relative;z-index:1}

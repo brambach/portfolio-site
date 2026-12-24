@@ -2,14 +2,14 @@
 
 <a href="https://brycerambach.com"><img src="public/og/tahoe-shore.jpg" alt="Bryce Rambach over Lake Tahoe at sunset, with granite boulders under the clear water" width="100%"></a>
 
-My portfolio opens at the edge of Lake Tahoe. The water runs live in a shader and laps onto the page. Tap it. Under that are my day job, four projects hung as screen prints, and the lake again at night. Switch on the forest sounds, or go to [`/drive`](https://brycerambach.com/drive) and take the wheel.
+My portfolio opens at the edge of Lake Tahoe. The water runs live in a shader and laps onto the page. Tap it. Scroll and the sun sets, and it's dusk by the time you reach the bottom. Under that are my day job, four projects hung as screen prints, and the lake again at night. Switch on the forest sounds, or go to [`/drive`](https://brycerambach.com/drive) and take the wheel.
 
 ## What's in it
 
 | Where | What it is |
 | --- | --- |
 | `/` | The lake at sunset, a motion-captured golf swing you can run along its own timeline, four projects as screen prints, more work, and the lake at night. |
-| `/#work` | AI teammate, Dervo, Psyche and Trace. The prints hold still until you point at one. Then the light follows your hand across the ink. Two private projects have previews only. |
+| `/#work` | AI teammate, Dervo, Psyche and Trace. Each print has depth, so the hills lag behind as it scrolls by. Point at one to look around inside it. Two private projects have previews only. |
 | `/projects/<name>` | Eight project stories with a shared layout and their original examples, product screens and interactive studies. |
 | `/?edition=winter` | The earlier winter lake. Butterfly links with a seed still lead here. |
 | `/work` | The old road. Scrolling drives the 911 past a billboard per project, with the archive in the glovebox at the end. |
@@ -66,7 +66,7 @@ The race times and admin functions need Upstash/KV environment variables that ar
 | --- | --- |
 | `src/site/tahoe/` | The lake, the golf swing, the screen prints, shared navigation, 404 and story styles. |
 | `src/site/tahoe/press/` | How the prints are made. `inks.json` names each print's inks and the order they go down, `press.ts` prints them with WebGL, and `Slips.tsx` holds the small scenes. |
-| `public/tahoe/` | Three aligned AI-generated lake illustrations, four landscape prints, and a transparent sheet of objects. Keep the sky, sun and car aligned when replacing them. `prints/` is cut from `places.webp`, so run `python3 scripts/cut-prints.py` again after changing the artwork or the inks. |
+| `public/tahoe/` | Three aligned AI-generated lake illustrations, four landscape prints, and a transparent sheet of objects. Keep the sky, sun and car aligned when replacing them. `prints/` is cut from `places.webp`, so run `python3 scripts/cut-prints.py` again after changing the artwork or the inks, then `scripts/depth-prints.py`. `planes/` holds the generated ridges, trees and turf the page scrolls through, cut out by `scripts/cut-planes.py`. |
 | `src/site/avenue/` | Project data, stories and the interactive demos. |
 | `src/site/look.ts`, `src/site/SiteApp.tsx` | Theme choice and route handling. New routes also need rewrites in `vercel.json`. |
 | `src/site/meta.ts`, `public/og/` | Page metadata and link previews. |

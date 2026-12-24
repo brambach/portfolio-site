@@ -10,8 +10,14 @@
   position:relative;overflow:hidden;aspect-ratio:1.6;margin-top:clamp(18px,1.8vw,26px);border-radius:3px;background:#efe7d6;
   box-shadow:0 0 0 1px #4a2f1614,0 18px 36px -24px #4a2f1666;
 }
-.th-proof img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s ease}
+.th-proof img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.th-proof img[data-was] {opacity:1}
 .th-proof img[data-on] {opacity:1;z-index:1}
+@media(prefers-reduced-motion:no-preference) {
+  .th-proof img[data-on]:not([data-was]) {animation:th-wipe .52s var(--breeze)}
+  .th-proof[data-from=above] img[data-on] {--edge:inset(0 0 100% 0);--slip:-9%}
+}
+@keyframes th-wipe {from {clip-path:var(--edge,inset(100% 0 0 0));translate:0 var(--slip,9%)}to {clip-path:inset(0);translate:0 0}}
 .th-other li {scroll-margin-top:110px}
 .th-other li>:is(a,button) {
   position:relative;display:grid;width:100%;grid-template-columns:minmax(0,.6fr) minmax(0,1fr) 78px;align-items:baseline;text-align:left;
@@ -28,9 +34,12 @@
 @media (hover:hover) {
   .th-other ul:has(li:hover) li:not(:hover,:focus-within)>:is(a,button) {opacity:.4}
   .th-other li:hover .ar {translate:2px -2px}
+  .th-other [data-handover-title] {transition:translate .32s var(--breeze)}
+  .th-other li:hover [data-handover-title] {translate:.22em 0}
 }
 
-.th-about {padding-block:0 clamp(88px,11vw,176px)}
+.th-about {position:relative;padding-block:clamp(20px,5vw,84px) calc(var(--dusk)*.82)}
+.th-spread {position:relative;z-index:1}
 .th-spread {display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,27vw,372px);align-items:end;gap:clamp(36px,8vw,128px)}
 .th-bio {font-size:18px;line-height:1.55;letter-spacing:-.012em}
 .th-bio p {max-width:33em;text-wrap:pretty}
@@ -38,12 +47,12 @@
 .th-bio .th-lead {margin:clamp(14px,1.4vw,22px) 0 clamp(20px,2vw,30px);font:400 clamp(34px,4.1vw,62px)/1.06 var(--serif);letter-spacing:-.028em;max-width:13.4em;text-wrap:balance}
 .th-bio a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em;text-decoration-color:color-mix(in srgb,currentColor 42%,transparent);transition:text-decoration-color .22s}
 .th-bio a:hover {text-decoration-color:currentColor}
-.th-portrait {position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1;border-radius:3px;background:#eadac8;box-shadow:0 1px 2px #4a2f1626,0 18px 36px -22px #4a2f1666}
+.th-portrait {position:relative;isolation:isolate;overflow:hidden;overflow:clip;aspect-ratio:1;border-radius:3px;background:#eadac8;box-shadow:0 1px 2px #4a2f1626,0 18px 36px -22px #4a2f1666}
 .th-ridge {
-  position:absolute;inset:-4%;z-index:-1;filter:saturate(.7) blur(1px);
+  --rise:-26px;position:absolute;inset:-12% -4%;z-index:-1;filter:saturate(.7) blur(1px);
   background:url(/tahoe/sierra.webp) 74% 58%/520% auto no-repeat,linear-gradient(#fdeccb,#fbd3a6 58%,#7f9cc4 58%);
 }
-.th-portrait img {position:absolute;width:104%;height:auto;bottom:-2%;left:-2%;max-width:none}
+.th-portrait img {--rise:7px;position:absolute;width:108%;height:auto;bottom:-6%;left:-4%;max-width:none}
 
 @media(max-width:1000px){
   .th-other {grid-template-columns:1fr;gap:26px}

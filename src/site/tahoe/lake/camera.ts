@@ -1,4 +1,4 @@
-import { clamp, finePointer } from '../../avenue/feel';
+import { clamp, finePointer, onScroll } from '../../avenue/feel';
 import { SPRINGS } from '../../avenue/spring';
 import { H, W } from './landscape';
 import { scene, type Print } from './scene';
@@ -30,7 +30,13 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
   let x = 0, y = 0, clock = 0, last = 0, raf = 0;
   let width = 0, height = 0, left = 0;
   let visible = false;
-  const view = {x:0,y:0,travel:print.night ? .55 : 0,left:0};
+  const view = {x:0,y:0,travel:0,left:0,rise:1};
+  // At night you drive in as the footer comes up, and the moon clears the range as you get there.
+  let arrived = print.night ? 0 : 1, shown = -1;
+  const follow = print.night ? onScroll((_, vh) => {
+    const top = root.getBoundingClientRect().top;
+    return () => { arrived = clamp(1 - (top - vh*.06)/(vh*.94)); };
+  }) : undefined;
   let down: PointerEvent | null = null;
 
   function resize() {
@@ -80,6 +86,9 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
     view.x = pan(x,dt);
     view.y = tilt(y,dt);
     view.left = left;
+    shown = shown < 0 || !dt ? arrived : shown + (arrived-shown)*(1-Math.exp(-dt*9));
+    if (print.night) view.travel = .05 + .72*shown;
+    view.rise = shown;
     lake.frame(clock,view);
   }
   function schedule() {
@@ -105,6 +114,7 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
 
   return () => {
     lake.dispose();
+    follow?.();
     size.disconnect();
     observer.disconnect();
     document.removeEventListener('visibilitychange', schedule);

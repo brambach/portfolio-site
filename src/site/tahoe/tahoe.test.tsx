@@ -5,7 +5,7 @@ import { FEATURED, VELENIC } from '../avenue/copy';
 import { WORK } from '../avenue/work';
 import Home from './Home';
 import { impulseEvent, onImpulse } from './lake/impulse';
-import { crop, onWater, shapeFor, SHAPES } from './lake/shore';
+import { crop, hourAt, onWater, shapeFor, SHAPES } from './lake/shore';
 import { bed, caustics, waves } from './lake/tiles';
 import { setSound } from '../avenue/tick';
 import { splash, strike } from './soundscape';
@@ -67,11 +67,15 @@ describe('Tahoe', () => {
     expect(ball.getAttribute('cx')).not.toEqual(x);
   });
 
-  it('has one lake at the top, finished prints under it, and nothing following the scroll', () => {
+  it('has one lake at the top and finished prints under it, with the scenery kept out of the way of a reader', () => {
     const {container} = render(<Home />);
     expect(container.querySelectorAll('.th-hero canvas')).toHaveLength(1);
     expect(container.querySelector('.th-hero')).not.toHaveAttribute('data-lake');
-    expect(container.querySelector('.th-light,.th-flight,.th-dusk,main [data-arrive]')).toBeNull();
+    expect(container.querySelector('.th-light,.th-flight,main [data-arrive]')).toBeNull();
+    // Everything that slides with the scroll is a picture nobody has to read, apart from the portrait.
+    const planes = [...container.querySelectorAll('.th-plane')];
+    expect(planes.length).toBeGreaterThan(6);
+    for (const plane of planes) expect(plane.closest('[aria-hidden=true]') || plane.getAttribute('alt') !== null).toBeTruthy();
     // No numbered chapters.
     expect(container.textContent).not.toMatch(/0\d\s*\/|\d\/4/);
     const art = [...container.querySelectorAll('.th-art')];
@@ -204,6 +208,25 @@ describe('Tahoe', () => {
     // Exactly on the picture element's breakpoint, where the tall still is taken.
     expect(shapeFor(738,900)).toBe(SHAPES.tall);
     expect(shapeFor(1024,768)).toBe(SHAPES.wide);
+  });
+
+  it('starts the evening at the still, then sets the sun without moving the shore', () => {
+    for (const shape of [SHAPES.wide, SHAPES.tall]) {
+      const noon = hourAt(0, shape);
+      expect(noon).toMatchObject({ horizon: shape.horizon, dusk: 0 });
+      expect(noon.sun[1]).toBeCloseTo(shape.sun[1], 6);
+      let last = noon;
+      for (let p = .05; p <= 1.001; p += .05) {
+        const hour = hourAt(p, shape);
+        expect(hour.horizon).toBeGreaterThanOrEqual(last.horizon);
+        expect(hour.sun[1]).toBeGreaterThanOrEqual(last.sun[1]);
+        // The edge of the water is as far from your feet as it ever was.
+        expect(hour.eye / (shape.shore - hour.horizon)).toBeCloseTo(noon.eye / (shape.shore - shape.horizon), 6);
+        last = hour;
+      }
+      // Gone behind the range, which is never more than a fifth of the plate tall.
+      expect(last.sun[1]).toBeGreaterThan(last.horizon - .1);
+    }
   });
 
   it('knows water from sky and sand, and puts a tap further out the closer it is to the horizon', () => {

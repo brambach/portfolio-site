@@ -7,7 +7,7 @@
 .th-piece {position:relative;scroll-margin-top:calc(var(--th-anchor) + 24px)}
 .th-piece:is(:first-child,:last-child) {grid-column:1/-1}
 .th-art {
-  position:relative;isolation:isolate;overflow:hidden;container-type:size;aspect-ratio:3/2;border-radius:3px;
+  position:relative;isolation:isolate;overflow:hidden;overflow:clip;container-type:size;aspect-ratio:3/2;border-radius:3px;
   background:var(--ground);color:var(--ink);
   box-shadow:0 1px 2px #4a2f1626,0 18px 36px -22px #4a2f1666;
   transition:box-shadow .42s var(--breeze),scale .2s var(--breeze);
@@ -16,7 +16,7 @@
 /* The whole plate, cropped by the sheet around a point of its own. Anything drawn on it in the plate's coordinates
    lands in the right place at every size. */
 .th-plate {
-  --across:max(100cqw,150cqh);--down:max(100cqh,66.6667cqw);
+  --room:1.075;--across:calc(max(100cqw,150cqh)*var(--room));--down:calc(max(100cqh,66.6667cqw)*var(--room));
   position:absolute;z-index:-1;pointer-events:none;
   width:var(--across);height:var(--down);
   left:calc((100cqw - var(--across))*var(--fx,.5));top:calc((100cqh - var(--down))*var(--fy,.5) + var(--sky,0cqh));

@@ -9,8 +9,12 @@ import './swing/study.css';
 
 const GolferStage = lazy(() => import('../studio/golfer/GolferStage'));
 
-/** The day job, in a card of its own. The swing plays once when you get to it, and after that it's yours: run along the
- *  timeline, turn the golfer round, or click to see it again. */
+const LAND = [['sky','range-sky',1600,900],['trees','range-trees',1920,739],['turf','range-turf',1920,703]] as const;
+/** The far planes slide the other way as the camera goes round the golfer, the furthest by the most. In pixels. */
+const TURN = [92, 58, 16];
+
+/** The day job, out on the range. The swing plays once when you get to it, and after that it's yours: run along the
+ *  timeline, turn the golfer round, or click to see it again. The land turns with the camera. */
 export default function Benchmark() {
   const stage = useRef<HTMLElement>(null);
   const [time, seek] = useState(() => reduced() ? .4 : 0);
@@ -25,7 +29,15 @@ export default function Benchmark() {
     seek(next);
   }, []);
   const readout = useRef<Reader>(null), timeline = useRef<Reader>(null);
-  const read = useCallback((t:number) => { readout.current?.read(t); timeline.current?.read(t); }, []);
+  const land = useRef<HTMLDivElement>(null);
+  const read = useCallback((t:number, angle = 0) => {
+    readout.current?.read(t);
+    timeline.current?.read(t);
+    const turn = Math.sin(angle);
+    [...land.current?.children ?? []].forEach((plane, i) => {
+      (plane as HTMLElement).style.transform = `translate3d(${(turn*TURN[i]).toFixed(1)}px,0,0)`;
+    });
+  }, []);
   const previous = useRef(time);
   // The golfer says which pose it's showing. The drawn study shows the time it's given.
   useEffect(() => { if (!webgl) read(time); }, [read,time,webgl]);
@@ -90,11 +102,15 @@ export default function Benchmark() {
     };
   }, [onTimeChange]);
 
-  return <section className="th-motion" id="motion" aria-labelledby="th-motion" ref={stage} tabIndex={-1}>
+  return <section className="th-motion th-pass" id="motion" aria-labelledby="th-motion" ref={stage} tabIndex={-1}>
+    <div ref={land} className="th-range" aria-hidden="true">
+      {LAND.map(([name, src, width, height]) => <img key={name} className={`th-plane ${name}`} alt="" loading="lazy" decoding="async" draggable={false}
+        src={`/tahoe/planes/${src}.webp`} width={width} height={height} />)}
+    </div>
     <div className="th-wrap">
       <div className="th-card">
         <div className="th-motion-words">
-          <h2 id="th-motion"><a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark Motion</a></h2>
+          <h2 id="th-motion" className="th-rise"><a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark Motion</a></h2>
           <p>Our golf app lets you practice at home, track range sessions and get feedback on your swing.</p>
         </div>
         <Readout ref={readout} start={time} />

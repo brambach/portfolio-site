@@ -26,6 +26,7 @@ import { Footer as TahoeFooter, Header as TahoeHeader } from '../tahoe/Shared';
 import '../tahoe/story.css';
 import Pilot from '../tahoe/Pilot';
 import { usePageMotion } from '../tahoe/motion';
+import { plate, prints, type Print } from '../tahoe/press/press';
 
 /** In the living world (LOOK 'world') the page is set in the lake's night, lit in the light the visit last saw there,
  *  and the cover comes up out of dots. */
@@ -136,7 +137,9 @@ function Next({ id }: { id: string }) {
     {' '}
     <span className="pg-next-name"><span data-handover-title={n.id}>{n.name}</span></span>
     <span className="pg-next-go" aria-hidden="true" data-magnet={!TAHOE ? '' : undefined}><Arrow dir="e" /></span>
-    <span className="pg-next-pic" data-cursor=""><Picture src={n.img} alt={TAHOE ? '' : n.alt} sizes={TAHOE ? '(max-width: 640px) 40vw, 300px' : '(max-width: 1680px) 100vw, 1680px'} loading="lazy" decoding="async" data-handover={n.id} /></span>
+    <span className="pg-next-pic" data-cursor="">{TAHOE && n.id in prints
+      ? <img src={plate(n.id as Print)} alt="" width="2304" height="1536" loading="lazy" decoding="async" data-handover={n.id} />
+      : <Picture src={n.img} alt={TAHOE ? '' : n.alt} sizes={TAHOE ? '(max-width: 640px) 40vw, 300px' : '(max-width: 1680px) 100vw, 1680px'} loading="lazy" decoding="async" data-handover={n.id} />}</span>
   </a>;
 }
 

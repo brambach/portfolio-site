@@ -8,6 +8,8 @@ import { useLake } from './lake/useLake';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../avenue/avenue.css';
+import { usePlanes } from './planes';
+import './planes.css';
 import './shared.css';
 
 const EMAIL = 'bryce.rambach@gmail.com';
@@ -115,14 +117,20 @@ function Copy() {
 
 export function Footer() {
   const { root, canvas, print } = useLake('night');
+  usePlanes();
   return <footer ref={root} className="th-contact" id="contact" aria-labelledby="th-contact" tabIndex={-1}>
+    <div className="th-dusk th-pass" aria-hidden="true">
+      <img className="th-plane far" src="/tahoe/planes/dusk-far.webp" alt="" width="2200" height="546" loading="lazy" decoding="async" />
+      <img className="th-plane mid" src="/tahoe/planes/dusk-mid.webp" alt="" width="2200" height="366" loading="lazy" decoding="async" />
+      <img className="th-plane near" src="/tahoe/planes/dusk-near.webp" alt="" width="2400" height="772" loading="lazy" decoding="async" />
+    </div>
     <div className="th-night" aria-hidden="true">
       <img ref={print} src="/tahoe/night.webp" alt="" loading="lazy" />
       <canvas ref={canvas} className="th-lake" />
     </div>
     <div className="th-wrap">
       <h2 className="av-vh" id="th-contact">Contact</h2>
-      <p className="th-contact-title">Tell me what you’re building.</p>
+      <p className="th-contact-title th-rise">Tell me what you’re building.</p>
       <div className="th-mail">
         <a id="th-email" href={'mailto:'+EMAIL}>{EMAIL}</a>
         <Copy />

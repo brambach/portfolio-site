@@ -52,21 +52,24 @@ function Index({project, view}: {project:Project; view:()=>void}) {
   </li>;
 }
 
-/** The rest of the work: a list, and one picture beside it that shows the row under the pointer or the keyboard. On a
+/** The rest of the work: a list, and one picture beside it that shows the row under the pointer or the keyboard. The new
+ *  picture slides over the last one from the side you came from. On a
  *  phone each row keeps its own picture. */
 function Rest({view}: {view: (p: Project) => void}) {
-  const [at, show] = useState(0);
+  const [{ at, was }, show] = useState({ at: 0, was: 0 });
   const list = useRef<HTMLUListElement>(null);
   const pick = (target: EventTarget) => {
     const row = target instanceof Element && target.closest('li');
-    if (row) show([...list.current!.children].indexOf(row));
+    if (!row) return;
+    const next = [...list.current!.children].indexOf(row);
+    show(now => now.at === next ? now : { at: next, was: now.at });
   };
   return <div className="th-other">
     <div className="th-aside">
-      <h3>More work</h3>
-      <div className="th-proof" aria-hidden="true">
+      <h3 className="th-rise">More work</h3>
+      <div className="th-proof" aria-hidden="true" data-from={at < was ? 'above' : 'below'}>
         <div>{REST.map((p, i) => <Pic key={p.id} src={p.img} alt="" loading="lazy" sizes="(min-width: 1001px) 400px, 1px"
-          data-handover={p.id} data-on={i === at || undefined} />)}</div>
+          data-handover={p.id} data-on={i === at || undefined} data-was={i === was || undefined} />)}</div>
       </div>
     </div>
     <ul ref={list} onPointerOver={e => { if (e.pointerType === 'mouse') pick(e.target); }} onFocus={e => pick(e.target)}>
@@ -105,7 +108,7 @@ export default function Work() {
   const [open, view] = useState<Project | null>(null);
   return <section id="work" className="th-work" aria-labelledby="th-work" tabIndex={-1}>
     <div className="th-wrap">
-      <h2 id="th-work">Selected work</h2>
+      <h2 id="th-work" className="th-rise">Selected work</h2>
       <div className="th-hang">
         {FEATURED.map(id => <Feature key={id} id={id} view={view}/>)}
       </div>

@@ -3,6 +3,9 @@ import INKS from './inks.json';
 /* The press. Each project's print is one flat lossless picture (scripts/cut-prints.py), and this takes it apart into its
    inks and lays them down again in order, darks first and lights last.
 
+   Each plate has a depth map beside it (scripts/depth-prints.py), and the sheet is a window onto it: far things lag
+   behind the page as it scrolls, near ones keep up, and the picture goes down back to front the first time it's reached.
+
    All four sheets share one WebGL context and copy the result into their own 2D canvas. The plate is kept as a map of
    which ink is where, so an edge is found again at the screen's own resolution and stays cut at any size. */
 
@@ -10,6 +13,9 @@ export type Print = keyof typeof INKS;
 type Spec = { ground: number; type: string; inks: string[]; pulls: [ink: number, over: number[]][] };
 export const prints = INKS as unknown as Record<Print, Spec>;
 export const plate = (id: Print) => `/tahoe/prints/${id}.webp`;
+export const depth = (id: Print) => `/tahoe/prints/${id}-depth.webp`;
+/** The depth that stays put on the sheet while the rest slides past it, 0 far to 1 near. */
+export const PIVOT = .72;
 
 const MOST = 9;
 const SCENES: Record<Print, number> = { 'ai-teammate': 0, dervo: 1, psyche: 2, trace: 3 };
@@ -24,6 +30,10 @@ export type View = {
   rake: readonly [x: number, y: number];
   /** The pointer on the sheet, or something far off it. */
   hand: readonly [x: number, y: number];
+  /** How far you've leaned, in plates. The far side of the picture moves by most of it, the pivot by none. */
+  lean: readonly [x: number, y: number];
+  /** How much of the picture is down, from the back forward, 0 to 1. */
+  printed: number;
 };
 
 const vertex = `#version 300 es
@@ -57,12 +67,12 @@ precision highp float;
 precision highp int;
 in vec2 at;
 out vec4 pixel;
-uniform sampler2D uPlate, uNoise;
-uniform vec2 uGrid, uSize, uRake, uHand;
+uniform sampler2D uPlate, uNoise, uDepth;
+uniform vec2 uGrid, uSize, uRake, uHand, uLean;
 uniform vec4 uCrop;
 uniform vec3 uInk[${MOST}];
 uniform int uSet[${MOST}];
-uniform float uStep, uTime;
+uniform float uStep, uTime, uPrinted;
 uniform int uPulls, uScene, uGround;
 
 // Four fields of value noise for one fetch.
@@ -86,6 +96,26 @@ vec2 alive(vec2 q) {
   return q;
 }
 
+float deep(vec2 q) { return textureLod(uDepth,clamp(q,0.,1.),0.).r; }
+
+// Look into the picture: walk back from the near side until something's in the way.
+vec2 into(vec2 q, out float d) {
+  const int steps = 12;
+  float before = 1.;
+  d = 1.;
+  for (int i=0;i<=steps;i++) {
+    d = 1.-float(i)/float(steps);
+    if (deep(q+uLean*(d-${PIVOT.toFixed(2)})) >= d) break;
+    before = d;
+  }
+  // Then halve the gap a few times to find the edge of it.
+  for (int i=0;i<4;i++) {
+    float mid = (d+before)*.5;
+    if (deep(q+uLean*(mid-${PIVOT.toFixed(2)})) >= mid) d = mid; else before = mid;
+  }
+  return q+uLean*(d-${PIVOT.toFixed(2)});
+}
+
 // The share of each ink around a point of the plate, on a cubic B-spline. Halfway between two inks is the cut between
 // them, so the line comes out smooth however far the sheet is blown up.
 void around(vec2 uv, out float share[${MOST}]) {
@@ -107,7 +137,8 @@ void around(vec2 uv, out float share[${MOST}]) {
 
 void main() {
   vec2 css = at*uSize;
-  vec2 q = alive(uCrop.xy+at*uCrop.zw);
+  float d;
+  vec2 q = alive(into(uCrop.xy+at*uCrop.zw,d));
 
   float share_[${MOST}];
   around(q,share_);
@@ -129,6 +160,8 @@ void main() {
       float near = exp(-dot(css-uHand,css-uHand)/9800.);
       tint *= .88+.20*flame+.24*near;
     }
+    // Back to front, with a ragged edge where the ink is still going down.
+    ink *= smoothstep(-.03,.03,uPrinted*1.36-.10-d*.78-float(k)*.035-(bite1.w-.5)*.16);
     color = mix(color,tint,ink);
     body += ink;
     // Fog comes in behind the near trees: after the hills go down, before the pines do. It's cut like everything else.
@@ -183,7 +216,7 @@ function createPress() {
   const at = (program: WebGLProgram, names: string[]) =>
     Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)]));
   const s = at(sort, ['uSheet', 'uReds', 'uInks']);
-  const u = at(print, ['uPlate', 'uGrid', 'uSize', 'uRake', 'uHand', 'uCrop', 'uInk', 'uSet', 'uStep', 'uTime', 'uPulls', 'uScene', 'uNoise', 'uGround']);
+  const u = at(print, ['uPlate', 'uGrid', 'uSize', 'uRake', 'uHand', 'uCrop', 'uInk', 'uSet', 'uStep', 'uTime', 'uPulls', 'uScene', 'uNoise', 'uGround', 'uDepth', 'uLean', 'uPrinted']);
   // The same paper every visit.
   let seed = 7;
   const speckle = Uint8Array.from({ length: 256 * 256 * 4 }, () => (seed = Math.imul(seed ^ seed >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0) >>> 24);
@@ -194,7 +227,7 @@ function createPress() {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.activeTexture(gl.TEXTURE0);
-  const plates = new Map<Print, { map: WebGLTexture; w: number; h: number }>();
+  const plates = new Map<Print, { map: WebGLTexture; far: WebGLTexture; w: number; h: number }>();
   const loading = new Map<Print, Promise<void>>();
   let lost = false;
   canvas.addEventListener('webglcontextlost', () => { lost = true; });
@@ -209,9 +242,11 @@ function createPress() {
 
   /** Sorts a print into a map of its inks, one byte a texel, and lets the picture go. */
   async function load(id: Print) {
-    const response = await fetch(plate(id));
-    if (!response.ok) throw new Error(`No plate for ${id}`);
-    const sheet = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const [sheet, away] = await Promise.all([plate(id), depth(id)].map(async src => {
+      const response = await fetch(src);
+      if (!response.ok) throw new Error(`No plate at ${src}`);
+      return createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    }));
     try {
       if (lost || !gl) throw new Error('The press is gone');
       const { width: w, height: h } = sheet;
@@ -235,8 +270,12 @@ function createPress() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.deleteFramebuffer(frame);
       gl.deleteTexture(source);
-      plates.set(id, { map, w, h });
-    } finally { sheet.close(); }
+      const far = texture();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, away);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      plates.set(id, { map, far, w, h });
+    } finally { sheet.close(); away.close(); }
   }
 
   const colors = new Float32Array(MOST * 3), sets = new Int32Array(MOST);
@@ -263,8 +302,14 @@ function createPress() {
       // From the top of the buffer, so a smaller sheet can use a bigger one's.
       gl.viewport(0, canvas.height - h, w, h);
       gl.useProgram(print);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, p.far);
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, p.map);
       gl.uniform1i(u.uPlate, 0);
+      gl.uniform1i(u.uDepth, 2);
+      gl.uniform2f(u.uLean, view.lean[0], view.lean[1]);
+      gl.uniform1f(u.uPrinted, view.printed);
       gl.uniform1i(u.uNoise, 1);
       gl.uniform1i(u.uGround, ground);
       gl.uniform2f(u.uGrid, p.w, p.h);

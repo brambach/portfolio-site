@@ -19,7 +19,7 @@ out vec4 pixel;
 uniform sampler2D uWaves, uLight, uBed, uSierra, uGranite;
 uniform vec4 uCrop;
 uniform vec2 uSun, uPine;
-uniform float uTime, uHorizon, uShore, uCentre, uEye, uLens, uRight, uRange, uTree, uPixel;
+uniform float uTime, uHorizon, uShore, uCentre, uEye, uLens, uRight, uRange, uTree, uPixel, uDusk;
 uniform vec4 uRing[${MOST_RINGS}];
 uniform int uRings;
 
@@ -59,7 +59,10 @@ vec3 sky(vec2 q) {
   vec3 color = mix(apricot,cream,smoothstep(-.02,.62,up));
   vec2 far = (q-uSun)*vec2(.8,1.25);
   color += vec3(.03,-.035,-.13)*exp(-dot(far,far)*7.);
-  return color;
+  // The last of the light: rose along the ridge, a cooler peach over your head.
+  vec3 late = mix(vec3(.965,.545,.42),vec3(.945,.79,.735),smoothstep(-.02,.62,up));
+  late += vec3(.05,.07,-.03)*exp(-dot(far,far)*5.);
+  return mix(color,late,uDusk*.78);
 }
 
 // What a ray leaving the water sees. Low ones see the range, higher ones the sky over your own head, which is blue.
@@ -241,7 +244,9 @@ void main() {
   vec2 uv = onRange(q);
   if (uv.y > 0. && uv.y < 1. && uv.x > 0.) {
     vec4 land = crisp(uSierra,uv);
-    color = color*(1.-land.a)+land.rgb;
+    // The foothills lose the sun first and the snow last.
+    vec3 ridge = land.rgb*mix(vec3(1.),mix(vec3(.60,.62,.86),vec3(1.05,.80,.80),smoothstep(.55,.10,uv.y)),uDusk*.8);
+    color = color*(1.-land.a)+ridge;
   }
 
   uv = onRock(q);
@@ -268,6 +273,9 @@ void main() {
       color = color*(1.-bank.a)+bank.rgb;
     }
   }
+
+  // Dusk comes up from the bottom of the lake, and stops short of the beach.
+  color *= mix(vec3(1.),vec3(.82,.83,.97),uDusk*.55*smoothstep(uHorizon-.02,uHorizon+.05,q.y)*smoothstep(uShore,uShore-.22,q.y));
 
   // Cotton paper under all of it, gone by the time it meets the page.
   vec2 css = gl_FragCoord.xy*uPixel*900.;
