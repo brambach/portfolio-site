@@ -82,6 +82,7 @@ describe('what each page tells search engines and link previews', () => {
 describe('vercel.json', () => {
   const config = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {
     redirects: { source: string; destination: string }[]; rewrites: { source: string; destination: string }[];
+    headers: { source: string; headers: { key: string; value: string }[] }[];
   };
   const ids = WORK_IDS.join('|'), pages = [...WORK_IDS, ...STORY_IDS, ...CASE_IDS].join('|');
 
@@ -97,6 +98,11 @@ describe('vercel.json', () => {
   it('serves each project’s own page and nothing else under /projects, so the rest gets the not-found page', () => {
     expect(config.rewrites).toContainEqual({ source: `/projects/:id(${pages})`, destination: '/projects/:id.html' });
     expect(config.rewrites.some(r => r.source === '/projects/:path*' || r.source.startsWith('/lab'))).toBe(false);
+  });
+
+  it('still serves the site before this one, and keeps its old news out of search', () => {
+    expect(config.rewrites).toContainEqual({ source: '/previous', destination: '/index.html' });
+    expect(config.headers.find(h => h.source === '/previous')?.headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex' });
   });
 
   // The host only finds a page's HTML through a rewrite (there are no clean URLs), so a page the build writes without

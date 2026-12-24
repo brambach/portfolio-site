@@ -30,6 +30,15 @@
           "value": "private, no-store"
         }
       ]
+    },
+    {
+      "source": "/previous",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -77,6 +86,10 @@
     },
     {
       "source": "/lakeside",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/previous",
       "destination": "/index.html"
     },
     {
