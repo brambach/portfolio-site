@@ -10,7 +10,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../avenue/avenue.css';
 import './shared.css';
 
-const EMAIL = 'bryce.rambach@gmail.com';
+export const EMAIL = 'bryce.rambach@gmail.com';
 
 /** His initials, the way he writes them. In the header, and signed in pencil under each print. */
 export function Monogram() {
@@ -24,7 +24,7 @@ export function BenchmarkMotion() {
   return <a href="https://www.benchmarksports.com/" target="_blank" rel="noreferrer">Benchmark Motion</a>;
 }
 
-function Sound() {
+export function Sound() {
   const [on, setOn] = useState(soundOn);
   const track = useRef<HTMLAudioElement>(null);
   useEffect(() => onSound(setOn), []);
@@ -89,7 +89,7 @@ export function Header({ home = false }: {home?: boolean}) {
   </header>;
 }
 
-function Copy() {
+export function CopyEmail({ targetId = 'th-email' }: { targetId?: string }) {
   const [result, set] = useState('');
   const timer = useRef<number>(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -99,7 +99,7 @@ function Copy() {
       set('Copied');
       tick('detent');
     } catch {
-      const text = document.getElementById('th-email');
+      const text = document.getElementById(targetId);
       if (text) window.getSelection()?.selectAllChildren(text);
       set('Select and copy');
     }
@@ -125,7 +125,7 @@ export function Footer() {
       <p className="th-contact-title">Tell me what you’re building.</p>
       <div className="th-mail">
         <a id="th-email" href={'mailto:'+EMAIL}>{EMAIL}</a>
-        <Copy />
+        <CopyEmail />
       </div>
       <div className="th-signoff">Bryce Rambach <span>Founding Engineer at <BenchmarkMotion /></span></div>
       <div className="th-baseline">

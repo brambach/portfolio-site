@@ -96,7 +96,7 @@ export function useSheet(id: Print) {
   useLayoutEffect(() => {
     if (!window.matchMedia || !window.WebGL2RenderingContext || !window.createImageBitmap || !window.IntersectionObserver || !window.ResizeObserver) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const piece = art.current!.closest<HTMLElement>('.th-piece')!;
+    const piece = art.current!.closest<HTMLElement>('.th-piece') ?? art.current!;
     let stop: (() => void) | undefined;
     function start() {
       stop?.();

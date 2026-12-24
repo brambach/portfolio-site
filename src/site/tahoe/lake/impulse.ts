@@ -11,3 +11,14 @@ export function onImpulse(night: boolean, receive: (impulse: Impulse) => void) {
   window.addEventListener(impulseEvent,handle);
   return () => window.removeEventListener(impulseEvent,handle);
 }
+
+/** Sends a single ripple into the live shore water at normalized lake coordinates (0..1). */
+export function sendShoreRipple(u: number, v: number, strength = 0.55) {
+  if (typeof window === 'undefined') return;
+  const clampedU = Math.min(1, Math.max(0, u));
+  const clampedV = Math.min(1, Math.max(0, v));
+  const clampedS = Math.min(1, Math.max(0.05, strength));
+  window.dispatchEvent(new CustomEvent<Impulse>(impulseEvent, {
+    detail: { u: clampedU, v: clampedV, strength: clampedS, radius: 0.04, night: false },
+  }));
+}

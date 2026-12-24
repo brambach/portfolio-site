@@ -1,0 +1,1189 @@
+/* Zero-scroll Lake Tahoe portfolio: one living 100dvh viewport where the GPU lake is the canvas and every
+   work piece, 3D swing study, archive index and nightfall contact sheet rises directly from the shore. */
+
+:root:has(.th-shell),
+body:has(.th-shell) {
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.av.th.th-shell {
+  --soft: #46505c;
+  --rust: #ad4519;
+  --rule: color-mix(in srgb, currentColor 14%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--paper);
+  color: var(--ink);
+  container-type: size;
+}
+
+/* --- Full-bleed live Tahoe lake shore --- */
+.th-shore-canvas,
+.th-shore-canvas :is(picture, img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.th-shore-canvas {
+  z-index: 0;
+}
+.th-shore-canvas img {
+  object-fit: cover;
+  object-position: 100% 100%;
+  user-select: none;
+}
+.th-shore-canvas canvas {
+  opacity: 0;
+  transition: opacity .48s linear;
+}
+.th-shell[data-lake=live] .th-shore-canvas canvas {
+  opacity: 1;
+}
+.th-shell[data-lake=live] {
+  touch-action: manipulation;
+}
+
+/* Gentle atmospheric calm behind an open folio while keeping the water visibly alive around its edges */
+.th-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(85% 75% at 50% 48%, rgba(250, 247, 239, .34), rgba(16, 31, 52, .16));
+  transition: opacity .32s var(--breeze);
+}
+.th-shell.is-open:not(.is-night) .th-veil {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --- Quiet top bar --- */
+.th-topbar {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: clamp(64px, 8.2dvh, 84px);
+  padding: 0 var(--pad);
+  color: var(--ink);
+  transition: color .32s var(--breeze);
+}
+.th-topbar.night {
+  color: #fff6de;
+}
+.th-topbar .av-skip {
+  top: 10px;
+}
+.th-topbar .th-logo {
+  display: flex;
+  align-items: center;
+  width: clamp(44px, 3.5vw, 54px);
+  height: 44px;
+  transition: transform .22s var(--breeze), opacity .22s;
+  transform-origin: left;
+}
+.th-topbar .th-logo:active {
+  transform: scale(.94);
+}
+.th-topbar nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.5vw, 40px);
+  font-size: clamp(15px, 1.1vw, 17px);
+  font-weight: 500;
+  letter-spacing: -.016em;
+}
+.th-topbar nav > button:not(.th-sound) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: opacity .22s var(--breeze);
+}
+.th-topbar nav > button:not(.th-sound)::after {
+  content: '';
+  position: absolute;
+  bottom: calc(50% - .82em);
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .28s var(--breeze);
+}
+.th-topbar nav > button:not(.th-sound):is(:hover, [aria-pressed=true])::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* --- Middle stage --- */
+.th-stage {
+  position: relative;
+  z-index: 10;
+  min-height: 0;
+  display: grid;
+  pointer-events: none;
+}
+.th-stage:focus {
+  outline: none;
+}
+
+/* Resting sunset sky intro — dead calm, zero chrome */
+.th-resting {
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: clamp(16px, 5.2cqh, 66px) var(--pad) 0;
+  pointer-events: none;
+  transition: opacity .22s var(--breeze), transform .28s var(--breeze);
+}
+.th-resting > * {
+  pointer-events: auto;
+  width: fit-content;
+}
+.th-shell.is-open .th-resting {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+.th-shell.is-open .th-resting > * {
+  pointer-events: none;
+}
+.th-resting h1 {
+  font: 400 clamp(56px, min(8.4cqw, 14.2cqh), 152px)/.92 var(--serif);
+  letter-spacing: -.034em;
+  margin: 0 0 .18em -.035em;
+  white-space: nowrap;
+}
+.th-resting p {
+  font-size: clamp(16.5px, min(1.32cqw, 2.25cqh), 20px);
+  line-height: 1.46;
+  letter-spacing: -.015em;
+  max-width: min(100%, 36em);
+  text-wrap: pretty;
+}
+.th-resting .th-role {
+  font-weight: 560;
+}
+.th-resting a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
+  text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+  transition: text-decoration-color .22s;
+}
+.th-resting a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* --- Interactive folio container --- */
+.th-stage-backdrop {
+  grid-area: 1 / 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 1.8dvh, 20px) var(--pad);
+  pointer-events: auto;
+}
+
+.th-folio {
+  --rule: color-mix(in srgb, currentColor 13%, transparent);
+  position: relative;
+  width: min(1160px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(251, 248, 241, .95);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: 0 0 0 1px rgba(74, 47, 22, .12), 0 30px 76px -34px rgba(16, 31, 52, .38);
+  animation: th-folio-in .32s var(--breeze) both;
+}
+.th-folio:focus {
+  outline: none;
+}
+@keyframes th-folio-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.988);
+  }
+}
+
+.th-folio-project[data-project=psyche] {
+  --soft: rgba(251, 248, 241, .72);
+  background: rgba(21, 30, 27, .94);
+  color: #fbf8f1;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 222, .13), 0 32px 80px -30px rgba(8, 25, 48, .56);
+}
+
+/* Top-right folio tools: prev/next + close */
+.th-folio-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.th-folio-step {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.th-step-btn,
+.th-folio-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: inherit;
+  transition: background-color .18s, scale .14s var(--breeze);
+}
+.th-step-btn:hover,
+.th-folio-close:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.th-step-btn:active,
+.th-folio-close:active {
+  scale: .94;
+}
+.th-folio-close svg {
+  width: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.th-step-btn .ar {
+  width: 17px;
+  height: 17px;
+}
+
+.th-folio-kicker {
+  font: 500 12px/1.35 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+  color: var(--soft);
+}
+
+/* --- Benchmark Motion 3D Swing embedded folio --- */
+.th-folio-motion {
+  height: min(650px, 100%);
+  background:
+    radial-gradient(115% 90% at 72% 30%, rgba(253, 241, 214, .92), rgba(246, 235, 211, .84) 70%),
+    rgba(250, 247, 239, .88);
+}
+.th-motion.is-embedded {
+  height: 100%;
+  padding: 0;
+}
+.th-card.is-embedded {
+  height: 100%;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: clamp(22px, 2.8vw, 40px) clamp(24px, 3vw, 44px) clamp(16px, 2dvh, 24px);
+  grid-template: "words study" auto "numbers study" minmax(0, 1fr) "line line" auto / minmax(0, 38fr) minmax(0, 62fr);
+}
+.th-card.is-embedded .th-motion-words {
+  padding-right: 12px;
+}
+.th-card.is-embedded .th-motion-words h2 {
+  margin-top: 6px;
+  font-size: clamp(36px, 3.8vw, 56px);
+}
+.th-card.is-embedded .th-motion-words p:not(.th-folio-kicker):not(.th-motion-hint) {
+  margin-top: 10px;
+  font-size: clamp(15.5px, 1.18vw, 18px);
+}
+.th-card.is-embedded .th-motion-words p.th-motion-hint {
+  margin-top: 10px;
+  font: 400 13.5px/1.45 var(--sans);
+  letter-spacing: -.005em;
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
+}
+.th-card.is-embedded .th-readout {
+  padding-block: 14px 12px;
+}
+.th-card.is-embedded .th-readout b {
+  font-size: clamp(40px, 4vw, 58px);
+}
+.th-card.is-embedded .th-study {
+  width: 108%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  margin: -18px -4% -18px;
+  display: grid;
+  place-items: center;
+}
+.th-card.is-embedded .th-inspect {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.th-card.is-embedded .th-plates {
+  width: min(100%, 540px);
+  max-height: 100%;
+}
+.th-card.is-embedded .th-track {
+  height: clamp(60px, 8.8dvh, 84px);
+}
+
+/* --- Featured project folio (living Print + 3 real plates) --- */
+.th-folio-project {
+  height: min(640px, 100%);
+}
+.th-folio-spread {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+}
+.th-folio-stage {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: clamp(18px, 2.2vw, 30px);
+  padding-right: clamp(16px, 2vw, 26px);
+}
+.th-folio-frame {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f3ede1;
+}
+.th-folio-project[data-project=psyche] .th-folio-frame {
+  background: #101715;
+}
+.th-folio-view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .26s var(--breeze);
+}
+.th-folio-view[data-active] {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+.th-folio-view > .th-art {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.th-folio-shot {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+.th-folio-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.th-folio-tabs {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 26px);
+  border-top: 1px solid var(--rule);
+  margin-top: 14px;
+}
+.th-folio-tabs button {
+  position: relative;
+  min-height: 44px;
+  margin-bottom: -6px;
+  font-size: 14.5px;
+  font-weight: 500;
+  opacity: .58;
+  transition: opacity .2s var(--breeze);
+}
+.th-folio-tabs button::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--rust);
+  transform: scaleX(0);
+  transition: transform .26s var(--breeze);
+}
+.th-folio-project[data-project=psyche] .th-folio-tabs button::before {
+  background: #f0b182;
+}
+.th-folio-tabs button:is(:hover, [aria-pressed=true]) {
+  opacity: 1;
+}
+.th-folio-tabs button[aria-pressed=true]::before {
+  transform: scaleX(1);
+}
+
+.th-folio-essay {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3vw, 42px) clamp(24px, 3vw, 40px) clamp(22px, 2.6vw, 34px);
+  padding-top: clamp(46px, 5vw, 56px);
+  border-left: 1px solid var(--rule);
+}
+.th-folio-essay h2 {
+  margin-top: 10px;
+  font: 400 clamp(42px, 4.4vw, 64px)/1 var(--serif);
+  letter-spacing: -.032em;
+}
+.th-folio-thesis {
+  margin-top: 8px;
+  font: italic 400 clamp(20px, 1.9vw, 25px)/1.18 var(--serif);
+  letter-spacing: -.012em;
+}
+.th-folio-summary {
+  margin-top: 18px;
+  font-size: clamp(15.5px, 1.18vw, 17px);
+  line-height: 1.52;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.th-folio-facts {
+  margin-top: auto;
+  padding-top: 20px;
+  font: 400 13px/1.4 var(--mono);
+}
+.th-folio-facts li {
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+}
+.th-folio-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 18px;
+}
+.th-folio-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -.012em;
+  transition: transform .18s var(--breeze), opacity .18s;
+}
+.th-folio-project[data-project=psyche] .th-folio-primary {
+  background: #fbf8f1;
+  color: #151e1b;
+}
+.th-folio-primary .ar {
+  width: 16px;
+  height: 16px;
+  transition: translate .24s var(--breeze);
+}
+.th-folio-primary:hover .ar {
+  translate: 3px 0;
+}
+.th-folio-primary:active {
+  transform: scale(.97);
+}
+.th-folio-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: .26em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color .2s;
+}
+.th-folio-ext:hover {
+  text-decoration-color: currentColor;
+}
+.th-folio-ext .ar {
+  width: 14px;
+  height: 14px;
+}
+
+/* --- More work archive folio --- */
+.th-folio-more {
+  padding: clamp(24px, 3vw, 40px);
+}
+.th-more-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, .82fr) minmax(0, 1.18fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+.th-more-preview h2 {
+  margin-top: 8px;
+  font: 400 clamp(36px, 3.6vw, 52px)/1.05 var(--serif);
+  letter-spacing: -.028em;
+}
+.th-more-proof {
+  margin-top: 18px;
+}
+.th-more-img {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  background: #efe7d6;
+  box-shadow: 0 0 0 1px rgba(74, 47, 22, .11), 0 16px 34px -22px rgba(74, 47, 22, .45);
+}
+.th-more-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+.th-more-img img[data-on] {
+  opacity: 1;
+  z-index: 1;
+}
+.th-more-proof figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.th-more-cap-name {
+  font-weight: 560;
+}
+.th-more-cap-status {
+  font: 400 12px/1.3 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--soft);
+}
+
+.th-more-list {
+  padding-top: 22px;
+}
+.th-more-list li > :is(a, button) {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(112px, .46fr) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px clamp(12px, 1.8vw, 24px);
+  padding: clamp(11px, 1.3dvh, 16px) 0;
+  text-align: left;
+  transition: opacity .22s var(--breeze);
+}
+.th-more-name {
+  font: 400 clamp(26px, 2.2vw, 34px)/1.1 var(--serif);
+  letter-spacing: -.022em;
+}
+.th-more-line {
+  font-size: 15px;
+  line-height: 1.44;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.th-more-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--soft);
+}
+.th-more-list li > a .th-more-go {
+  color: var(--ink);
+  font-weight: 540;
+}
+.th-more-go .ar {
+  width: 15px;
+  height: 15px;
+  transition: translate .22s var(--breeze);
+}
+@media (hover: hover) {
+  .th-more-list:has(li:hover) li:not(:hover, :focus-within) > :is(a, button) {
+    opacity: .38;
+  }
+  .th-more-list li:hover .ar {
+    translate: 3px 0;
+  }
+}
+
+/* --- About folio --- */
+.th-folio-about {
+  width: min(980px, 100%);
+  padding: clamp(26px, 3.4vw, 46px);
+}
+.th-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 25vw, 320px);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+}
+.th-about-copy h2 {
+  margin-top: 8px;
+  font: 400 clamp(28px, 2.4vw, 36px)/1.1 var(--serif);
+  letter-spacing: -.022em;
+}
+.th-about-lead {
+  margin: 14px 0 18px;
+  font: 400 clamp(32px, 3.6vw, 52px)/1.06 var(--serif);
+  letter-spacing: -.028em;
+  max-width: 14em;
+  text-wrap: balance;
+}
+.th-about-copy p:not(.th-folio-kicker):not(.th-about-lead) {
+  font-size: 17px;
+  line-height: 1.54;
+  color: var(--soft);
+  max-width: 34em;
+}
+.th-about-copy p + p:not(.th-about-lead) {
+  margin-top: .7em;
+}
+.th-about-copy a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  transition: text-decoration-color .2s;
+}
+.th-about-copy a:hover {
+  text-decoration-color: currentColor;
+}
+.th-about-links {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.th-about-mail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.th-about-mail a {
+  font-size: 17px;
+  font-weight: 540;
+}
+.th-about-mail .th-copy {
+  width: 36px;
+  height: 36px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.th-about-mail .th-copy:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.th-about-social {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 15px;
+}
+.th-about-night {
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: .24em;
+  text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+}
+.th-about-night:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.th-folio-about .th-portrait {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: #eadac8;
+  box-shadow: 0 1px 2px #4a2f1626, 0 18px 36px -22px #4a2f1666;
+}
+.th-folio-about .th-ridge {
+  position: absolute;
+  inset: -4%;
+  z-index: -1;
+  filter: saturate(.7) blur(1px);
+  background: url(/tahoe/sierra.webp) 74% 58%/520% auto no-repeat, linear-gradient(#fdeccb, #fbd3a6 58%, #7f9cc4 58%);
+}
+.th-folio-about .th-portrait img {
+  position: absolute;
+  width: 104%;
+  height: auto;
+  bottom: -2%;
+  left: -2%;
+  max-width: none;
+}
+
+/* --- Nightfall Contact stage --- */
+.th-night-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: var(--midnight);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(82px, 11dvh, 116px) var(--pad) clamp(78px, 10dvh, 98px);
+  pointer-events: auto;
+  animation: th-night-in .38s var(--breeze) both;
+}
+.th-night-stage:focus {
+  outline: none;
+}
+@keyframes th-night-in {
+  from {
+    opacity: 0;
+  }
+}
+.th-night-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.th-night-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 25, 48, .72), transparent 64%),
+    linear-gradient(180deg, rgba(8, 25, 48, .74) 0%, rgba(8, 25, 48, .12) 48%, rgba(8, 25, 48, .28) 78%, rgba(8, 25, 48, .92) 100%);
+}
+.th-night-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 64% 68%;
+}
+.th-night-bg canvas {
+  position: absolute;
+  inset: 68% auto auto 64%;
+  translate: -64% -68%;
+  width: max(100%, 135cqh);
+  height: max(100%, 52cqw);
+}
+.th-night-stage[data-lake=live] .th-night-bg > img {
+  opacity: 0;
+}
+.th-night-stage[data-lake=live] .th-lake {
+  opacity: 1;
+}
+.th-night-inner {
+  width: min(100%, 1330px);
+  height: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+.th-night-stage .th-contact-title {
+  margin-top: clamp(8px, 3dvh, 36px);
+  font: 400 clamp(44px, 5.4vw, 82px)/1.02 var(--serif);
+  letter-spacing: -.028em;
+}
+.th-night-stage .th-mail {
+  margin-top: 18px;
+}
+.th-night-stage .th-tip {
+  color: var(--ink);
+  background: var(--paper);
+}
+.th-night-foot {
+  margin-top: auto;
+  padding-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.th-night-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 246, 222, .2);
+  font-size: 16px;
+}
+.th-night-links nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 36px);
+}
+.th-night-links a,
+.th-daylight-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .26em;
+  text-decoration-color: rgba(255, 246, 222, .38);
+  transition: text-decoration-color .2s;
+}
+.th-night-links a:hover,
+.th-daylight-btn:hover {
+  text-decoration-color: currentColor;
+}
+
+/* --- Bottom shoreline rail --- */
+.th-dock {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px var(--pad) max(14px, env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(
+    to top,
+    var(--paper) 42%,
+    color-mix(in srgb, var(--paper) 78%, transparent) 74%,
+    transparent 100%
+  );
+  transition: color .32s var(--breeze), background .32s var(--breeze);
+}
+.th-shell.is-night .th-dock {
+  color: #fff6de;
+  background: linear-gradient(
+    to top,
+    rgba(8, 25, 48, .92) 48%,
+    rgba(8, 25, 48, .48) 82%,
+    transparent 100%
+  );
+}
+
+.th-dock-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 34px);
+}
+.th-dock-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 clamp(14.5px, 1.08vw, 16px)/1 var(--sans);
+  letter-spacing: -.015em;
+  white-space: nowrap;
+  transition: opacity .22s var(--breeze);
+}
+.th-dock-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  height: 2px;
+  background: var(--rust);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .28s var(--breeze);
+}
+.th-shell.is-night .th-dock-item::after {
+  background: #f0b182;
+}
+.th-dock-item[data-active]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+@media (hover: hover) {
+  .th-dock-nav:has(.th-dock-item:hover) .th-dock-item:not(:hover):not([data-active]) {
+    opacity: .42;
+  }
+  .th-dock-item:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.th-dock-contact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  letter-spacing: -.01em;
+  color: var(--soft);
+  transition: opacity .24s var(--breeze);
+}
+.th-shell.is-night .th-dock-contact {
+  opacity: 0;
+  pointer-events: none;
+}
+.th-dock-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color .2s;
+}
+.th-dock-contact a:hover {
+  color: currentColor;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.th-dock-contact .th-copy {
+  width: 34px;
+  height: 34px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
+}
+.th-dock-contact .th-copy:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.th-dock-contact .th-copy .th-tip {
+  left: auto;
+  right: 0;
+  transform: translateY(5px);
+}
+.th-dock-contact .th-copy:is(:hover, :focus-visible) > .th-tip,
+.th-dock-contact .th-copy .th-tip[data-confirmed=true] {
+  transform: translateY(0);
+}
+
+/* --- Responsive tuning --- */
+@container (aspect-ratio < .82) {
+  .th-resting {
+    padding-top: clamp(18px, 4.4cqh, 48px);
+  }
+  .th-resting h1 {
+    font-size: clamp(46px, min(16.2cqw, 10.2cqh), 82px);
+  }
+  .th-resting p {
+    font-size: clamp(15.5px, min(4.2cqw, 2.2cqh), 19px);
+    max-width: 22em;
+  }
+}
+
+@container (height < 720px) and (aspect-ratio > .82) {
+  .th-resting {
+    padding-top: 12px;
+  }
+  .th-resting h1 {
+    font-size: clamp(48px, 11cqh, 76px);
+  }
+}
+
+@media (max-width: 1020px) {
+  .th-dock-contact {
+    display: none;
+  }
+  .th-folio-spread {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .th-stage-backdrop {
+    padding: 6px 14px 10px;
+  }
+  .th-folio {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .th-folio-project,
+  .th-folio-motion {
+    height: auto;
+    max-height: 100%;
+  }
+  .th-folio-spread {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .th-folio-stage {
+    padding: 42px 14px 8px;
+  }
+  .th-folio-frame {
+    aspect-ratio: 3 / 2;
+  }
+  .th-folio-frame .sl {
+    font-size: clamp(7.8px, 2.3cqw, 10.5px);
+  }
+  .th-folio-frame .sl-invoice {
+    right: 4.5cqw;
+    bottom: 6cqh;
+  }
+  .th-folio-frame .sl-mac {
+    left: auto;
+    right: 5cqw;
+    bottom: 6cqh;
+  }
+  .th-folio-tabs {
+    margin-top: 8px;
+  }
+  .th-folio-tabs button {
+    min-height: 36px;
+    margin-bottom: -2px;
+    font-size: 14px;
+  }
+  .th-folio-essay {
+    padding: 12px 16px 14px;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .th-folio-essay h2 {
+    margin-top: 4px;
+    font-size: clamp(32px, 8.8vw, 44px);
+  }
+  .th-folio-thesis {
+    margin-top: 4px;
+    font-size: 19px;
+  }
+  .th-folio-summary {
+    margin-top: 8px;
+    font-size: 14.5px;
+    line-height: 1.44;
+  }
+  .th-folio-facts {
+    padding-top: 10px;
+    font-size: 12px;
+  }
+  .th-folio-facts li {
+    padding: 4px 0;
+  }
+  .th-folio-actions {
+    margin-top: 10px;
+  }
+  .th-folio-primary {
+    min-height: 40px;
+    font-size: 14.5px;
+  }
+
+  .th-card.is-embedded {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: 46px 18px 18px;
+  }
+  .th-card.is-embedded .th-motion-words h2 {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+  .th-card.is-embedded .th-study {
+    order: 1;
+    height: clamp(200px, 30dvh, 270px);
+    margin: 6px 0 -10px;
+  }
+  .th-card.is-embedded .th-readout {
+    order: 2;
+    padding-block: 6px 10px;
+  }
+  .th-card.is-embedded .th-readout b {
+    font-size: 38px;
+  }
+  .th-card.is-embedded .th-timeline {
+    order: 3;
+  }
+  .th-card.is-embedded .th-track {
+    height: 64px;
+  }
+
+  .th-more-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .th-more-list {
+    padding-top: 0;
+  }
+  .th-more-list li > :is(a, button) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 10px 0;
+  }
+  .th-more-line {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+
+  .th-about-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .th-folio-about .th-portrait {
+    order: -1;
+    width: min(44vw, 180px);
+  }
+  .th-about-lead {
+    font-size: clamp(28px, 7.6vw, 38px);
+  }
+}
+
+@media (max-width: 650px) {
+  .th-topbar {
+    height: 64px;
+  }
+  .th-topbar .th-logo {
+    width: 40px;
+  }
+  .th-topbar nav {
+    gap: 16px;
+    font-size: 15px;
+  }
+  .th-dock {
+    padding: 10px var(--pad) max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  .th-dock-nav {
+    width: 100%;
+    flex-wrap: wrap;
+    column-gap: 18px;
+    row-gap: 0;
+  }
+  .th-dock-item {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .th-dock-item::after {
+    bottom: 4px;
+  }
+  .th-night-stage {
+    padding: 76px var(--pad) 96px;
+  }
+  .th-night-stage .th-contact-title {
+    font-size: clamp(36px, 11.5vw, 56px);
+  }
+  .th-night-links {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 8px 14px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-folio,
+  .th-night-stage {
+    animation: none;
+  }
+}

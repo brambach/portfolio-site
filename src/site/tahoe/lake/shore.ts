@@ -1,4 +1,5 @@
 import { clamp, finePointer } from '../../avenue/feel';
+import { onImpulse } from './impulse';
 import { splash } from '../soundscape';
 import { fragment, MOST_RINGS, vertex } from './shore.glsl';
 import { bed, caustics, waves } from './tiles';
@@ -181,13 +182,16 @@ export async function mountShore(root: HTMLElement, canvas: HTMLCanvasElement, s
   let trail = { x: 0, y: 0, at: 0 };
   function move(e: PointerEvent) {
     if (e.pointerType !== 'mouse') return;
+    if (e.target instanceof Element && e.target.closest('.th-folio,.th-night-stage')) return;
     const far = Math.hypot(e.clientX - trail.x, e.clientY - trail.y);
     if (far < 26 || e.timeStamp - trail.at < 70) return;
     trail = { x: e.clientX, y: e.clientY, at: e.timeStamp };
     touch(e, clamp(far / 260, .10, .26));
   }
   let down: PointerEvent | null = null;
-  const press = (e: PointerEvent) => { down = e.isPrimary && !(e.target as Element).closest('a,button') ? e : null; };
+  const press = (e: PointerEvent) => {
+    down = e.isPrimary && !(e.target instanceof Element && e.target.closest('a,button,input,[role="slider"],.th-folio,.th-night-stage')) ? e : null;
+  };
   function lift(e: PointerEvent) {
     // A tap, not the start of a scroll.
     if (down && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 9 && touch(e, .85)) splash();
@@ -195,6 +199,14 @@ export async function mountShore(root: HTMLElement, canvas: HTMLCanvasElement, s
   }
   const size = new ResizeObserver(resize);
   const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); });
+  const stopImpulse = onImpulse(false, data => {
+    const x = view[0] + data.u * view[2];
+    const y = shape.horizon + .03 + data.v * (shape.shore - shape.horizon - .05);
+    const spot = onWater(x, y, shape);
+    if (!spot) return;
+    if (rings.length >= MOST_RINGS) rings.shift();
+    rings.push({ ...spot, born: clock, force: clamp(Math.abs(data.strength), .12, 1) * clamp(spot.z / 9, .8, 2.2) });
+  });
   const options = { signal };
   root.addEventListener('pointermove', move, options);
   root.addEventListener('pointerdown', press, options);
@@ -205,6 +217,7 @@ export async function mountShore(root: HTMLElement, canvas: HTMLCanvasElement, s
   signal.addEventListener('abort', () => {
     over = true;
     cancelAnimationFrame(raf);
+    stopImpulse();
     size.disconnect();
     watch.disconnect();
     textures.forEach(t => gl.deleteTexture(t));
