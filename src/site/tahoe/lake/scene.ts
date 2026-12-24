@@ -40,7 +40,7 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
   let nearX = 0, nearY = 0, near = 1;
   let simulated = false;
 
-  function carve(x:number, y:number, strength:number) {
+  function carve(x:number, y:number, strength:number, ring = 1.1) {
     const u = (x-waterX)/zoom, v = (y-waterY)/zoom;
     if (u < 0 || u > W || v <= 622 || v > 621+art.water.height) return false;
     // Invert each layer's camera transform and reuse its painted silhouette.
@@ -52,8 +52,7 @@ export function scene(c: CanvasRenderingContext2D, print: Print) {
     c.restore();
     if (land) return false;
     water?.inject(u/W,(v-621)/art.water.height,strength*soft((v-622)/14),.028);
-    // A hand leaves a light wake. A stone gets the whole ring.
-    lake?.touch(u,v,strength > .05 ? 1.1 : .26);
+    lake?.touch(u,v,ring);
     return true;
   }
 

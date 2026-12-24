@@ -5,8 +5,9 @@ import { waves } from './tiles';
 /* The lake under the road, worked out per pixel like the one at the top of the page (shore.ts). It draws only the strip
    of the plate the water is in, and the scene lays the shores and the road over it. */
 
-type Ring = { x: number; z: number; born: number; force: number };
-const LIFE = 5, HORIZON = 622, MIDDLE = 793, LENS = 1140, EYE = 5.2;
+type Ring = { x: number; z: number; born: number; force: number; left?: number };
+/** Seconds a ring lasts, how many can be out at once, and how long an older one takes to make room. */
+const LIFE = 5, MOST = 16, LEAVE = .5, HORIZON = 622, MIDDLE = 793, LENS = 1140, EYE = 5.2;
 /** The strip of the plate that's water, in plate pixels. */
 export const STRIP = { top: 621, tall: 300 };
 
@@ -77,6 +78,9 @@ export function createNight(range: HTMLCanvasElement, island: HTMLCanvasElement)
   return {
     /** Touches the water at a point of the plate. */
     touch(x: number, y: number, force: number) {
+      // Nothing blinks out: the oldest ring over the limit fades while the new one opens.
+      const staying = rings.filter(r => r.left === undefined);
+      if (staying.length >= MOST) staying[0].left = clock;
       if (rings.length >= NIGHT_RINGS) rings.shift();
       rings.push({ ...outOnLake(x, y), born: clock, force });
     },
@@ -90,8 +94,8 @@ export function createNight(range: HTMLCanvasElement, island: HTMLCanvasElement)
         canvas.height = h;
         gl.viewport(0, 0, w, h);
       }
-      while (rings.length && clock - rings[0].born > LIFE) rings.shift();
-      rings.forEach((r, i) => packed.set([r.x, r.z, clock - r.born, r.force], i * 4));
+      while (rings.length && (clock - rings[0].born > LIFE || clock - (rings[0].left ?? clock) > LEAVE)) rings.shift();
+      rings.forEach((r, i) => packed.set([r.x, r.z, clock - r.born, r.force * Math.max(0, 1 - (clock - (r.left ?? clock)) / LEAVE)], i * 4));
       gl.uniform4fv(u.uRing, packed);
       gl.uniform1i(u.uRings, rings.length);
       gl.uniform3f(u.uPoint, ...point);

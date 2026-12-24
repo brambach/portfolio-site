@@ -37,6 +37,7 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
     const top = root.getBoundingClientRect().top;
     return () => { arrived = clamp(1 - (top - vh*.06)/(vh*.94)); };
   }) : undefined;
+  let trail = {x:0,y:0,at:0};
   let down: PointerEvent | null = null;
 
   function resize() {
@@ -57,8 +58,14 @@ export function mountLake(root: HTMLElement, canvas: HTMLCanvasElement, print: P
     if (!e.isPrimary || e.pointerType !== 'mouse' || !finePointer()) return;
     x = clamp(2*e.clientX/width - 1, -1, 1);
     y = clamp(2*(e.clientY-root.getBoundingClientRect().top)/height - 1, -1, 1);
+    // At night a quick hand leaves separate rings, spaced and weighted the way the hero's are (shore.ts).
+    const far = Math.hypot(e.clientX-trail.x,e.clientY-trail.y);
+    if (print.night) {
+      if (far < 26 || e.timeStamp-trail.at < 70) return;
+      trail = {x:e.clientX,y:e.clientY,at:e.timeStamp};
+    }
     const rect = canvas.getBoundingClientRect();
-    lake.carve((e.clientX-rect.left)*W/rect.width,(e.clientY-rect.top)*H/rect.height,.024);
+    lake.carve((e.clientX-rect.left)*W/rect.width,(e.clientY-rect.top)*H/rect.height,.024,clamp(far/260,.10,.26)*2.7);
   }
   function leave() {
     x = y = 0;

@@ -1,6 +1,6 @@
 import { STEEP } from './tiles';
 
-export const NIGHT_RINGS = 14;
+export const NIGHT_RINGS = 22;
 
 export const vertex = `#version 300 es
 out vec2 at;
@@ -96,17 +96,23 @@ void main() {
   }
 
   // Rings from a hand or a stone, the same packet of short waves the hero's are.
-  float crest = 0.;
+  float crest = 0., trough = 0.;
   for (int i=0;i<${NIGHT_RINGS};i++) {
     if (i >= uRings) break;
     vec4 ring = uRing[i];
-    float size = max(1.,ring.y/15.), r = length(p-ring.xy)/size, front = .16+.92*ring.z, width = .13+.17*ring.z;
+    // Sized by how far off it is, so it opens at the same pace anywhere on the lake, and drawn rounder than it would
+    // look from this low, so you can tell it's a ring.
+    float size = max(1.,ring.y/13.);
+    vec2 to = (p-ring.xy)*vec2(1.,.42)/size;
+    float r = length(to), front = .12+.80*ring.z, width = .10+.105*ring.z;
     float ahead = (r-front)/width;
     if (abs(ahead) > 3.2) continue;
     float packet = exp(-ahead*ahead)*ring.w*exp(-.62*ring.z)/(.5+.55*r);
-    float wave = packet*sin((r-front)*(9.-2.*min(ring.z,2.)));
-    slope += (p-ring.xy)/size/max(r,.02)*wave;
-    crest += wave;
+    float swing = sin((r-front)*(23.-5.5*min(ring.z,2.)));
+    slope += to/max(r,.02)*packet*swing*.62;
+    // Fine lines, the way the plate would cut them. They thin as the ring opens.
+    crest += packet*smoothstep(.52,.96,swing);
+    trough += packet*smoothstep(.45,.95,-swing);
   }
 
   vec3 n = normalize(vec3(-slope.x,1.,-slope.y));
@@ -146,8 +152,10 @@ void main() {
   float wide = exp(-pow((q.x-uMoon.x)/(150.+down*1.5),2.));
   color += vec3(.72,.83,.95)*step(.90-.16*wide,spark)*smoothstep(.55,1.,beat)*exp(-dot(off,off)*vec2(17.).x)*(.16+.70*wide)*risen;
   // The side of each ring that faces the moon is lit, and the other side is in its own shade.
-  color += vec3(.42,.60,.82)*clamp(crest,0.,.8)*.95;
-  color *= 1.-.55*clamp(-crest,0.,.8);
+  // The wind waves they run over break the line up. In the moon's path they're cream like the rest of it.
+  crest *= .30+1.05*smoothstep(.22,.72,noise(vec2(q.x*.075,log(away)*52.)+slope*6.));
+  color += mix(vec3(.40,.53,.69),vec3(.95,.93,.82),clamp(path*1.6,0.,1.))*min(crest,.75)*.92;
+  color *= 1.-.42*min(trough,.8);
 
   // Under the near point the lake is the point, upside down and pulled about.
   vec2 near = q*uPoint.x+uPoint.yz;
