@@ -34,9 +34,16 @@
   mask:linear-gradient(transparent,#000 24%,#000 84%,transparent 99%);
 }
 .th-range img {position:absolute;left:50%;width:var(--w);max-width:none;margin-left:calc(var(--w)*-.5);height:auto;user-select:none}
-.th-range .sky {--rise:-7svh;bottom:calc(var(--w)*.085)}
+.th-range .sky {--rise:-7svh;bottom:calc(var(--w)*.085);mask:linear-gradient(transparent,#000 40%)}
 .th-range .trees {--rise:-3.2svh;bottom:calc(var(--w)*.135)}
 .th-range .turf {bottom:calc(var(--w)*-.135)}
+
+/* A wide window makes the trees taller but not the section, so they stand further back. */
+@media(min-width:1600px) {
+  .th-range .trees {bottom:calc(var(--w)*.098)}
+  .th-range .turf {bottom:calc(var(--w)*-.165)}
+  .th-range .sky {bottom:calc(var(--w)*.05)}
+}
 
 /* The way down to the lake after dark. It hangs over the end of whatever page the footer closes, so the paper turns to sky,
    the ridges come up in front of each other, and the last one is the footer's own midnight. */

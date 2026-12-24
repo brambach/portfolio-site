@@ -12,13 +12,15 @@ import { leavePress, PIVOT, takePress, type Print } from './press';
 const RISE = .046, SWAY = .020;
 /** How deep the village is in Psyche's print, so the thread stays on its windows. */
 const VILLAGE = .44;
+/** How long the wind keeps up after the hand stops, in milliseconds. */
+const REST = 3500;
 
 function run(id: Print, piece: HTMLElement, box: HTMLElement, canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const press = ctx && takePress();
   if (!ctx || !press) return;
   const bed = box.querySelector<HTMLElement>('.th-plate')!;
-  const hand = { x: -1e4, y: -1e4, on: false };
+  const hand = { x: -1e4, y: -1e4, on: false, moved: 0 };
   let ready = false, over = false, raf = 0, last = 0, clock = 3, stir = 0, angle = .95;
   let pass = 0, goal = 0, side = 0, nod = 0, printed = 0, inked = 0, seen = false, late = 0, budget = 2_400_000;
   let across = 1, down = 1, crop: [number, number, number, number] = [0, 0, 1, 1];
@@ -74,7 +76,9 @@ function run(id: Print, piece: HTMLElement, box: HTMLElement, canvas: HTMLCanvas
     // Late frames get a softer print, not a slower page.
     late = gap < 120 ? late * .92 + gap * .08 : late;
     if (late > 25 && budget > 700_000) { budget *= .6; late = 0; measure(); }
-    stir += ((hand.on ? 1 : 0) - stir) * (1 - Math.exp(-dt * (hand.on ? 7 : 3.2)));
+    // A mouse left lying on a print isn't looking at it.
+    const awake = hand.on && now - hand.moved < REST;
+    stir += ((awake ? 1 : 0) - stir) * (1 - Math.exp(-dt * (awake ? 7 : 2.2)));
     const aim = hand.on ? .25 + 1.5 * hand.x / across : .95;
     angle += (aim - angle) * (1 - Math.exp(-dt * 9));
     clock += dt * stir;
@@ -86,7 +90,7 @@ function run(id: Print, piece: HTMLElement, box: HTMLElement, canvas: HTMLCanvas
     printed += (inked - printed) * (1 - Math.exp(-dt * 7));
     if (inked - printed < .002) printed = inked;
     draw();
-    if (!over && !document.hidden && seen && (hand.on || stir > .004 || Math.abs(aim - angle) > .002
+    if (!over && !document.hidden && seen && (awake || stir > .004 || Math.abs(aim - angle) > .002
       || Math.abs(goal - pass) > .0008 || Math.abs(x - side) + Math.abs(y - nod) > .002 || printed !== inked)) raf = requestAnimationFrame(frame);
     else last = 0;
   }
@@ -110,6 +114,7 @@ function run(id: Print, piece: HTMLElement, box: HTMLElement, canvas: HTMLCanvas
     hand.x = e.clientX - r.left;
     hand.y = e.clientY - r.top;
     hand.on = true;
+    hand.moved = performance.now();
     wake();
   }
   const leave = () => { hand.on = false; hand.x = hand.y = -1e4; wake(); };

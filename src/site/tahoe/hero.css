@@ -32,25 +32,25 @@
 .th-more .ar {transition:translate .28s var(--breeze)}
 .th-more:hover .ar {translate:0 3px}
 
-@media(prefers-reduced-motion:no-preference) {
-  .th-hero[data-lake=live] .th-veil {
-    --at:calc(100cqh - var(--plate)*(1 - var(--sky)) + var(--dip,0px));
-    mask:
-      linear-gradient(#000 0 0),
-      linear-gradient(transparent calc(var(--at) - 2px),#000 calc(var(--at) - 1px)),
-      url(/tahoe/sierra.webp) right 0 top calc(var(--at) - var(--plate)*184/var(--range))/calc(var(--plate)*2048/var(--range)) calc(var(--plate)*194/var(--range)) no-repeat,
-      url(/tahoe/granite.webp) right calc(var(--plate)*var(--pine-x)*-1) top calc(100cqh - var(--plate)*(1 - var(--pine-y) + 872/var(--tree)))/calc(var(--plate)*346/var(--tree)) calc(var(--plate)*872/var(--tree)) no-repeat;
-    mask-composite:subtract,add,add;
-  }
-  .th-hero[data-lake=live] .th-intro {position:sticky;top:var(--top)}
-}
-/* The small print goes first, so the name sets on its own. */
+/* Only where the browser can run it off the scroll. Anywhere else the words go up with the page. The small print goes
+   first, and takes its links with it. The mask waits for that (data-setting, from lake/shore.ts), so on a short window
+   the range never cuts into words that are still being read. */
 @supports (animation-timeline:scroll()) {
   @media(prefers-reduced-motion:no-preference) {
-    .th-hero[data-lake=live] .th-intro>:not(h1):not(:focus-within,:focus) {animation:th-hush linear both;animation-timeline:scroll(root);animation-range:0 15svh}
+    .th-hero[data-lake=live] .th-intro {position:sticky;top:var(--top)}
+    .th-hero[data-lake=live] .th-intro>:not(h1):not(:focus-within,:focus) {animation:th-hush linear both;animation-timeline:scroll(root);animation-range:0 14svh}
+    .th-hero[data-setting] .th-veil {
+      --at:calc(100cqh - var(--plate)*(1 - var(--sky)) + var(--dip,0px));
+      mask:
+        linear-gradient(#000 0 0),
+        linear-gradient(transparent calc(var(--at) - 2px),#000 calc(var(--at) - 1px)),
+        url(/tahoe/sierra.webp) right 0 top calc(var(--at) - var(--plate)*184/var(--range))/calc(var(--plate)*2048/var(--range)) calc(var(--plate)*194/var(--range)) no-repeat,
+        url(/tahoe/granite.webp) right calc(var(--plate)*var(--pine-x)*-1) top calc(100cqh - var(--plate)*(1 - var(--pine-y) + 872/var(--tree)))/calc(var(--plate)*346/var(--tree)) calc(var(--plate)*872/var(--tree)) no-repeat;
+      mask-composite:subtract,add,add;
+    }
   }
 }
-@keyframes th-hush {from {opacity:1;translate:0 0}to {opacity:0;translate:0 -10px}}
+@keyframes th-hush {from {opacity:1;translate:0 0;visibility:visible}to {opacity:0;translate:0 -10px;visibility:hidden}}
 
 @container (aspect-ratio < .82) {
   .th-veil {--wide:.82;--sky:.565;--range:1560;--tree:1500;--pine-x:.08;--pine-y:.955;padding-top:clamp(92px,13.2cqh,150px)}
@@ -63,5 +63,20 @@
   .th-veil {padding-top:76px}
   .th-intro {--top:76px}
   .th-intro h1 {font-size:clamp(52px,11.6cqh,84px)}
+  .th-intro .th-more {margin-top:0}
+}
+/* Very wide: the plate is as wide as the window, so the range stands higher in it. */
+@container (aspect-ratio > 2.1) {
+  .th-veil {padding-top:clamp(76px,10cqh,110px)}
+  .th-intro {--top:clamp(76px,10cqh,110px)}
+  .th-intro h1 {font-size:clamp(52px,11.6cqh,120px);margin-bottom:.12em}
+  .th-intro .th-more {margin-top:0}
+}
+/* A small phone. */
+@container (aspect-ratio < .82) and (height < 640px) {
+  .th-veil {padding-top:78px}
+  .th-intro {--top:78px}
+  .th-intro h1 {margin-bottom:.1em}
+  .th-intro p {font-size:15px;line-height:1.36}
   .th-intro .th-more {margin-top:0}
 }

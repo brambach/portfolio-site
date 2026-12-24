@@ -9,7 +9,7 @@
 .th-motion h2 a {text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:.14em;transition:text-decoration-color .22s}
 .th-motion h2 a:hover {text-decoration-color:currentColor}
 .th-motion-words {grid-area:words}
-.th-motion-words p {margin-top:clamp(12px,1.3vw,18px);max-width:22em;font-size:clamp(17px,1.3vw,19px);line-height:1.48;letter-spacing:-.014em;color:var(--soft);text-wrap:pretty}
+.th-motion-words p {margin-top:clamp(12px,1.3vw,18px);max-width:22em;font-size:clamp(17px,1.3vw,19px);line-height:1.48;letter-spacing:-.014em;color:var(--ink);text-wrap:pretty}
 /* Read off the capture on every frame. The figures keep a fixed width, so the words beside them hold still. */
 .th-readout {
   position:relative;grid-area:numbers;align-self:end;display:grid;grid-template-columns:max-content max-content;gap:.5em 2em;

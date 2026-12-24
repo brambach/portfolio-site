@@ -164,6 +164,7 @@ export async function mountShore(root: HTMLElement, canvas: HTMLCanvasElement, s
     gl!.uniform1f(u.uDusk, hour.dusk);
     // The name goes down behind the same range, so its mask moves in the same frame.
     const dip = ((hour.horizon - shape.horizon) / view[3] * tall).toFixed(1);
+    root.toggleAttribute('data-setting', window.scrollY > window.innerHeight * .14);
     if (dip !== dipped) root.style.setProperty('--dip', `${dipped = dip}px`);
     while (rings.length && clock - rings[0].born > LIFE) rings.shift();
     rings.forEach((r, i) => packed.set([r.x, r.z, clock - r.born, r.force], i * 4));
@@ -235,6 +236,7 @@ export async function mountShore(root: HTMLElement, canvas: HTMLCanvasElement, s
     textures.forEach(t => gl.deleteTexture(t));
     gl.deleteProgram(program);
     root.style.removeProperty('--dip');
+    root.removeAttribute('data-setting');
   });
   // A visit that opens part way down starts at that hour.
   gone = clamp(window.scrollY / Math.max(1, canvas.clientHeight));
